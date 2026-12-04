@@ -451,6 +451,25 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 body.quick #parkbtn{padding-inline:10px}
 /* the logo's two colours (packaging/logo.svg), a shade deeper on light backgrounds so the wordmark holds up */
 .wm-do{color:light-dark(#c4870e,#e0a21c)}.wm-pa{color:light-dark(#2e9a60,#5cc98a)}
+/* Inbox page: segment bar, source marks; phone rows go two-line (title, then sender · time) */
+.ib-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px}
+.ib-seg{display:inline-flex;background:var(--mint2);border-radius:999px;padding:3px;gap:2px}
+.ib-seg button{border:0;background:none;color:inherit;font:inherit;font-size:13.5px;padding:6px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.ib-seg button.on{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.12);font-weight:700}
+.ib-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ib-n{font-size:11.5px;font-weight:600;min-width:18px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--mute);font-variant-numeric:tabular-nums}
+.ib-seg button.on .ib-n{background:var(--accent);color:#fff}
+.ib-src{display:inline-flex;vertical-align:-4px;margin-right:6px}.ib-src .ico{width:18px;height:18px}
+@media(max-width:520px){
+  .ib-bar{gap:6px}.ib-bar .note{font-size:12px}
+  .ib-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+  .ib-seg button{min-height:44px;padding:4px 6px;font-size:13.5px}
+  .ib .row{flex-wrap:wrap;row-gap:2px}
+  .ib .row>.t{flex:1 1 100%;white-space:normal;overflow:visible}
+  .ib .row>.m{display:block;flex:1 1 100%;max-width:none;white-space:normal}
+  .ib .row>.m+*{margin-left:auto}  /* the buttons get their own line, right-aligned, so the time is never cut */
+  .ib .row>.acts{opacity:1}
+}
 </style>
 </head>
 <body class="loading">
@@ -548,7 +567,7 @@ en: {
   chips: [["today", "Today"], ["tomorrow", "Tomorrow"], ["fri", "This Fri"], ["next mon", "Next Mon"], ["+7", "+1 week"]],
   pick_date: "Pick a date",
   nav_today: "Today", g_plan: "Plan", nav_plan: "Today's plan", nav_shutdown: "Wrap-up", nav_review: "Weekly review",
-  g_todo: "Tasks", nav_todo: "List", nav_kanban: "Kanban", nav_cal: "Calendar", g_inbox: "Incoming", nav_replies: "Replies",
+  g_todo: "Tasks", nav_todo: "List", nav_kanban: "Kanban", nav_cal: "Calendar", g_inbox: "Incoming",
   nav_sugg: "Suggestions", g_work: "Activity", nav_running: "Running", nav_projects: "Projects", nav_stats: "Stats · OKR",
   nav_settings: "Settings",
   theme_sys: "Theme: follows the system", theme_light: "Theme: light", theme_dark: "Theme: dark", theme_click: " (click to change)",
@@ -612,7 +631,7 @@ en: {
   todo: "To do", doing: "In progress", done14: "Done (14 days)", shown_n: " (showing {0} by due date)", empty: "Empty",
   week: "Week", month: "Month", this_week: "This week", this_month: "This month",
   month_note: "Events are collected for this month and next · drag a task to change its date",
-  replies: "Replies", replies_note: "Hidden replies come back when a new message arrives · ⏭ hides until a chosen day",
+  replies_note: "Hidden replies come back when a new message arrives · ⏭ hides until a chosen day",
   review_req: "Review requests {0}", my_prs: "My PRs {0}", active_n: "In progress · due {0}", rest_n: "The rest {0}",
   running: "Running", no_running: "Nothing running", proj_open: "Project open items", tick_hide: "Hide what you have handled",
   sugg_note: "Adopting adds it to TODO.md", no_sugg: "No new suggestions",
@@ -682,7 +701,7 @@ en: {
   p_skip: "Skip the break", p_round: "Round {0} done · {1} min logged", p_bar: "The bar at the top has the controls",
   p_work: "Focus length", p_break: "Break", p_long: "Every 4th break: {0} min", p_today: "Today: {0} min · {1} sessions",
   p_none: "No focus logged today", p_week: "Last 7 days: {0} min", p_set: "Timer", p_note: "Focus rounds with breaks; every session goes to the daily note",
-  weekdays_s: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], nav_mail: "Mail", in_reply: "Needs a reply", in_unread: "Unread", in_dm: "Direct messages",
+  weekdays_s: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], nav_mail: "Mail", nav_inbox: "Inbox", ib_all: "All", ib_need: "To reply", ib_open: "Open", in_reply: "Needs a reply", in_unread: "Unread", in_dm: "Direct messages",
   in_mention: "Mentions and threads", in_later: "Later", in_handled: "Handled (last 2 weeks)", in_undo: "Undo", in_restored: "Back in the list",
   in_note: "Dopa only reads: nothing is marked read or sent", brand_t: "Settings", plan_target: "→ the schedule block in {0}", week_target: "→ the 'Review' block in {0}",
   m_due_g: "Change the due date", m_hide_g: "Hide until", badge_over: "{0} overdue",
@@ -700,7 +719,7 @@ en: {
   renamed: "Renamed", due_to: "Due → {0}", done_ok: "Done ✓", to_todo: "Back to to-do", shortcuts: "⌨️ Shortcuts",
   keys: [["j / k", "Select next / previous row"], ["x", "Done · hide"], ["e", "Snooze menu"], ["r", "Rename task"],
     ["t", "Make the selected mail · PR · ticket a task"], ["Enter", "Detail panel / open link"], ["/", "Search"], ["Ctrl+K", "Add a task"],
-    ["u · Ctrl+Z", "Undo"], ["1–6", "Today · Plan · Tasks · Calendar · Replies · PRs"], ["Esc", "Close"], ["?", "This help"]],
+    ["u · Ctrl+Z", "Undo"], ["1–6", "Today · Plan · Tasks · Calendar · Inbox · PRs"], ["Esc", "Close"], ["?", "This help"]],
   quick: "Dopa · Quick add",
 },
 ko: {
@@ -713,7 +732,7 @@ ko: {
   chips: [["오늘", "오늘"], ["내일", "내일"], ["금", "이번 금"], ["다음주 월", "다음주 월"], ["+7", "+1주"]],
   pick_date: "날짜 고르기",
   nav_today: "오늘", g_plan: "계획", nav_plan: "오늘 계획", nav_shutdown: "하루 마무리", nav_review: "주간 리뷰",
-  g_todo: "할 일", nav_todo: "목록", nav_kanban: "칸반", nav_cal: "캘린더", g_inbox: "받은 일", nav_replies: "답장",
+  g_todo: "할 일", nav_todo: "목록", nav_kanban: "칸반", nav_cal: "캘린더", g_inbox: "받은 일",
   nav_sugg: "제안", g_work: "작업", nav_running: "진행 중", nav_projects: "프로젝트", nav_stats: "통계·OKR",
   nav_settings: "설정",
   theme_sys: "테마: 시스템 따라감", theme_light: "테마: 라이트", theme_dark: "테마: 다크", theme_click: " (눌러서 바꾸기)",
@@ -777,7 +796,7 @@ ko: {
   todo: "할 일", doing: "진행 중", done14: "완료 (14일)", shown_n: " (마감순 {0}개 표시)", empty: "비어 있음",
   week: "주간", month: "월간", this_week: "이번 주", this_month: "이번 달",
   month_note: "일정은 이번 달과 다음 달까지 수집됩니다 · 할 일은 끌어서 날짜를 바꿀 수 있어요",
-  replies: "답장", replies_note: "숨긴 답장은 새 메시지가 오면 다시 나타납니다 · ⏭ 정한 날까지 숨김",
+  replies_note: "숨긴 답장은 새 메시지가 오면 다시 나타납니다 · ⏭ 정한 날까지 숨김",
   review_req: "리뷰 요청 {0}", my_prs: "내 PR {0}", active_n: "진행 중·마감 {0}", rest_n: "나머지 {0}",
   running: "진행 중", no_running: "돌고 있는 작업 없음", proj_open: "프로젝트 남은 일", tick_hide: "처리한 것은 숨기기",
   sugg_note: "채택하면 TODO.md로", no_sugg: "새 제안 없음",
@@ -847,7 +866,7 @@ ko: {
   p_skip: "휴식 건너뛰기", p_round: "{0}회차 끝 · {1}분 기록", p_bar: "멈추기·건너뛰기는 위쪽 막대에서",
   p_work: "집중 시간", p_break: "쉬는 시간", p_long: "4회마다 {0}분 길게", p_today: "오늘 {0}분 · {1}번",
   p_none: "오늘 집중 기록 없음", p_week: "최근 7일 {0}분", p_set: "타이머", p_note: "집중과 휴식을 번갈아, 기록은 데일리 노트에",
-  weekdays_s: ["일", "월", "화", "수", "목", "금", "토"], nav_mail: "메일", in_reply: "답장 필요", in_unread: "안 읽음", in_dm: "DM",
+  weekdays_s: ["일", "월", "화", "수", "목", "금", "토"], nav_mail: "메일", nav_inbox: "받은 일", ib_all: "전체", ib_need: "답장 필요", ib_open: "확인할 것", in_reply: "답장 필요", in_unread: "안 읽음", in_dm: "DM",
   in_mention: "멘션·스레드", in_later: "나중에", in_handled: "처리함 (최근 2주)", in_undo: "되돌리기", in_restored: "목록에 다시 넣었어요",
   in_note: "Dopa는 읽기만 해요: 읽음 처리나 전송은 안 해요", brand_t: "설정", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
   m_due_g: "마감 바꾸기", m_hide_g: "그날까지 숨기기", badge_over: "{0}개 밀림",
@@ -865,7 +884,7 @@ ko: {
   renamed: "제목 바꿈", due_to: "마감 → {0}", done_ok: "완료 ✓", to_todo: "할 일로", shortcuts: "⌨️ 단축키",
   keys: [["j / k", "아래 / 위 줄 선택"], ["x", "완료 · 숨기기"], ["e", "미루기 메뉴"], ["r", "할 일 제목 고치기"],
     ["t", "선택한 메일·PR·티켓을 할 일로"], ["Enter", "상세 패널 / 링크 열기"], ["/", "검색"], ["Ctrl+K", "할 일 추가"],
-    ["u · Ctrl+Z", "되돌리기"], ["1~6", "오늘 · 계획 · 할 일 · 캘린더 · 답장 · PR"], ["Esc", "닫기"], ["?", "이 도움말"]],
+    ["u · Ctrl+Z", "되돌리기"], ["1~6", "오늘 · 계획 · 할 일 · 캘린더 · 받은 일 · PR"], ["Esc", "닫기"], ["?", "이 도움말"]],
   quick: "Dopa · 빠른 추가",
 },
 };
@@ -998,8 +1017,7 @@ const NAV = [  // [key, label key, icon, shown?] or [group key, children]
   ["g_todo", [["todo", "nav_todo", "i-check"], ["kanban", "nav_kanban", "i-week"]]],
   ["cal", "nav_cal", "i-cal"],
   ["focus", "nav_focus", "i-run"],
-  ["g_inbox", [["replies", "nav_replies", "i-mail", () => has("gmail") || has("slack")], ["mail", "nav_mail", "i-mail", () => has("gmail")],
-             ["slack", "Slack", "i-chat", () => has("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
+  ["g_inbox", [["inbox", "nav_inbox", "i-mail", () => has("gmail") || has("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
              ["jira", "Jira", "i-ticket", () => on("jira")], ["sugg", "nav_sugg", "i-spark"]]],
   ["g_work", [["running", "nav_running", "i-run", () => on("running")], ["projects", "nav_projects", "i-folder", () => on("projects")]]],
   ["stats", "nav_stats", "i-chart"],
@@ -1012,7 +1030,7 @@ function counts() {
   const due = visibleTodos().filter(t => t.due && d0(t.due) <= today()).length, od = overdueN();
   return {today: od || due || "", plan: V.plan.length ? `${V.plan.filter(e => e.done).length}/${V.plan.length}` : "",
           todo: visibleTodos().filter(t => !t.someday).length, kanban: V.todos.filter(t => t.status === "doing").length || "",
-          replies: open("gmail").length + open("slack").length, mail: open("gmail").length || "", slack: open("slack").length || "", waiting: waitingAll().n || "", pr: open("github").length, jira: open("jira").length,
+          inbox: open("gmail").length + open("slack").length || "", waiting: waitingAll().n || "", pr: open("github").length, jira: open("jira").length,
           running: open("running").length, projects: open("projects").length, sugg: V.suggestions.length,
           review: V.review_due ? "!" : ""};
 }
@@ -1071,29 +1089,61 @@ function todoTree(list, opts = {}) {
 }
 const laterBtn = id => `<button class="btn sm ghost hidebtn" data-later="${esc(id)}" title="${tx("later_t")}">${tx("later")}</button>`;
 function snoozeBtn(i) { return `<span class="acts"><button class="ib" data-totodo="${esc(i.id)}" title="${tx("to_todo_t")}">📝</button><button class="ib" data-imenu="${esc(i.id)}" title="${tx("snooze_e")}">⏭</button></span>`; }
-function itemRow(i, {dismiss = false} = {}) {
+function itemRow(i, {dismiss = false, mark = false, short = false} = {}) {  // short: the inbox already says it is mail
   const m = i.meta || {};
   let meta = "";
-  if (i.source === "gmail") { meta = `${tx("mail")} · ${esc(m.from)} · ${tx(m.reply ? "need_reply" : "unread")} · ${ago(i.when)}`; }
+  if (i.source === "gmail") { meta = `${short ? "" : tx("mail") + " · "}${esc(m.from)} · ${tx(m.reply ? "need_reply" : "unread")} · ${ago(i.when)}`; }
   else if (i.source === "slack") { meta = `${esc(m.from)} · ${m.dm ? "DM" : esc(m.channel)} · ${ago(i.when)}`; }
   else if (i.source === "projects") { meta = esc(m.project); }
-  return `<div class="row" data-item="${esc(i.id)}"><span class="t" title="${esc(i.title)}">${link(i.title, i.url)}</span><span class="m">${meta}</span>
+  return `<div class="row" data-item="${esc(i.id)}"><span class="t" title="${esc(i.title)}">${mark ? ibMark(i) : ""}${link(i.title, i.url)}</span><span class="m">${meta}</span>
     ${dismiss ? `<button class="btn sm ghost hidebtn" data-dismiss="${esc(i.id)}" title="${tx("hide_tip")}">${tx("hide")}</button>${laterBtn(i.id)}` : ""}${snoozeBtn(i)}</div>`;
 }
-// Mail / Slack pages: open rows by kind, then Later (snoozed) and Handled (last two weeks, with Undo)
-function inboxPage(src) {
-  const all = V.items.filter(i => i.source === src), by = (a, b) => (b.when || "").localeCompare(a.when || "");
-  const live = open(src).sort(by), later = all.filter(i => i.status === "open" && snoozedIt(i)).sort(by);
+// Inbox page: one page for mail and Slack, split by a segment bar (All · To reply · Mail · Slack)
+const IB_SRC = {gmail: ["i-mail", "nav_mail"], slack: ["i-chat", "Slack"], github: ["i-pr", "GitHub"]};
+const IB_OLD = {replies: "need", mail: "gmail", slack: "slack"};  // pages before the merge, still in saved UI state or links
+let ibSeg = localStorage.getItem("dopa-ib-seg") || "all";
+const ibMark = i => { const s = IB_SRC[i.source]; return s ? `<span class="ib-src" role="img" title="${esc(tx(s[1]))}" aria-label="${esc(tx(s[1]))}">${ico(s[0])}</span>` : ""; };
+const ibBy = (a, b) => (b.when || "").localeCompare(a.when || "");
+function ibSegs() {
+  const n = s => open(s).length;
+  return [["all", "ib_all", n("gmail") + n("slack"), has("gmail") || has("slack")], ["need", "ib_need", n("gmail") + n("slack"), has("gmail") || has("slack")],
+          ["gmail", "nav_mail", n("gmail"), has("gmail")], ["slack", "Slack", n("slack"), has("slack")]].filter(x => x[3]);
+}
+// Later (snoozed) and Handled (last two weeks, with Undo) for the given sources
+function ibRest(srcs, mark) {
+  const all = V.items.filter(i => srcs.includes(i.source));
+  const later = all.filter(i => i.status === "open" && snoozedIt(i)).sort(ibBy);
   const handled = all.filter(i => i.status === "dismissed").sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || ""));
+  const meta = i => { const m = i.meta || {}; return i.source === "gmail" ? esc(m.from || "") : `${esc(m.from || "")} · ${m.dm ? "DM" : esc(m.channel || "")}`; };
+  const quiet = (i, tail) => `<div class="row" data-item="${esc(i.id)}"><span class="t">${mark ? ibMark(i) : ""}${link(i.title, i.url)}</span><span class="m">${meta(i)}</span>${tail}</div>`;
+  const icon = mark ? "" : ico(srcs[0] === "gmail" ? "i-mail" : "i-chat");
+  return (later.length ? sec(icon + tx("in_later"), listOf(later.map(i => quiet(i, `<span class="tag">⏭ ${tx("until", md(i.snoozed_until))}</span><button class="btn sm ghost" data-unsnooze="${esc(i.id)}">${tx("show_again")}</button>`)), "")) : "") +
+    (handled.length ? sec(icon + tx("in_handled"), listOf(handled.map(i => quiet(i, `<span class="tag">✓ ${md(i.completed_at)}</span><button class="btn sm ghost" data-undismiss="${esc(i.id)}">${tx("in_undo")}</button>`)), "")) : "");
+}
+// one source: open rows by kind (needs a reply / DM first), then Later and Handled
+function inboxPage(src) {
+  const live = open(src).sort(ibBy);
   const [first, rest] = src === "gmail" ? [live.filter(i => (i.meta || {}).reply), live.filter(i => !(i.meta || {}).reply)]
     : [live.filter(i => (i.meta || {}).dm), live.filter(i => !(i.meta || {}).dm)];
-  const meta = i => { const m = i.meta || {}; return src === "gmail" ? esc(m.from || "") : `${esc(m.from || "")} · ${m.dm ? "DM" : esc(m.channel || "")}`; };
-  const quiet = (i, tail) => `<div class="row" data-item="${esc(i.id)}"><span class="t">${link(i.title, i.url)}</span><span class="m">${meta(i)}</span>${tail}</div>`;
   const icon = ico(src === "gmail" ? "i-mail" : "i-chat");
-  return sec(`${icon}${tx(src === "gmail" ? "in_reply" : "in_dm")} <span class="note">${tx("in_note")}</span>`, listOf(first.map(i => itemRow(i, {dismiss: true})), tx("none"))) +
-    sec(icon + tx(src === "gmail" ? "in_unread" : "in_mention"), listOf(rest.map(i => itemRow(i, {dismiss: true})), tx("none"))) +
-    (later.length ? sec(icon + tx("in_later"), listOf(later.map(i => quiet(i, `<span class="tag">⏭ ${tx("until", md(i.snoozed_until))}</span><button class="btn sm ghost" data-unsnooze="${esc(i.id)}">${tx("show_again")}</button>`)), "")) : "") +
-    (handled.length ? sec(icon + tx("in_handled"), listOf(handled.map(i => quiet(i, `<span class="tag">✓ ${md(i.completed_at)}</span><button class="btn sm ghost" data-undismiss="${esc(i.id)}">${tx("in_undo")}</button>`)), "")) : "");
+  return sec(`${icon}${tx(src === "gmail" ? "in_reply" : "in_dm")}`, listOf(first.map(i => itemRow(i, {dismiss: true, short: true})), tx("none"))) +
+    sec(icon + tx(src === "gmail" ? "in_unread" : "in_mention"), listOf(rest.map(i => itemRow(i, {dismiss: true, short: true})), tx("none"))) + ibRest([src], false);
+}
+function ibPage() {
+  const segs = ibSegs();
+  if (!segs.some(x => x[0] === ibSeg)) ibSeg = "all";
+  const bar = `<div class="ib-bar"><div class="ib-seg" role="group" aria-label="${esc(tx("nav_inbox"))}">${segs.map(([k, l, n]) =>
+    `<button data-ibseg="${k}" aria-pressed="${ibSeg === k}" class="${ibSeg === k ? "on" : ""}">${tx(l)}${n ? `<span class="ib-n">${n}</span>` : ""}</button>`).join("")}</div>` +
+    `<span class="note">${tx("in_note")}</span></div>`;
+  const srcs = ["gmail", "slack"].filter(has);
+  let body;
+  if (ibSeg === "gmail" || ibSeg === "slack") body = inboxPage(ibSeg);
+  else {
+    const seen = new Set(), live = srcs.flatMap(open).sort(ibBy).filter(i => !seen.has(i.id) && seen.add(i.id));
+    body = ibSeg === "need" ? sec(`${ico("i-mail")}${tx("ib_need")} <span class="note">${tx("replies_note")}</span>`, listOf(live.map(i => itemRow(i, {dismiss: true, mark: true, short: true})), tx("no_replies")))
+      : sec(tx("ib_open"), listOf(live.map(i => itemRow(i, {dismiss: true, mark: true, short: true})), tx("no_replies"))) + ibRest(srcs, true);
+  }
+  return bar + `<div class="ib">${body}</div>`;
 }
 function prRow(i) {
   const m = i.meta, tags = [];
@@ -1470,7 +1520,7 @@ const PAGES = {
           es.slice(0, 4).map(e => `<div class="ev ${e.cls}" title="${esc(e.text)}"${e.tid ? ` draggable="true" data-tid="${esc(e.tid)}"` : ""}>${link(e.text, e.url)}</div>`).join("") +
           (es.length > 4 ? `<div class="note">+${es.length - 4}</div>` : "") + "</div>"; }).join("")}</div>`;
   },
-  mail() { return inboxPage("gmail"); },
+  inbox() { return ibPage(); },
   focus() {
     const P = POMO(), list = V.focus_today || [], tot = list.reduce((a, x) => a + (x.min || 0), 0), wk = V.focus_week || [];
     const left = FOC ? Math.max(0, FOC.start + FOC.mins * 60e3 - Date.now()) / 1e3 : P.work * 60;
@@ -1488,11 +1538,6 @@ const PAGES = {
       sec(tx("p_today", tot, list.length), listOf(list.slice().reverse().map(x => `<div class="row"><span class="m">${esc(x.start)}–${esc(x.end)}</span><span class="t">${esc(wl(x.title))}</span><span class="tag">${x.result === "pomo" ? "🍅 " : x.result === "done" ? "✅ " : ""}${tx("p_minn", x.min)}</span></div>`), tx("p_none"))) +
       sec(tx("p_week", wk.reduce((a, x) => a + x.min, 0)), `<div class="chart">${hbars(days.map(x => [x.label, x.min]), v => tx("p_minn", v))}</div>`) +
       sec(tx("p_set"), listOf([sets], ""));
-  },
-  slack() { return inboxPage("slack"); },
-  replies() {
-    const r = [...open("gmail"), ...open("slack")].sort((a, b) => (b.when || "").localeCompare(a.when || ""));
-    return sec(`${ico("i-mail")}${tx("replies")} <span class="note">${tx("replies_note")}</span>`, listOf(r.map(i => itemRow(i, {dismiss: true})), tx("no_replies")));
   },
   pr() {
     const p = open("github"), rev = p.filter(i => i.meta.role === "review"), mine = p.filter(i => i.meta.role === "mine");
@@ -1645,6 +1690,7 @@ function render() {
   const area = $("#a-area"), keep = area.value;
   area.innerHTML = `<option value="">${tx("area_opt")}</option>` + V.areas.map(a => `<option>${esc(a)}</option>`).join("");
   area.value = keep;
+  if (IB_OLD[page]) { ibSeg = IB_OLD[page]; localStorage.setItem("dopa-ib-seg", ibSeg); page = "inbox"; saveUI({page}); }
   renderNav();
   if (!leaves().some(n => n[0] === page) && page !== "search") page = "today";
   document.body.classList.toggle("noadd", !ADD_PAGES.has(page));
@@ -1784,7 +1830,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-pgo],[data-pset],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-pgo],[data-pset],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -1809,6 +1855,7 @@ $("#view").onclick = async e => {
   if (d.homesetup) return act(() => api("/api/settings", {home_setup: {folder: $("#h-folder").value, emails: $("#h-emails").value}}).then(r => (toast(tx("home_made", r.home.added.length)), null)), null).then(() => { SET = null; render(); });
   if (d.wk !== undefined) { weekOff = d.wk === "0" ? 0 : weekOff + +d.wk; return render(); }
   if (d.mo !== undefined) { monthOff = d.mo === "0" ? 0 : monthOff + +d.mo; return render(); }
+  if (d.ibseg) { ibSeg = d.ibseg; localStorage.setItem("dopa-ib-seg", ibSeg); selIdx = -1; return render(); }
   if (d.go) { page = d.go; if (d.go === "todo") todoTab = "today"; selIdx = -1; saveUI({page}); return render(); }
   if (d.focus) return focusStartRef(d.focus);
   if (d.unwait) return waitToggle(d.unwait);
@@ -2007,7 +2054,7 @@ document.addEventListener("keydown", e => {
     case "/": e.preventDefault(); $("#q").focus(); break;
     case "u": doUndo(); break;
     case "?": showHelp(); break;
-    default: { const p = {1: "today", 2: "plan", 3: "todo", 4: "cal", 5: "replies", 6: "pr"}[K]; if (p) go(p); }
+    default: { const p = {1: "today", 2: "plan", 3: "todo", 4: "cal", 5: "inbox", 6: "pr"}[K]; if (p) go(p); }
   }
 });
 // calendar: drag a 📝 task to another day (8)

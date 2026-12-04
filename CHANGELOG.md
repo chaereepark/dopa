@@ -12,6 +12,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 - Top bar: the theme button is gone (Settings → Theme); the Dopa logo opens Settings. On narrow screens "More" reads "Less" while open.
 - Phone: the page list is a drawer opened from the logo (☰), instead of the sliding tab row.
 - Mail and Slack pages: open rows by kind, Later (snoozed) and Handled (last two weeks) with Undo.
+- Inbox: Replies, Mail and Slack are one page with All · To reply · Mail · Slack segments (counts, last one remembered; All marks each row's source). Old page names and links open the matching segment; key `5` opens Inbox.
 - Focus page: Pomodoro rounds (25/50 min) with automatic breaks (every 4th long), today's sessions and the last 7 days.
 - Calendar month view: the title and note no longer squeeze the grid; holiday names no longer break the day number;
   on a phone, events are colour bars and a tap opens that week.
