@@ -37,13 +37,25 @@ def _settings_path() -> Path:
     return config.state_dir() / "mobile.json"
 
 
-def settings() -> dict:
-    return util.read_json(_settings_path(), {}) or {}
+# per mode; the GitHub sign-in is shared, a hand-made token is not (a fine-grained one covers one repository)
+SITE_KEYS = ("repo", "branch", "prefix", "last", "error", "conflicts", "token")
 
 
-def public(s: dict | None = None) -> dict:
+def settings(mode: str = "work") -> dict:
+    """mobile.json. Work mode uses its top level; home mode its "home" part, over the shared sign-in."""
+    s = util.read_json(_settings_path(), {}) or {}
+    if mode == "work":
+        return s
+    return {**{k: v for k, v in s.items() if k not in SITE_KEYS and k not in config.MODES}, **(s.get(mode) or {})}
+
+
+def _sync_root(mode: str = "work") -> Path:
+    return config.state_dir() / ("sync" if mode == "work" else f"sync-{mode}")
+
+
+def public(s: dict | None = None, mode: str = "work") -> dict:
     """What the page may see (never the token)."""
-    s = settings() if s is None else s
+    s = settings(mode) if s is None else s
     return {"ready": bool(s.get("repo") and (s.get("token") or s.get("oauth"))), "repo": s.get("repo"),
             "branch": s.get("branch") or "main", "prefix": s.get("prefix") or "", "last": s.get("last"),
             "error": s.get("error"), "conflicts": s.get("conflicts") or [], "signed_in": bool(s.get("oauth")),
@@ -103,7 +115,8 @@ def _keep_tokens(r: dict):
     s["oauth"] = {"access": r["access_token"], "refresh": r.get("refresh_token"),
                   "exp": now + int(r["expires_in"]) if r.get("expires_in") else None,
                   "rexp": now + int(r["refresh_token_expires_in"]) if r.get("refresh_token_expires_in") else None}
-    s.pop("token", None)  # signed in: a hand-made token is no longer used
+    for site in [s] + [s[m] for m in config.MODES if isinstance(s.get(m), dict)]:
+        site.pop("token", None)  # signed in: a hand-made token is no longer used
     _save(s)
 
 
@@ -179,7 +192,7 @@ def repos() -> list[dict]:
     return out
 
 
-def login_status() -> dict:
+def login_status(mode: str = "work") -> dict:
     """The "Check again" button and Settings: the repositories, fetched again (the app may be on new ones)."""
     if settings().get("oauth"):
         try:
@@ -189,7 +202,7 @@ def login_status() -> dict:
         else:
             if _login.get("state") == "done":
                 _login["repos"] = rs
-    return public()
+    return public(mode=mode)
 
 
 class Remote:
@@ -338,28 +351,29 @@ class Mirror:
 
 def run_sync(cfg: dict, log=print) -> dict:
     """The Sync button on the phone (and the pull at start, and the push after edits)."""
+    mode = cfg.get("active_mode") or "work"
     with SYNC:
-        s = settings()
+        s = settings(mode)
         if not public(s)["ready"]:
             raise RuntimeError("phone sync is not set up")
-        root = config.state_dir() / "sync"
+        root = _sync_root(mode)
         local = _phone_only_tasks(cfg) if not (root / "head").exists() else []
         try:
             m = Mirror(Path(cfg["vault"]), root,
                        Remote(s["repo"], token(s), s.get("branch") or "main", s.get("api") or API), s.get("prefix") or "")
             r = m.sync(tracked(cfg, util.now().date()))
         except (OSError, ApiError, ValueError, RuntimeError) as e:
-            s = settings()
+            s = settings(mode)
             s.update(error=str(e)[:300])
-            _save(s)
+            _save(s, mode)
             raise
         if local:  # used before connecting: the vault's TODO.md wins, the phone's open tasks join its inbox
             _readd(cfg, local)
             r["pushed"] = r["pushed"] + [f"{len(local)} task(s) from this phone"]
             Pusher(lambda: cfg, 0.5).poke()
-        s = settings()  # token() may have saved a refreshed token meanwhile
+        s = settings(mode)  # token() may have saved a refreshed token meanwhile
         s.update(last=util.iso(), error=None, conflicts=(r["conflicts"] + (s.get("conflicts") or []))[:10])
-        _save(s)
+        _save(s, mode)
     for k in ("pulled", "pushed", "conflicts"):
         if r[k]:
             log(f"  {k}: {', '.join(r[k])}")
@@ -386,13 +400,21 @@ def _readd(cfg: dict, tasks: list[dict]):
                  someday=t["someday"], park=t["park"])
 
 
-def _save(s: dict):
+def _save(s: dict, mode: str = "work"):
+    if mode != "work":  # s is the home view: its own keys go under "home", the sign-in to the top level
+        full = settings()
+        full[mode] = {k: s[k] for k in SITE_KEYS if k in s}
+        if s.get("oauth"):
+            full["oauth"] = s["oauth"]
+        else:
+            full.pop("oauth", None)
+        s = full
     util.write_json(_settings_path(), s, mode=0o600)
 
 
-def setup(b: dict) -> dict:
-    """Settings form on the phone: repo, branch, token (a fine-grained token for that one repo)."""
-    old = settings()
+def setup(b: dict, mode: str = "work") -> dict:
+    """Settings form on the phone: repo, branch, token (a fine-grained token for that one repo), for one mode."""
+    old = settings(mode)
     repo = str(b.get("repo") or "").strip().removeprefix("https://github.com/").removesuffix(".git").strip("/")
     if repo.count("/") != 1:
         raise ValueError("repository: owner/name")
@@ -409,18 +431,19 @@ def setup(b: dict) -> dict:
         s["oauth"] = settings()["oauth"]
     if repo != old.get("repo") or s["prefix"] != old.get("prefix", ""):  # another vault: forget the old copies
         import shutil  # noqa: PLC0415
-        shutil.rmtree(config.state_dir() / "sync", ignore_errors=True)
+        shutil.rmtree(_sync_root(mode), ignore_errors=True)
         if old.get("repo") and enabled():  # a switch, not the first connection: the old vault's files must not
-            vault = Path(config.load()["vault"])  # join the new one as "tasks typed on this phone"
+            vault = Path(config.load(mode=mode)["vault"])  # join the new one as "tasks typed on this phone"
             shutil.rmtree(vault, ignore_errors=True)
             (vault / ".workboard").mkdir(parents=True, exist_ok=True)
         s.pop("last", None)
         s["conflicts"] = []
-    _save(s)
+    _save(s, mode)
     raw = config.load_raw()
+    dst = raw if mode == "work" else raw.setdefault("profiles", {}).setdefault(mode, {})
     for k in ("todo_note", "daily_dir", "weekly_dir"):
         if str(b.get(k) or "").strip():
-            raw[k] = str(b[k]).strip().strip("/")
+            dst[k] = str(b[k]).strip().strip("/")
     config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
     _login.clear()
     _login["state"] = "idle"
@@ -432,11 +455,15 @@ class Pusher:
 
     def __init__(self, cfg_fn, delay: float = 4):
         self.cfg_fn, self.delay, self.timer, self.lock = cfg_fn, delay, None, threading.Lock()
+        self.pending: dict[str, dict] = {}  # mode -> its config: an edit, then a mode switch, still pushes
 
     def poke(self):
-        if not public()["ready"]:
+        cfg = self.cfg_fn()
+        mode = cfg.get("active_mode") or "work"
+        if not public(mode=mode)["ready"]:
             return
         with self.lock:
+            self.pending[mode] = cfg
             if self.timer:
                 self.timer.cancel()
             self.timer = threading.Timer(self.delay, self._go)
@@ -444,10 +471,13 @@ class Pusher:
             self.timer.start()
 
     def _go(self):
-        try:
-            run_sync(self.cfg_fn(), log=lambda *_: None)
-        except Exception:  # noqa: BLE001 - offline etc.: the error shows in the page, the next sync retries
-            pass
+        with self.lock:
+            todo_, self.pending = self.pending, {}
+        for cfg in todo_.values():
+            try:
+                run_sync(cfg, log=lambda *_: None)
+            except Exception:  # noqa: BLE001 - offline etc.: the error shows in the page, the next sync retries
+                pass
 
 
 # ---- Android entry points (called from Kotlin through Chaquopy) ----
@@ -464,18 +494,24 @@ def start(files_dir: str) -> str:
     os.environ.setdefault("DOPA_STATE_DIR", str(root / "state"))
     os.environ["DOPA_MOBILE"] = "1"
     os.environ.setdefault("HOME", str(root))
-    vault = root / "vault"
-    (vault / ".workboard").mkdir(parents=True, exist_ok=True)
+    vault, home = root / "vault", root / "vault-home"  # one vault repository per mode
+    for v in (vault, home):
+        (v / ".workboard").mkdir(parents=True, exist_ok=True)
     raw = config.load_raw()
-    if raw.get("vault") != str(vault) or any(raw.get("sources", {}).get(k, True) for k in config.DEFAULTS["sources"]):
+    off = {k: False for k in config.DEFAULTS["sources"]}
+    hp = (raw.get("profiles") or {}).get("home") or {}
+    if raw.get("vault") != str(vault) or any(raw.get("sources", {}).get(k, True) for k in off) \
+            or hp.get("vault") != str(home) or any((hp.get("sources") or {}).get(k, True) for k in off):
+        if raw.get("vault") != str(vault):
+            raw["mode"] = "work"
         raw["vault"] = str(vault)
-        raw["sources"] = {k: False for k in config.DEFAULTS["sources"]}
-        raw["mode"] = "work"
+        raw["sources"] = dict(off)
+        raw.setdefault("profiles", {}).setdefault("home", {}).update(vault=str(home), sources=dict(off))
         config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
     from http.server import ThreadingHTTPServer  # noqa: PLC0415
 
     from . import app as app_mod  # noqa: PLC0415
-    a = app_mod.App("work")
+    a = app_mod.App()  # the mode last picked on the phone
     try:  # a fixed port keeps the page's origin, so its saved view settings survive an app restart
         srv = ThreadingHTTPServer(("127.0.0.1", PORT), app_mod.handler(a))
     except OSError:

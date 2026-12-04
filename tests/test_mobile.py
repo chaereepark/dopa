@@ -427,3 +427,30 @@ def test_two_threads_refreshing_at_once_keep_the_sign_in(phone, gh, monkeypatch)
     for t in ts:
         t.join()
     assert not errs and len(set(out)) == 1 and mobile.settings()["oauth"]["refresh"] == gh.refresh
+
+
+def test_home_mode_has_its_own_vault_repository(tmp_path, monkeypatch, gh):
+    """One sign-in, a vault repository per mode: each mode syncs its own files and keeps its own settings."""
+    monkeypatch.setenv("DOPA_MOBILE", "1")
+    off = {k: False for k in config.DEFAULTS["sources"]}
+    raw = config.load_raw()
+    raw.update(vault=str(tmp_path / "pv"), sources=off, profiles={"home": {"vault": str(tmp_path / "ph"), "sources": off}})
+    config.save(raw)
+    monkeypatch.setattr(mobile, "API", gh.url)
+    mobile.setup({"repo": "me/vault", "token": "tok"})
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    other = FakeGitHub({"TODO.md": "- [ ] water the plants\n"}, name="other")
+    other.tokens = {"tok2"}
+    try:
+        monkeypatch.setattr(mobile, "API", other.url)
+        mobile.setup({"repo": "me/other", "token": "tok2"}, "home")   # a hand-made token is per repository
+        assert mobile.settings()["token"] == "tok" and mobile.settings("home")["token"] == "tok2"
+        mobile.run_sync(config.load(mode="home"), log=lambda *_: None)
+        assert (tmp_path / "ph" / "TODO.md").read_text(encoding="utf-8") == "- [ ] water the plants\n"
+        assert (tmp_path / "pv" / "TODO.md").read_text(encoding="utf-8") == TODO
+        assert mobile.settings()["repo"] == "me/vault" and mobile.settings("home")["repo"] == "me/other"
+        assert mobile.public(mode="home")["ready"] and mobile.settings("home")["last"]
+        assert app.App("home").view()["mobile"]["repo"] == "me/other"
+    finally:
+        other.srv.shutdown()
+        other.srv.server_close()

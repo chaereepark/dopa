@@ -155,7 +155,7 @@ class App:
                 "holidays": self._holidays(cfg, today, q or {}),
                 "areas": sync.todo_areas(paths["todo"]) if paths else [],
                 "focus_today": (st.get("focus") or {}).get(today.isoformat(), []),
-                "mobile": {**mobile.public(), "todo_note": cfg["todo_note"], "daily_dir": cfg.get("daily_dir"),
+                "mobile": {**mobile.public(mode=self.mode), "todo_note": cfg["todo_note"], "daily_dir": cfg.get("daily_dir"),
                            "weekly_dir": cfg.get("weekly_dir")} if self.pusher else None,
                 "suggestions": [s for s in st["suggestions"].values() if s["status"] == "new"]}
 
@@ -234,7 +234,7 @@ class App:
         def work():
             try:
                 if self.pusher:  # phone: no sources, only the vault files through GitHub
-                    if mobile.public()["ready"]:
+                    if mobile.public(mode=cfg["active_mode"])["ready"]:
                         mobile.run_sync(cfg, log=self.job["log"].append)
                     sync.run(cfg, only=[], quiet=True, log=self.job["log"].append)
                     return
@@ -531,7 +531,7 @@ class App:
             return
         self.started = True
         if self.pusher:
-            if mobile.public()["ready"]:
+            if mobile.public(mode=self.mode)["ready"]:
                 self.start_sync()
             return
         if util.read_json(self._ui_path(), {}).get("auto_local", True) and self.cfg()["active_mode"] == "work":
@@ -545,12 +545,14 @@ class App:
             raw = config.load_raw()
             raw["mode"] = self.mode
             config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
+        if self.pusher and mobile.public(mode=self.mode)["ready"]:
+            self.start_sync()  # phone: take what this mode's vault got meanwhile
         return {"ok": True}
 
     def mobile_setup(self, b: dict) -> dict:
         if not self.pusher:
             raise ValueError("phone only")
-        out = mobile.setup(b)
+        out = mobile.setup(b, self.mode)
         self.start_sync()
         return {"ok": True, "mobile": out}
 
@@ -571,7 +573,7 @@ def handler(app: App):
               "/api/todo/child": app.todo_child, "/api/focus": app.focus_log, "/api/focus/end": app.focus_end,
               "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}, "/api/mobile/setup": app.mobile_setup,
               "/api/mobile/login": lambda b: {"ok": True, "login": mobile.login_start()},
-              "/api/mobile/repos": lambda b: {"ok": True, "mobile": mobile.login_status()}}
+              "/api/mobile/repos": lambda b: {"ok": True, "mobile": mobile.login_status(app.mode)}}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos"}

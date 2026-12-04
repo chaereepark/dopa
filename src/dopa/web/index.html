@@ -19,7 +19,7 @@ button,input,select{font:inherit;color:inherit}
 a{color:inherit}
 h1,h2,h3{font-weight:700;margin:0}
 .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-.bar h1{font-size:19px;display:flex;align-items:center;gap:8px;flex:1}
+.bar h1{font-size:19px;display:flex;align-items:center;gap:8px;flex:1}#brand{cursor:pointer}
 .seg{display:inline-flex;background:var(--mint2);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;padding:5px 12px;border-radius:999px;cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.12);font-weight:700}
@@ -457,11 +457,10 @@ body.quick #parkbtn{padding-inline:10px}
 </defs></svg>
 
 <div class="bar">
-  <h1><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark" aria-label="dopa"><span class="wm-do">do</span><span class="wm-pa">pa</span></span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
+  <h1 id="brand" role="button" tabindex="0" data-i18n-title="brand_t"><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark" aria-label="dopa"><span class="wm-do">do</span><span class="wm-pa">pa</span></span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
   <div class="seg" id="modes"><button data-m="work" data-i18n="mode_work"></button><button data-m="home" data-i18n="mode_home"></button></div>
   <button class="btn sm ghost" id="addbtn">+<span class="lbl" data-i18n="add_btn"></span></button>
   <input class="search" id="q" data-i18n-ph="search_ph" autocomplete="off">
-  <button class="iconbtn" id="theme" aria-label="Theme"></button>
   <span class="note" id="last"></span>
   <button class="btn" id="sync"></button>
 </div>
@@ -537,7 +536,7 @@ en: {
   sub_unfold: "Expand {0} subtasks", sub_fold: "Collapse {0} subtasks", done_x: "Done (x)", dbl_rename: " · double-click: rename",
   rename_r: "Rename (r)", doing_off: "Stop in progress", doing_on: "Mark in progress", snooze_due_e: "Snooze · change due (e)",
   someday_off: "Back from someday", someday_on: "Move to someday", to_todo_t: "Make it a task (t)", snooze_e: "Snooze (e)",
-  mail: "Mail", need_reply: "needs reply", unread: "unread", hide_tip: "Hide (shown again when a new message comes)",
+  mail: "Mail", need_reply: "needs reply", unread: "unread", hide_tip: "Handled: out of the list until a new message comes",
   ci_fail: "failing", ci_running: "running", ci_pass: "passed", approved: "👍 Approved", direct: "Asked directly",
   urgency: "Urgency score", adopt: "Adopt", ignore: "Ignore", no_slot: "Didn't fit in free time", done_tag: "✓ Done",
   week_of: "Week of {0}", no_record: "no record",
@@ -548,7 +547,7 @@ en: {
   auto_local: "Sync free sources when the app opens",
   auto_local_sub: "GitHub, project notes and running jobs only (no Claude connector cost). Work mode only",
   hotkey: "Quick-add shortcut", hotkey_sub: "Opens a small input window from anywhere", register: "Register",
-  theme: "Theme", theme_sub: "The button at the top changes it too", t_sys: "System", t_light: "Light", t_dark: "Dark",
+  theme: "Theme", theme_sub: "Light, dark, or follow the system", t_sys: "System", t_light: "Light", t_dark: "Dark",
   keyboard: "Keyboard", kbd_sub: "Press <kbd>?</kbd> for the shortcut list",
   language: "Language", language_sub: "The app and the notes it writes", restart: "Restart Dopa to apply",
   m_sec: "Vault sync (GitHub)", m_sub: "The phone keeps TODO.md, the board state and recent daily and weekly notes, and pushes each change to the vault repository",
@@ -566,6 +565,7 @@ en: {
   m_repos: "Vault repository", m_in_use: "in use", m_manage: "Add or remove repositories on GitHub",
   m_switch_q: "Switch the vault to {0}? This phone's copy is cleared and pulled again from {0}",
   m_resign: "Sign in with another GitHub account", m_save_folders: "Save folders", m_cancel: "Cancel",
+  m_mode_note: "Work and Home each use their own vault repository; switch with the Work / Home buttons at the top",
   home_sec: "Home mode (personal)", h_folder: "Private folder",
   h_folder_sub: "Made outside the work vault, with deny rules so the work Claude can't read it",
   h_folder_ph: "Folder (default ~/dopa-private)", h_emails_ph: "Personal email addresses (comma separated)", create: "Create",
@@ -622,9 +622,9 @@ en: {
   m_due_tom: "Due → tomorrow", m_due_mon: "Due → next Mon", m_due_7: "Due → in 1 week", m_due_clear: "Clear due date",
   m_hide_tom: "⏭ Hide until tomorrow", m_hide_mon: "⏭ Hide until next Mon", snoozed_hidden: "Snoozed (hidden until then)",
   due_changed: "Due date changed", snoozed_back: "Snoozed (back on that day)", shown: "Shown again", to_someday: "Sent to someday",
-  from_someday: "Back from someday", done_toast: "Done ✓ (TODO.md)", hidden: "Hidden", adopted: "Adopted → TODO.md", ignored: "Ignored",
+  from_someday: "Back from someday", done_toast: "Done ✓ (TODO.md)", hidden: "Handled", adopted: "Adopted → TODO.md", ignored: "Ignored",
   src: {gmail: "Mail", slack: "Slack", github: "GitHub", jira: "Jira", projects: "Projects", calendar: "Calendar", running: "Running", suggest: "Suggestions"},
-  st: {open: "Open", done: "Done", dismissed: "Hidden"}, dd_today: "today", dd_in: "in {0}d", dd_late: "{0}d late",
+  st: {open: "Open", done: "Done", dismissed: "Handled"}, dd_today: "today", dd_in: "in {0}d", dd_late: "{0}d late",
   older_items: "+{0} handled earlier (details are kept for a week; the count comes from daily records)", review_empty: "Nothing recorded for this week",
   sd_btn: "Move {0} and write to the daily note", sd_btn0: "Write to the daily note", pick_on: "In the plan (x)", pick_off: "Add to the plan (x)",
   more_cands: "Show {0} more", fewer_cands: "Show fewer", plan_keys: "Alt+↑ / Alt+↓ moves the selected row",
@@ -656,7 +656,7 @@ en: {
   k_area: "Area", k_start: "Starts", k_recur: "Repeat", k_est: "Estimate", k_score: "Urgency", task_kind: "Task", open_obs: "Open TODO.md in Obsidian ↗",
   hint_todo: "x done · e snooze · r rename · Enter details", hint_item: "x hide · e snooze · t task · Enter details",
   hint_ro: "e snooze · t task · Enter details", hint_kc: "x done · [ ] move column", hint_plan: "x pick · Alt+↑↓ move",
-  more_opts: "Options", nav_more: "More", plan_target: "→ the schedule block in {0}", week_target: "→ the 'Review' block in {0}",
+  more_opts: "Options", nav_more: "More", nav_less: "Less", brand_t: "Settings", plan_target: "→ the schedule block in {0}", week_target: "→ the 'Review' block in {0}",
   m_due_g: "Change the due date", m_hide_g: "Hide until", badge_over: "{0} overdue",
   no_results_sub: "Searched tasks, mail, Slack, PRs, Jira, events and suggestions. Try fewer words.", add_as_task: "Add \"{0}\" as a task",
   day_closed: "Day closed", day_closed_sub: "Written to {0}. Press u to undo.", back_today: "Back to Today",
@@ -668,7 +668,7 @@ en: {
     "Reply waiting: 5, +1 a day up to +4, DM +1 · your PR's CI failing 7 · Jira: due date × 0.8, in progress +3"],
   k_source: "Source", k_status: "Status", k_snoozed: " · snoozed until {0}", k_from: "From", k_channel: "Channel", k_author: "Author",
   k_status_src: "Status (source)", k_review: "Review", k_comments: "Comments", k_due: "Due", k_time: "Time", k_project: "Project",
-  open_src: "Open original ↗", make_task: "📝 Make it a task", snooze: "⏭ Snooze", hide: "Hide", snoozed: "Snoozed",
+  open_src: "Open original ↗", make_task: "📝 Make it a task", snooze: "⏭ Snooze", hide: "Handled", later: "Later", later_t: "Out of today, back tomorrow", back_tomorrow: "Back tomorrow", snoozed: "Snoozed",
   renamed: "Renamed", due_to: "Due → {0}", done_ok: "Done ✓", to_todo: "Back to to-do", shortcuts: "⌨️ Shortcuts",
   keys: [["j / k", "Select next / previous row"], ["x", "Done · hide"], ["e", "Snooze menu"], ["r", "Rename task"],
     ["t", "Make the selected mail · PR · ticket a task"], ["Enter", "Detail panel / open link"], ["/", "Search"], ["Ctrl+K", "Add a task"],
@@ -693,7 +693,7 @@ ko: {
   sub_unfold: "하위 {0}개 펼치기", sub_fold: "하위 {0}개 접기", done_x: "완료 (x)", dbl_rename: " · 더블클릭: 제목 고치기",
   rename_r: "제목 고치기 (r)", doing_off: "진행 중 해제", doing_on: "진행 중으로", snooze_due_e: "미루기·마감 바꾸기 (e)",
   someday_off: "언젠가 해제", someday_on: "언젠가로", to_todo_t: "할 일로 만들기 (t)", snooze_e: "미루기 (e)",
-  mail: "메일", need_reply: "답장 필요", unread: "안 읽음", hide_tip: "숨기기 (새 메시지가 오면 다시 표시)",
+  mail: "메일", need_reply: "답장 필요", unread: "안 읽음", hide_tip: "처리함: 새 메시지가 오기 전까지 목록에서 빠져요",
   ci_fail: "실패", ci_running: "도는 중", ci_pass: "통과", approved: "👍 승인", direct: "직접 요청",
   urgency: "긴급도 점수", adopt: "채택", ignore: "무시", no_slot: "빈 시간에 안 들어감", done_tag: "✓ 끝",
   week_of: "{0} 주", no_record: "기록 없음",
@@ -704,7 +704,7 @@ ko: {
   auto_local: "앱을 열 때 무료 소스 동기화",
   auto_local_sub: "GitHub, 프로젝트 노트, 진행 중 작업만 (Claude 커넥터 비용 없음). 회사 모드에서만",
   hotkey: "빠른 추가 단축키", hotkey_sub: "어디서든 작은 입력 창을 엽니다", register: "등록",
-  theme: "화면 테마", theme_sub: "상단 버튼으로도 바꿀 수 있어요", t_sys: "시스템", t_light: "라이트", t_dark: "다크",
+  theme: "화면 테마", theme_sub: "라이트, 다크, 또는 시스템 설정 따라가기", t_sys: "시스템", t_light: "라이트", t_dark: "다크",
   keyboard: "키보드", kbd_sub: "<kbd>?</kbd> 를 누르면 단축키 목록",
   language: "언어", language_sub: "앱 화면과 앱이 쓰는 노트", restart: "Dopa를 다시 시작하면 적용됩니다",
   m_sec: "볼트 동기화 (GitHub)", m_sub: "폰에는 TODO.md, 보드 상태, 최근 데일리·위클리 노트만 두고, 바뀔 때마다 볼트 저장소에 올립니다",
@@ -722,6 +722,7 @@ ko: {
   m_repos: "볼트 저장소", m_in_use: "사용 중", m_manage: "GitHub에서 저장소 추가·변경",
   m_switch_q: "{0} 저장소로 바꿀까요? 이 폰의 사본은 지우고 {0}에서 새로 받아요",
   m_resign: "다른 GitHub 계정으로 다시 로그인", m_save_folders: "폴더 설정 저장", m_cancel: "취소",
+  m_mode_note: "회사와 집은 볼트 저장소를 따로 써요. 맨 위 회사 / 집 버튼으로 바꿔요",
   home_sec: "집 모드 (개인)", h_folder: "개인 폴더",
   h_folder_sub: "회사 vault 밖에 만들고, 회사 Claude가 읽지 못하게 접근 금지 규칙을 넣습니다",
   h_folder_ph: "폴더 (기본 ~/dopa-private)", h_emails_ph: "개인 메일 주소 (쉼표로 여러 개)", create: "만들기",
@@ -778,9 +779,9 @@ ko: {
   m_due_tom: "마감 → 내일", m_due_mon: "마감 → 다음주 월", m_due_7: "마감 → 1주 뒤", m_due_clear: "마감 지우기",
   m_hide_tom: "⏭ 내일까지 숨기기", m_hide_mon: "⏭ 다음주 월까지 숨기기", snoozed_hidden: "미룸 (그날까지 숨김)",
   due_changed: "마감 바꿈", snoozed_back: "미룸 (그날 다시 표시)", shown: "다시 표시", to_someday: "언젠가로 보냄",
-  from_someday: "언젠가 해제", done_toast: "완료 ✓ (TODO.md)", hidden: "숨김", adopted: "채택 → TODO.md", ignored: "무시",
+  from_someday: "언젠가 해제", done_toast: "완료 ✓ (TODO.md)", hidden: "처리함", adopted: "채택 → TODO.md", ignored: "무시",
   src: {gmail: "메일", slack: "Slack", github: "GitHub", jira: "Jira", projects: "프로젝트", calendar: "캘린더", running: "진행 중", suggest: "제안"},
-  st: {open: "열림", done: "완료", dismissed: "숨김"},
+  st: {open: "열림", done: "완료", dismissed: "처리함"},
   older_items: "+{0}건은 그 전에 처리 (상세는 1주만 보관, 건수는 일일 기록 기준)", review_empty: "이번 주 기록이 없습니다",
   sd_btn: "{0}개 옮기고 데일리 노트에 기록", sd_btn0: "데일리 노트에 기록", pick_on: "계획에 들어감 (x)", pick_off: "계획에 넣기 (x)",
   more_cands: "{0}개 더 보기", fewer_cands: "접기", plan_keys: "Alt+↑ / Alt+↓ 로 선택한 줄 이동",
@@ -812,7 +813,7 @@ ko: {
   k_area: "영역", k_start: "시작", k_recur: "반복", k_est: "예상", k_score: "긴급도", task_kind: "할 일", open_obs: "Obsidian에서 TODO.md 열기 ↗",
   hint_todo: "x 완료 · e 미루기 · r 이름 · Enter 상세", hint_item: "x 숨기기 · e 미루기 · t 할 일로 · Enter 상세",
   hint_ro: "e 미루기 · t 할 일로 · Enter 상세", hint_kc: "x 완료 · [ ] 칸 이동", hint_plan: "x 고르기 · Alt+↑↓ 이동",
-  more_opts: "옵션", nav_more: "더 보기", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
+  more_opts: "옵션", nav_more: "더 보기", nav_less: "접기", brand_t: "설정", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
   m_due_g: "마감 바꾸기", m_hide_g: "그날까지 숨기기", badge_over: "{0}개 밀림",
   no_results_sub: "할 일·메일·Slack·PR·Jira·일정·제안에서 찾았습니다. 단어를 줄여 보세요.", add_as_task: "\"{0}\" 할 일로 추가",
   day_closed: "하루를 닫았습니다", day_closed_sub: "{0} 에 기록했습니다. u로 되돌릴 수 있어요.", back_today: "오늘로",
@@ -824,7 +825,7 @@ ko: {
     "답장 대기 5, 하루에 +1 (최대 +4), DM +1 · 내 PR CI 실패 7 · Jira: 마감 점수 × 0.8, 진행 중 +3"],
   k_source: "출처", k_status: "상태", k_snoozed: " · {0}까지 미룸", k_from: "보낸 사람", k_channel: "채널", k_author: "작성자",
   k_status_src: "상태(원본)", k_review: "리뷰", k_comments: "코멘트", k_due: "마감", k_time: "시각", k_project: "프로젝트",
-  open_src: "원본 열기 ↗", make_task: "📝 할 일로 만들기", snooze: "⏭ 미루기", hide: "숨기기", snoozed: "미룸",
+  open_src: "원본 열기 ↗", make_task: "📝 할 일로 만들기", snooze: "⏭ 미루기", hide: "처리함", later: "나중에", later_t: "오늘은 빼고 내일 다시 보여요", back_tomorrow: "내일 다시 보여요", snoozed: "미룸",
   renamed: "제목 바꿈", due_to: "마감 → {0}", done_ok: "완료 ✓", to_todo: "할 일로", shortcuts: "⌨️ 단축키",
   keys: [["j / k", "아래 / 위 줄 선택"], ["x", "완료 · 숨기기"], ["e", "미루기 메뉴"], ["r", "할 일 제목 고치기"],
     ["t", "선택한 메일·PR·티켓을 할 일로"], ["Enter", "상세 패널 / 링크 열기"], ["/", "검색"], ["Ctrl+K", "할 일 추가"],
@@ -989,13 +990,11 @@ function renderNav() {
     if (!kids.length) return "";
     // group names are quiet section labels, not buttons: every clickable entry carries an icon
     return `<div class="grp" role="presentation">${tx(n[0])}</div><div class="kids" role="group" aria-label="${esc(tx(n[0]))}">${kids.map(k => leaf(k, true)).join("")}</div>`;
-  }).join("") + `<button class="navmore" data-more="1" aria-expanded="${document.body.classList.contains("navmore")}">${tx("nav_more")}</button>`;
+  }).join("") + `<button class="navmore" data-more="1" aria-expanded="${document.body.classList.contains("navmore")}">${tx(document.body.classList.contains("navmore") ? "nav_less" : "nav_more")}</button>`;
 }
 function saveUI(patch) { Object.assign(UI, patch); api("/api/ui", patch).catch(() => {}); }
 function applyTheme() {
   if (UI.theme) document.documentElement.dataset.theme = UI.theme; else delete document.documentElement.dataset.theme;
-  $("#theme").innerHTML = THEME_ICO[UI.theme || ""];
-  $("#theme").title = $("#theme").ariaLabel = tx({"": "theme_sys", light: "theme_light", dark: "theme_dark"}[UI.theme || ""]) + tx("theme_click");
 }
 
 // ---- rows ----
@@ -1031,6 +1030,7 @@ function todoTree(list, opts = {}) {
   list.filter(t => !t.parent || !ids.has(t.parent)).forEach(t => walk(t, 0));
   return out;
 }
+const laterBtn = id => `<button class="btn sm ghost hidebtn" data-later="${esc(id)}" title="${tx("later_t")}">${tx("later")}</button>`;
 function snoozeBtn(i) { return `<span class="acts"><button class="ib" data-totodo="${esc(i.id)}" title="${tx("to_todo_t")}">📝</button><button class="ib" data-imenu="${esc(i.id)}" title="${tx("snooze_e")}">⏭</button></span>`; }
 function itemRow(i, {dismiss = false} = {}) {
   const m = i.meta || {};
@@ -1039,7 +1039,7 @@ function itemRow(i, {dismiss = false} = {}) {
   else if (i.source === "slack") { meta = `${esc(m.from)} · ${m.dm ? "DM" : esc(m.channel)} · ${ago(i.when)}`; }
   else if (i.source === "projects") { meta = esc(m.project); }
   return `<div class="row" data-item="${esc(i.id)}"><span class="t" title="${esc(i.title)}">${link(i.title, i.url)}</span><span class="m">${meta}</span>
-    ${dismiss ? `<button class="btn sm ghost hidebtn" data-dismiss="${esc(i.id)}" title="${tx("hide_tip")}">${tx("hide")}</button>` : ""}${snoozeBtn(i)}</div>`;
+    ${dismiss ? `<button class="btn sm ghost hidebtn" data-dismiss="${esc(i.id)}" title="${tx("hide_tip")}">${tx("hide")}</button>${laterBtn(i.id)}` : ""}${snoozeBtn(i)}</div>`;
 }
 function prRow(i) {
   const m = i.meta, tags = [];
@@ -1059,7 +1059,7 @@ function nowCard(c) {  // the one thing: the top of the urgency list, shown larg
   const td = c.kind === "todo" && V.todos.find(t => t.id === c.ref), it = c.kind === "item" && V.items.find(i => i.id === c.ref), id = esc(c.ref), b = [];
   if (!FOC) b.push(`<button class="btn sm primary" data-focus="${id}" title="${tx("f_start_t")}">${tx("f_start")}</button>`);
   if (td) b.push(`<button class="btn sm" data-done="${id}">${tx("mark_done")}</button>`, `<button class="btn sm ghost" data-tmenu="${id}">${tx("snooze")}</button>`);
-  if (it && ["gmail", "slack", "projects"].includes(it.source)) b.push(`<button class="btn sm" data-dismiss="${id}">${tx("hide")}</button>`);
+  if (it && ["gmail", "slack", "projects"].includes(it.source)) b.push(`<button class="btn sm" data-dismiss="${id}" title="${tx("hide_tip")}">${tx("hide")}</button>`, laterBtn(c.ref));
   if (it) b.push(`<button class="btn sm ghost" data-imenu="${id}">${tx("snooze")}</button>`);
   if (safeUrl(c.url)) b.push(`<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${tx("open_it")}</a>`);
   return `<div class="now"${td ? ` data-todo="${id}"` : it ? ` data-item="${id}"` : ""}>${hexScore(c)}<div class="nt"><div class="lbl">${tx("start_here")}</div><div class="tt">${esc(wl(c.title))}</div>
@@ -1522,7 +1522,8 @@ function mobileSec() {
       `<button class="btn ${M.ready ? "ghost" : "primary"}" data-mlogin="1">${tx(M.ready && M.signed_in ? "m_resign" : "m_signin")}</button>`;
   }
   const pending = L.state === "pending", other = M.can_sign_in ? `<details><summary>${tx("m_manual")}</summary>${manual}</details>` : manual;
-  return sec(ico("i-home") + tx("m_sec"), listOf([
+  return sec(ico("i-home") + tx("m_sec") + ` · ${tx(V.mode === "home" ? "mode_home" : "mode_work")}`, listOf([
+    row(`<span class="note">${tx("m_mode_note")}</span>`),
     M.ready ? row(`${M.error ? "⚠️" : "✅"} <b>${esc(M.repo)} · ${esc(M.branch)}</b><br><span class="note">${M.error ? esc(M.error) : status}${M.signed_in ? " · " + tx("m_signed") : ""}</span>`)
       : row(`<span class="note">${tx("m_sub")}</span>`),
     M.ready && M.signed_in && !pending ? `<div class="row mform"><span class="t"><b>${tx("m_repos")}</b>${picker}</span></div>` : "",
@@ -1536,7 +1537,6 @@ function render() {
   if (!V) return;
   if (!FOC) document.title = baseTitle(); $("#title").textContent = V.title;
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === V.mode));
-  $("#modes").hidden = !!V.mobile;  // the phone has one board
   const s = V.sync || {};
   $("#last").textContent = V.mobile ? (V.mobile.last ? tx("last_sync", ago(V.mobile.last)) : tx("never_synced"))
     : s.last_run ? tx("last_sync", ago(s.last_run)) + (s.last_run_by ? " · " + s.last_run_by : "") : tx("never_synced");
@@ -1650,7 +1650,8 @@ $("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
   document.body.classList.remove("navmore");
   page = b.dataset.p; selIdx = -1; if (page === "settings") SET = null;
   if (QUERY) { QUERY = ""; $("#q").value = ""; } saveUI({page}); render(); };
-$("#theme").onclick = () => { const order = ["", "light", "dark"]; saveUI({theme: order[(order.indexOf(UI.theme || "") + 1) % 3]}); applyTheme(); };
+$("#brand").onclick = $("#brand").onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return;
+  document.body.classList.remove("navmore"); page = "settings"; selIdx = -1; SET = null; saveUI({page}); render(); };
 let dueTimer;
 $("#a-due").oninput = () => { clearTimeout(dueTimer); const v = $("#a-due").value.trim();
   document.querySelectorAll("#duechips .chip").forEach(c => c.classList.toggle("on", c.dataset.d === v));
@@ -1681,7 +1682,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -1742,6 +1743,7 @@ $("#view").onclick = async e => {
   if (d.someday !== undefined) return act(() => api("/api/todo/update", {id: d.someday, someday: !!d.v}), tx(d.v ? "to_someday" : "from_someday"));
   if (d.done) return act(() => api("/api/todo/done", {id: d.done}), null, true);
   if (d.dismiss) return act(() => api("/api/item", {id: d.dismiss, action: "dismiss"}), tx("hidden"));
+  if (d.later) return act(() => api("/api/item/snooze", {id: d.later, until: "tomorrow"}), tx("back_tomorrow"));
   if (d.adopt) return act(() => api("/api/suggestion", {id: d.adopt, action: "adopt"}), tx("adopted"));
   if (d.ignore) return act(() => api("/api/suggestion", {id: d.ignore, action: "ignore"}), tx("ignored"));
 };
