@@ -25,6 +25,7 @@ class FakeGitHub:
         self.big: set[str] = set()          # paths the contents API answers without a body (> 1 MB)
         self.race = None                    # files another PC pushes just before our next ref update
         self.push = True
+        self.diverged = False               # compare answers "diverged" (a force-push)
         self.tokens = {"tok"}               # accepted bearer tokens
         self.pending = 2                    # device flow: polls before the user approves
         self.refresh = None
@@ -107,6 +108,19 @@ class FakeGitHub:
                         return self._send(200, {"type": "file", "encoding": "none", "content": "", "sha": sha})
                     return self._send(200, {"type": "file", "encoding": "base64", "sha": sha,
                                             "content": base64.b64encode(files[path].encode()).decode()})
+                if p.startswith("/compare/"):
+                    old, new = p[len("/compare/"):].split("...")
+                    c, ahead = new, False
+                    while c:
+                        if c == old:
+                            ahead = True
+                            break
+                        c = gh.objs[c]["parent"]
+                    if not ahead or gh.diverged:
+                        return self._send(200, {"status": "diverged", "files": []})
+                    a, b = gh.files(old), gh.files(new)
+                    return self._send(200, {"status": "identical" if old == new else "ahead",
+                                            "files": [{"filename": f} for f in sorted(set(a) | set(b)) if a.get(f) != b.get(f)]})
                 if p.startswith("/git/blobs/"):
                     t = gh.objs[p.rsplit("/", 1)[1]]["blob"]
                     return self._send(200, {"content": base64.b64encode(t.encode()).decode(), "encoding": "base64"})
@@ -242,6 +256,9 @@ def test_big_file_and_vault_in_a_subfolder(tmp_path, monkeypatch, gh):
     mobile.run_sync(config.load(), log=lambda *_: None)
     assert "deep" in (vault / "TODO.md").read_text(encoding="utf-8")
     assert any("/git/blobs/" in c for c in gh.calls)
+    gh.desktop_push({"notes/TODO.md": TODO + "- [ ] deeper\n", "TODO.md": "outside the prefix\n"})
+    assert mobile.run_sync(config.load(), log=lambda *_: None)["pulled"] == ["TODO.md"]  # changes seen under the prefix
+    assert "deeper" in (vault / "TODO.md").read_text(encoding="utf-8")
 
 
 def test_an_edit_made_while_syncing_is_kept(phone, gh, monkeypatch):
@@ -276,6 +293,31 @@ def test_app_on_the_phone_pushes_after_an_edit(phone, gh):
     assert "call the bank" in gh.files()["TODO.md"]
     assert any(t["title"] == "call the bank" for t in todo.tasks(phone / "TODO.md"))
     assert store.path(config.load()) == phone / ".workboard" / "state.json" and h
+
+
+def _sync_calls(gh) -> list[str]:
+    n = len(gh.calls)
+    r = mobile.run_sync(config.load(), log=lambda *_: None)
+    return r, [c.replace("/repos/me/vault", "") for c in gh.calls[n:]]
+
+
+def test_a_sync_downloads_only_what_changed(phone, gh):
+    r, calls = _sync_calls(gh)                                    # nothing new anywhere: the ref only
+    assert calls == ["GET /git/ref/heads/main"] and r == {"pulled": [], "pushed": [], "conflicts": []}
+    for i, extra in enumerate(("- [ ] phone\n", "- [ ] phone 2\n")):  # phone edits: no downloads before the commit
+        (phone / "TODO.md").write_text(TODO + extra, encoding="utf-8")
+        r, calls = _sync_calls(gh)
+        assert r["pushed"] == ["TODO.md"] and not any("/contents/" in c for c in calls) and extra in gh.files()["TODO.md"]
+        assert len(calls) == (5 if i == 0 else 4)                 # the 2nd push knows its parent's tree
+    gh.desktop_push({"OKR.md": "- o1: x\n", "README.md": "untracked\n"})
+    r, calls = _sync_calls(gh)                                    # the desktop changed one tracked file
+    assert [c for c in calls if "/contents/" in c] == ["GET /contents/OKR.md"] and r["pulled"] == ["OKR.md"]
+    assert (phone / "OKR.md").read_text(encoding="utf-8") == "- o1: x\n"
+    gh.desktop_push({"TODO.md": gh.files()["TODO.md"] + "- [ ] desk\n"})
+    gh.diverged = True                                            # GitHub cannot tell: download everything again
+    r, calls = _sync_calls(gh)
+    assert sum("/contents/" in c for c in calls) == len(mobile.tracked(config.load(), mobile.util.now().date()))
+    assert r["pulled"] == ["TODO.md"] and "desk" in (phone / "TODO.md").read_text(encoding="utf-8")
 
 
 def test_tracked_paths():

@@ -210,6 +210,7 @@ class Remote:
 
     def __init__(self, repo: str, token: str, branch: str = "main", api: str = API):
         self.repo, self.token, self.branch, self.api = repo, token, branch, api.rstrip("/")
+        self.trees: dict[str, str] = {}  # commit -> its tree, when known: saves a lookup before a push
 
     def call(self, method: str, path: str, body: dict | None = None) -> dict | None:
         return _http(method, f"{self.api}/repos/{self.repo}{path}", body, self.token)
@@ -228,6 +229,14 @@ class Remote:
         r = self.call("GET", f"/git/ref/heads/{urllib.parse.quote(self.branch)}")
         return r["object"]["sha"] if r else None
 
+    def changed(self, old: str, new: str) -> set[str] | None:
+        """Repository paths changed from `old` to `new`; None when GitHub cannot say (not a fast-forward, 300+ files)."""
+        # paged: one commit in the answer, while the first page still lists the files of the whole range
+        r = self.call("GET", f"/compare/{old}...{new}?per_page=1")
+        if not r or r.get("status") not in ("ahead", "identical") or len(r.get("files") or []) >= 300:
+            return None
+        return {n for f in r.get("files") or [] for n in (f.get("filename"), f.get("previous_filename")) if n}
+
     def get(self, path: str, ref: str) -> str | None:
         """A file's text at a commit; None when it does not exist there."""
         r = self.call("GET", f"/contents/{urllib.parse.quote(path)}?ref={ref}")
@@ -241,12 +250,13 @@ class Remote:
 
     def commit(self, files: dict[str, str | None], parent: str, message: str) -> str:
         """One commit on top of `parent` (None deletes a file); the branch moves only if it is still at `parent`."""
-        tree = self.call("GET", f"/git/commits/{parent}")["tree"]["sha"]
+        tree = self.trees.get(parent) or self.call("GET", f"/git/commits/{parent}")["tree"]["sha"]
         entries = [{"path": p, "mode": "100644", "type": "blob", **({"content": t} if t is not None else {"sha": None})}
                    for p, t in files.items()]
         new_tree = self.call("POST", "/git/trees", {"base_tree": tree, "tree": entries})["sha"]
         c = self.call("POST", "/git/commits", {"message": message, "tree": new_tree, "parents": [parent]})["sha"]
         self.call("PATCH", f"/git/refs/heads/{urllib.parse.quote(self.branch)}", {"sha": c, "force": False})
+        self.trees[c] = new_tree
         return c
 
 
@@ -281,7 +291,8 @@ def merge(path: str, base: str | None, mine: str | None, theirs: str | None) -> 
 
 
 class Mirror:
-    """vault/ = the working copy; sync/base/ = each file as the remote last had it; sync/head = that commit."""
+    """vault/ = the working copy; sync/base/ = each file as the remote last had it; sync/head = that commit;
+    sync/seen.json = the paths base/ holds as of that commit (and its tree, if known)."""
 
     def __init__(self, vault: Path, root: Path, remote: Remote, prefix: str = ""):
         self.vault, self.root, self.remote = vault, root, remote
@@ -301,18 +312,32 @@ class Mirror:
         else:
             util.write_atomic(p, text)
 
+    def _unchanged(self, seen: dict, head: str) -> set[str]:
+        """Paths whose base/ copy is still the file at `head`: not downloaded again."""
+        known = set(seen.get("paths") or [])
+        if not known or not seen.get("head"):
+            return set()
+        if seen["head"] == head:
+            return known
+        changed = self.remote.changed(seen["head"], head)
+        return set() if changed is None else {p for p in known if self.prefix + p not in changed}
+
     def sync(self, paths: list[str], tries: int = 3) -> dict:
         """Pull, merge, push. Returns {"pulled": [...], "pushed": [...], "conflicts": [...]}."""
+        seen = util.read_json(self.root / "seen.json", {}) or {}
+        if seen.get("tree"):
+            self.remote.trees[seen["head"]] = seen["tree"]
         for attempt in range(tries):
             head = self.remote.head()
             if head is None:
                 raise ApiError(404, f"branch {self.remote.branch!r} not found")
+            same = self._unchanged(seen, head)
             out = {"pulled": [], "pushed": [], "conflicts": []}
             results, push, mines = {}, {}, {}
             for p in paths:
                 base, mine = self._read(self.root / "base" / p), self._read(self.vault / p)
                 mines[p] = mine
-                theirs = self.remote.get(self.prefix + p, head)
+                theirs = base if p in same else self.remote.get(self.prefix + p, head)
                 res, clean = merge(p, base, mine, theirs)
                 if not clean:  # keep the desktop's text; the phone's copy goes next to it for the user to look at
                     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -345,6 +370,8 @@ class Mirror:
                     self._write(self.vault / p, t)
                     self._write(self.root / "base" / p, results[p])
                 util.write_atomic(self.root / "head", head + "\n")
+                util.write_json(self.root / "seen.json", {"head": head, "tree": self.remote.trees.get(head),
+                                                          "paths": sorted(paths)})
             return out
         raise ApiError(409, "the branch kept moving")  # pragma: no cover - loop always returns or raises
 

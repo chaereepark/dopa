@@ -1761,7 +1761,9 @@ async function refresh(force) {
   } catch (e) { document.body.classList.remove("loading"); showDown(true); }
 }
 let loopT;
-function loop() { clearTimeout(loopT); refresh().finally(() => { clearTimeout(loopT); loopT = setTimeout(loop, V && ((V.job && V.job.running) || (V.mobile && (V.mobile.login || {}).state === "pending")) ? 1500 : 10000); }); }
+// phone in the background: no polling (on the desktop the polls are the window's heartbeat)
+const asleep = () => document.hidden && V && V.mobile;
+function loop() { clearTimeout(loopT); (asleep() ? Promise.resolve() : refresh()).finally(() => { clearTimeout(loopT); loopT = setTimeout(loop, V && ((V.job && V.job.running) || (V.mobile && (V.mobile.login || {}).state === "pending")) ? 1500 : 10000); }); }
 loop();
 
 // ---- quick-add preview (3) ----
@@ -1821,6 +1823,7 @@ $("#sync").onclick = async () => { try { await api("/api/sync", {}); refresh(tru
 // phone: back in the app after a while, take what the desktop pushed meanwhile
 document.addEventListener("visibilitychange", () => {
   const M = V && V.mobile;
+  if (M && !document.hidden) loop();  // back from the background: the current board at once
   if (document.visibilityState !== "visible" || !M || !M.ready || (V.job && V.job.running) || (M.last && Date.now() - new Date(M.last) < 5 * 60e3)) return;
   api("/api/sync", {}).then(() => refresh(true)).catch(() => {});
 });
