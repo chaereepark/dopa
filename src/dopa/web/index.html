@@ -420,6 +420,8 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 .parkacts{display:flex;gap:6px;flex:none}
 @media(max-width:520px){.focusbar{flex-wrap:wrap}.fb-b{width:100%;justify-content:flex-start}.parkacts .btn{padding-inline:8px}}
 body.quick #parkbtn{padding-inline:10px}
+/* the logo's two colours (packaging/logo.svg), a shade deeper on light backgrounds so the wordmark holds up */
+.wm-do{color:light-dark(#c4870e,#e0a21c)}.wm-pa{color:light-dark(#2e9a60,#5cc98a)}
 </style>
 </head>
 <body class="loading">
@@ -446,7 +448,7 @@ body.quick #parkbtn{padding-inline:10px}
 </defs></svg>
 
 <div class="bar">
-  <h1><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark">dopa</span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
+  <h1><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark" aria-label="dopa"><span class="wm-do">do</span><span class="wm-pa">pa</span></span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
   <div class="seg" id="modes"><button data-m="work" data-i18n="mode_work"></button><button data-m="home" data-i18n="mode_home"></button></div>
   <button class="btn sm ghost" id="addbtn">+<span class="lbl" data-i18n="add_btn"></span></button>
   <input class="search" id="q" data-i18n-ph="search_ph" autocomplete="off">
