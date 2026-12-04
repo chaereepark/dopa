@@ -73,6 +73,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: "8.13"}
       - run: echo "BUILD = \"$(date -u +%F) ${GITHUB_SHA::7}\"" > src/dopa/_build.py
+      - run: python tools/holidays_android_wheel.py   # slim holidays for the phone only
       - name: APK
         env:
           KS_B64: ${{ secrets.DOPA_KEYSTORE_B64 }}
@@ -81,8 +82,10 @@ jobs:
         run: |
           if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/dopa.jks"; export DOPA_KEYSTORE="$RUNNER_TEMP/dopa.jks"; fi
           export DOPA_VERSION_NAME="dev-$(date -u +%F)-${GITHUB_SHA::7}"
-          cd android && gradle --no-daemon assembleRelease bundleRelease
+          cd android
+          gradle --no-daemon assembleRelease -PdopaAbis=arm64-v8a   # sideload APK: phones are arm64
           cp app/build/outputs/apk/release/app-release.apk ../Dopa.apk
+          gradle --no-daemon bundleRelease                           # Play AAB: both ABIs, split per device
           cp app/build/outputs/bundle/release/app-release.aab ../Dopa.aab
       - name: 16 KB page alignment (Play requires it for updates from 2027-02-01)
         run: |
