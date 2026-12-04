@@ -91,6 +91,16 @@ def test_focus_log_and_reflection_go_to_the_daily_note(cfg, vault):
     assert "💭" in text and "\t- slow start" in text and "\t- but the slides are done" in text
 
 
+def test_focus_week_ends_today_and_matches_today_log(cfg, vault):
+    a = _app(cfg)
+    a.focus_log({"title": "slides", "start": "09:40", "end": "10:05", "min": 25, "result": "split"})
+    a.focus_log({"title": "invoice", "start": "11:00", "end": "11:20", "min": 20, "result": "done"})
+    v = a.view()
+    wk, day = v["focus_week"], util.now().date().isoformat()
+    assert len(wk) == 7 and wk[-1] == {"day": day, "min": 45}  # today is the last bar, not left out
+    assert sum(x["min"] for x in wk) == sum(x["min"] for x in v["focus_today"]) == 45
+
+
 def test_focus_log_merges_from_two_pcs():
     from dopa.gitmerge import merge_state
     e1, e2 = {"title": "a", "start": "09:00"}, {"title": "b", "start": "10:00"}

@@ -851,7 +851,7 @@ en: {
   hint_ro: "e snooze · t task · Enter details", hint_kc: "x done · [ ] move column", hint_plan: "x pick · Alt+↑↓ move",
   more_opts: "Options", nav_focus: "Focus", p_free: "Focus", p_min: " min", p_minn: "{0} min", p_ready: "Ready",
   p_working: "Focusing", p_task: "On a task", p_brk: "Break", p_brk_up: "Break's over", p_brk_note: "Stand up, drink some water, look away from the screen",
-  p_what: "What will you focus on? (optional)", p_start: "▶ Start {0} min", p_rounds: "{0} rounds today", p_next: "▶ Next round",
+  p_what: "What will you focus on? (optional)", p_start: "▶ Start {0} min", p_rounds: "{0} 🍅 rounds", p_next: "▶ Next round",
   p_skip: "Skip the break", p_round: "Round {0} done · {1} min logged", p_bar: "The bar at the top has the controls",
   p_work: "Focus length", p_break: "Break", p_long: "Every {1} rounds: {0} min", p_today: "Today: {0} min · {1} sessions",
   p_none: "No focus logged today", p_week: "Last 7 days: {0} min", p_set: "Timer", p_note: "Focus rounds with breaks; every session goes to the daily note",
@@ -1033,7 +1033,7 @@ ko: {
   hint_ro: "e 미루기 · t 할 일로 · Enter 상세", hint_kc: "x 완료 · [ ] 칸 이동", hint_plan: "x 고르기 · Alt+↑↓ 이동",
   more_opts: "옵션", nav_focus: "집중 타이머", p_free: "집중", p_min: "분", p_minn: "{0}분", p_ready: "준비",
   p_working: "집중 중", p_task: "할 일 진행 중", p_brk: "쉬는 시간", p_brk_up: "휴식 끝", p_brk_note: "일어나서 물 마시고 화면에서 눈을 떼요",
-  p_what: "무엇에 집중할까요? (안 적어도 돼요)", p_start: "▶ {0}분 시작", p_rounds: "오늘 {0}회", p_next: "▶ 다음 집중",
+  p_what: "무엇에 집중할까요? (안 적어도 돼요)", p_start: "▶ {0}분 시작", p_rounds: "🍅 {0}회", p_next: "▶ 다음 집중",
   p_skip: "휴식 건너뛰기", p_round: "{0}회차 끝 · {1}분 기록", p_bar: "멈추기·건너뛰기는 위쪽 막대에서",
   p_work: "집중 시간", p_break: "쉬는 시간", p_long: "{1}회마다 {0}분 길게", p_today: "오늘 {0}분 · {1}번",
   p_none: "오늘 집중 기록 없음", p_week: "최근 7일 {0}분", p_set: "타이머", p_note: "집중과 휴식을 번갈아, 기록은 데일리 노트에",
@@ -1092,6 +1092,7 @@ function langPicker() {
 const WD = i => tx("wd")[i];  // 0 = Sunday, as Date.getDay()
 let V = null, page = "today", weekOff = 0, monthOff = 0, todoTab = "today", statRange = "time_week";
 let planDraft = null, SD = null, RV = null, ST = null, reviewWeek = null;
+let heroPin = null;  // {ref, mode}: the Today hero shown so far
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {headers: {"X-Token": T}} :
@@ -1585,7 +1586,11 @@ const PAGES = {
   },
   today() {
     const t0 = today(), ev = eventsOn(t0);
-    const top = V.top.slice(0, 5), shown = new Set(top.map(c => c.ref));
+    // the hero stays put until it is acted on or the page is left: a later, higher score must not swap it under the thumb
+    let h0 = heroPin && heroPin.mode === V.mode && V.top.find(c => c.ref === heroPin.ref) || V.top[0];
+    if (h0 && !document.body.classList.contains("loading")) heroPin = {ref: h0.ref, mode: V.mode};
+    const top = h0 ? [h0, ...V.top.filter(c => c !== h0)].slice(0, 5) : [], shown = new Set(top.map(c => c.ref));
+    const timing = FOC && !FOC.brk && h0 && FOC.ref === h0.ref;  // the timer bar is this task's card: no second one
     const dueSoon = visibleTodos().filter(t => t.due && d0(t.due) <= addDays(t0, 1)).sort((a, b) => a.due.localeCompare(b.due));
     const dueRest = dueSoon.filter(t => !shown.has(t.id));  // the urgency list already shows the rest
     const replies = [...open("gmail"), ...open("slack")].sort((a, b) => (b.when || "").localeCompare(a.when || "")).slice(0, 5);
@@ -1599,7 +1604,7 @@ const PAGES = {
       (hol(t0) ? `<span class="hol">${esc(hol(t0))}</span>` : "") + `<span class="sum">${sum.map(([, l, p]) => `<button data-go="${p}">${esc(l)}</button>`).join("<i></i>")}</span></div>`;
     // phone, not connected yet: it already works on its own (tasks stay on the phone until connected)
     const connect = V.mobile && !V.mobile.ready ? `<div class="banner"><span class="grow"><b>${tx("m_setup_card")}</b><br><span class="note">${tx("m_setup_card_sub")}</span></span><button class="btn primary sm" data-go="settings">${tx("m_connect")}</button></div>` : "";
-    return connect + hero + (top.length ? nowCard(top[0]) : "") + banner + `<div class="grid2"><div>` +
+    return connect + hero + (top.length && !timing ? nowCard(top[0]) : "") + banner + `<div class="grid2"><div>` +
       (V.plan.length ? sec(`${tx("todays_plan")} <span class="note">${V.plan.filter(e => e.done).length}/${V.plan.length}</span>`, listOf(planRows(V.plan), "")) : "") +
       (top.length > 1 ? sec(`${tx("then")} <span class="note">${tx("do_now_sub", top.length)}</span>`, listOf(top.slice(1).map(topRow), "")) : top.length ? "" : sec(tx("do_now"), listOf([], tx("nothing_urgent")))) +
       (dueRest.length ? sec(tx("due_soon"), listOf(todoTree(dueRest), "")) : "") +
@@ -1719,10 +1724,11 @@ const PAGES = {
         <button class="btn primary" data-pgo="1">${tx("p_start", P.work)}</button>`
       : `<p class="note">${esc(FOC.brk ? tx("p_brk_note") : wl(FOC.title))}</p><p class="note">${tx("p_bar")}</p>`;
     const timer = `<div class="pomo"><div class="ring" id="pomoring" style="--p:${FOC ? Math.min(1, 1 - left / (FOC.mins * 60)) : 0}"><div><div class="pst">${esc(state)}</div>
-        <div class="big" id="pomobig">${fmtMS(left)}</div><div class="note">🍅 ${tx("p_rounds", pomoDone())}</div></div></div><div class="pctl">${ctl}</div></div>`;
+        <div class="big" id="pomobig">${fmtMS(left)}</div><div class="note">${tx("p_today", tot, list.length)}${pomoDone() ? " · " + tx("p_rounds", pomoDone()) : ""}</div></div></div><div class="pctl">${ctl}</div></div>`;
     const sets = `<div class="row"><span class="t"><b>${tx("p_work")}</b></span>${[...new Set([25, 50, P.work])].sort((a, b) => a - b).map(v => chip("work", v, P.work)).join("")}</div>
       <div class="row"><span class="t"><b>${tx("p_break")}</b><br><span class="note">${tx("p_long", P.long, P.every)}</span></span>${[...new Set([5, 10, P.brk])].sort((a, b) => a - b).map(v => chip("brk", v, P.brk)).join("")}</div>`;
-    const days = wk.map(x => ({label: tx("weekdays_s")[d0(x.day).getDay()], min: x.min}));
+    // newest first, so today sits on top (labelled) and not under the + button
+    const days = wk.slice().reverse().map(x => ({label: x.day === V.today ? tx("nav_today") : tx("weekdays_s")[d0(x.day).getDay()], min: x.min}));
     return sec(ico("i-run") + tx("nav_focus") + ` <span class="note">${tx("p_note")}</span>`, timer) +
       sec(tx("p_today", tot, list.length), listOf(list.slice().reverse().map(x => `<div class="row"><span class="m">${esc(x.start)}–${esc(x.end)}</span><span class="t">${esc(wl(x.title))}</span><span class="tag">${x.result === "pomo" ? "🍅 " : x.result === "done" ? "✅ " : ""}${tx("p_minn", x.min)}</span></div>`), tx("p_none"))) +
       sec(tx("p_week", wk.reduce((a, x) => a + x.min, 0)), `<div class="chart">${hbars(days.map(x => [x.label, x.min]), v => tx("p_minn", v))}</div>`) +
@@ -1927,6 +1933,7 @@ function render() {
   if (IB_OLD[page]) { ibSeg = IB_OLD[page]; localStorage.setItem("dopa-ib-seg", ibSeg); page = "inbox"; saveUI({page}); }
   renderNav();
   if (!leaves().some(n => n[0] === page) && page !== "search") page = "today";
+  if (page !== "today") heroPin = null;
   renderSub();
   if (!document.body.classList.contains("adding")) document.body.classList.toggle("noadd", addShut());
   $("#a-text").placeholder = tx(KEYS ? "add_ph" : "add_ph_t", V.areas.length ? " #" + V.areas[0] : "");
@@ -1939,6 +1946,10 @@ function render() {
 }
 
 let lastJson = "";
+// phone: the page ranks tasks and replies from the vault, so it stays hidden until the first pull has ended
+// (ok or failed); 15 s at most, so a hung pull never leaves a blank screen
+const T_OPEN = Date.now();
+const firstPull = v => !!(v.mobile && v.mobile.ready && (v.job.running || !v.job.finished) && Date.now() - T_OPEN < 15e3);
 async function refresh(force) {
   try {
     const v = await api("/api/view"), j = JSON.stringify(v);
@@ -1949,12 +1960,14 @@ async function refresh(force) {
     if (force || j !== lastJson) {
       if (!V && v.ui) { Object.assign(UI, v.ui); if (v.ui.page) page = v.ui.page; applyTheme(); }
       lastJson = j; V = v;
+      document.body.classList.toggle("loading", firstPull(v));  // before render: no hero is pinned while hidden
       if (FOC && $("#focusbar").hidden) focusDraw();  // a timer started before a reload keeps running
       if (force) { SD = RV = ST = null; }
       // never redraw under an open menu, a focused select or a title being renamed
       const ae = document.activeElement;
       if (!document.querySelector(".menu") && !(ae && ae.closest && ae.closest("#view select, #view input:not([type=checkbox]), #view textarea"))) render();
     }
+    if (V && !firstPull(V)) document.body.classList.remove("loading");
     if (v.job.running && !wasRunning) { clearTimeout(loopT); loopT = setTimeout(loop, 1500); }  // a sync just started: follow it
     if (wasRunning && !v.job.running) { if (v.job.error) toastErr(tx("sync_failed") + v.job.error); else toast(tx("sync_done")); SD = RV = ST = null; render(); }
   } catch (e) { document.body.classList.remove("loading"); showDown(true); }

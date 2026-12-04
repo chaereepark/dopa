@@ -6,6 +6,8 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 ## Unreleased
 
 - Settings: colour choice next to the theme: honey yellow + charcoal (default), green + charcoal, mono; the focus-timer choices are now kept between launches.
+- Phone: the page stays on its loading screen until the first pull ends (no reply-only Today, no false "nothing today"); the Today hero stays the same until acted on or the page is left; a running timer on the hero task replaces the hero card; the Focus ring counts every logged block like the log below, and the 7-day bars list today first.
+- Settings: colour choice (yellow, green, mono) next to the theme; the focus-timer choices are now kept between launches.
 
 - Phone: one-row header (logo/☰, Work/Home, search icon, sync icon with how long ago), a row of the current group's sibling pages under it, a floating + on every page, 44 px tap targets, and no keyboard hints on touch screens.
 - Phone: the ☰ page drawer lists its pages one per row again (it had kept the old horizontal tab layout).
