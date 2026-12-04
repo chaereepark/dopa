@@ -26,6 +26,7 @@ APP_SLUG = "dopa-board"
 STATE = ".workboard/state.json"
 SYNC = threading.Lock()   # one sync at a time
 WRITE = threading.Lock()  # held by each app edit, and by a sync while it writes the vault
+_TOKEN = threading.Lock()  # one refresh at a time: GitHub rotates the refresh token on each use
 
 
 def enabled() -> bool:
@@ -47,7 +48,8 @@ def public(s: dict | None = None) -> dict:
             "branch": s.get("branch") or "main", "prefix": s.get("prefix") or "", "last": s.get("last"),
             "error": s.get("error"), "conflicts": s.get("conflicts") or [], "signed_in": bool(s.get("oauth")),
             "can_sign_in": bool(client_id()), "install_url": f"{LOGIN}/apps/{APP_SLUG}/installations/new",
-            "login": {k: v for k, v in _login.items() if k != "device_code"}}
+            "login": {k: v for k, v in _login.items() if k != "device_code"},
+            "repos": _repos.get("list") if s.get("oauth") else None, "repos_error": _repos.get("error")}
 
 
 class ApiError(RuntimeError):
@@ -80,6 +82,7 @@ def _http(method: str, url: str, body: dict | None = None, token: str | None = N
 
 # ---- sign in with GitHub (device flow of the Dopa GitHub App) ----
 _login: dict = {"state": "idle"}
+_repos: dict = {}  # the signed-in user's repositories, kept so Settings can switch without signing in again
 
 
 def client_id() -> str:
@@ -151,17 +154,18 @@ def token(s: dict | None = None) -> str:
     s = settings() if s is None else s
     if s.get("token"):
         return s["token"]
-    o = s.get("oauth") or {}
-    if not o.get("access"):
-        raise RuntimeError("not connected to GitHub")
-    if o.get("exp") and time.time() > o["exp"] - 300 and o.get("refresh"):
-        r = _oauth_post({"_path": "/login/oauth/access_token", "client_id": client_id(), "grant_type": "refresh_token",
-                         "refresh_token": o["refresh"]})  # device-flow tokens refresh without a client secret
-        if r.get("error"):
-            raise ApiError(401, "sign-in expired: connect again")
-        _keep_tokens(r)
-        return r["access_token"]
-    return o["access"]
+    with _TOKEN:
+        o = settings().get("oauth") or s.get("oauth") or {}  # the saved pair: another thread may have refreshed it
+        if not o.get("access"):
+            raise RuntimeError("not connected to GitHub")
+        if o.get("exp") and time.time() > o["exp"] - 300 and o.get("refresh"):
+            r = _oauth_post({"_path": "/login/oauth/access_token", "client_id": client_id(),
+                             "grant_type": "refresh_token", "refresh_token": o["refresh"]})  # no client secret needed
+            if r.get("error"):
+                raise ApiError(401, "sign-in expired: connect again")
+            _keep_tokens(r)
+            return r["access_token"]
+        return o["access"]
 
 
 def repos() -> list[dict]:
@@ -171,12 +175,20 @@ def repos() -> list[dict]:
         r = _http("GET", f"{API}/user/installations/{inst['id']}/repositories?per_page=100", token=tok) or {}
         out += [{"repo": x["full_name"], "branch": x.get("default_branch") or "main", "private": x.get("private")}
                 for x in r.get("repositories", []) if (x.get("permissions") or {}).get("push", True)]
+    _repos.update(list=out, error=None)
     return out
 
 
 def login_status() -> dict:
-    if _login.get("state") == "done":
-        _login["repos"] = repos()  # after installing the app on another repository
+    """The "Check again" button and Settings: the repositories, fetched again (the app may be on new ones)."""
+    if settings().get("oauth"):
+        try:
+            rs = repos()
+        except (OSError, ApiError, RuntimeError) as e:
+            _repos["error"] = str(e)[:200]
+        else:
+            if _login.get("state") == "done":
+                _login["repos"] = rs
     return public()
 
 
@@ -398,6 +410,10 @@ def setup(b: dict) -> dict:
     if repo != old.get("repo") or s["prefix"] != old.get("prefix", ""):  # another vault: forget the old copies
         import shutil  # noqa: PLC0415
         shutil.rmtree(config.state_dir() / "sync", ignore_errors=True)
+        if old.get("repo") and enabled():  # a switch, not the first connection: the old vault's files must not
+            vault = Path(config.load()["vault"])  # join the new one as "tasks typed on this phone"
+            shutil.rmtree(vault, ignore_errors=True)
+            (vault / ".workboard").mkdir(parents=True, exist_ok=True)
         s.pop("last", None)
         s["conflicts"] = []
     _save(s)

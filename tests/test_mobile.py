@@ -17,7 +17,8 @@ TODO = "# Work TODO\n\n## 할 일\n\n### Research\n- [ ] a\n- [ ] b\n- [ ] c\n"
 class FakeGitHub:
     """Commits as {path: text} snapshots; enough of the API for Remote."""
 
-    def __init__(self, files: dict[str, str]):
+    def __init__(self, files: dict[str, str], name: str = "vault"):
+        self.name = name
         self.objs: dict[str, dict] = {}
         self.head = self._commit(dict(files), None)
         self.calls: list[str] = []
@@ -87,7 +88,9 @@ class FakeGitHub:
                 if u.path == "/user/installations/1/repositories":
                     return self._send(200, {"repositories": [{"full_name": "me/vault", "default_branch": "main",
                                                               "permissions": {"push": True}}]})
-                p = u.path.removeprefix("/repos/me/vault")
+                if not u.path.startswith(f"/repos/me/{gh.name}"):
+                    return self._send(404, {"message": "Not Found"})
+                p = u.path.removeprefix(f"/repos/me/{gh.name}")
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"null")
                 if p == "":
                     return self._send(200, {"permissions": {"push": gh.push}})
@@ -149,6 +152,7 @@ def gh():
     g = FakeGitHub({"TODO.md": TODO, "README.md": "not tracked\n"})
     yield g
     g.srv.shutdown()
+    g.srv.server_close()  # a late push from an earlier test then fails at once instead of waiting 30 s
 
 
 @pytest.fixture
@@ -361,3 +365,65 @@ def test_tasks_typed_before_connecting_join_the_vault_inbox(tmp_path, monkeypatc
     assert TODO.splitlines()[0] in (vault / "TODO.md").read_text(encoding="utf-8")
     mobile.run_sync(config.load(), log=lambda *_: None)
     assert "buy stamps" in gh.files()["TODO.md"]
+
+
+def test_repositories_listed_after_restart_and_switching_needs_no_sign_in(tmp_path, monkeypatch, gh):
+    """Settings lists the repositories with the saved sign-in; a switch replaces the phone's copy, no migration."""
+    import time
+    monkeypatch.setenv("DOPA_MOBILE", "1")
+    monkeypatch.setattr(mobile, "API", gh.url)
+    monkeypatch.setattr(mobile, "LOGIN", gh.url)
+    vault = tmp_path / "pv"
+    raw = config.load_raw()
+    raw.update(vault=str(vault), sources={k: False for k in config.DEFAULTS["sources"]})
+    config.save(raw)
+    mobile.login_start()
+    for _ in range(100):
+        if mobile.public()["login"]["state"] != "pending":
+            break
+        time.sleep(0.05)
+    mobile.setup({"repo": "me/vault", "branch": "main"})
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    mobile._login.clear()                                   # the app restarts: nothing in memory
+    mobile._login["state"] = "idle"
+    mobile._repos.clear()
+    logins = sum(c.endswith("/login/device/code") for c in gh.calls)
+    assert mobile.public()["repos"] is None
+    assert mobile.login_status()["repos"] == [{"repo": "me/vault", "branch": "main", "private": None}]
+    other = FakeGitHub({"TODO.md": "- [ ] from other\n"}, name="other")
+    try:
+        monkeypatch.setattr(mobile, "API", other.url)
+        other.tokens |= gh.tokens
+        mobile.setup({"repo": "me/other", "branch": "main"})   # picked in Settings: no new code to type
+        mobile.run_sync(config.load(), log=lambda *_: None)
+        assert (vault / "TODO.md").read_text(encoding="utf-8") == "- [ ] from other\n"
+        assert other.files()["TODO.md"] == "- [ ] from other\n"  # me/vault's tasks did not move in
+        assert not list(vault.glob("*.phone-before-sync"))
+    finally:
+        other.srv.shutdown()
+        other.srv.server_close()
+    assert sum(c.endswith("/login/device/code") for c in gh.calls) == logins
+
+
+def test_two_threads_refreshing_at_once_keep_the_sign_in(phone, gh, monkeypatch):
+    import threading
+    import time
+    monkeypatch.setattr(mobile, "LOGIN", gh.url)
+    s = mobile.settings()
+    s.pop("token")
+    s["oauth"] = {"access": "old", "refresh": "ghr_x", "exp": time.time() - 1, "rexp": None}
+    gh.refresh = "ghr_x"
+    mobile._save(s)
+    out, errs = [], []
+
+    def go():
+        try:
+            out.append(mobile.token())
+        except Exception as e:  # noqa: BLE001
+            errs.append(e)
+    ts = [threading.Thread(target=go) for _ in range(4)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert not errs and len(set(out)) == 1 and mobile.settings()["oauth"]["refresh"] == gh.refresh

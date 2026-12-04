@@ -555,7 +555,7 @@ en: {
   m_repo: "Repository (owner/name)", m_branch: "Branch", m_token: "Access token", m_token_keep: "Saved (leave blank to keep)",
   m_token_sub: "A fine-grained token for this repository only, with Contents: Read and write",
   m_make_token: "Make a token", m_more: "Folders", m_prefix: "Vault folder inside the repository (blank = top)",
-  m_connect: "Connect", m_connected: "Connected and pulled", m_last: (a) => "Last sync " + a, m_never: "Not synced yet",
+  m_connect: "Connect", m_connected: "Connected and pulled", m_last: "Last sync {0}", m_never: "Not synced yet",
   m_conflicts: "Edited on both sides: the desktop's text was kept, the phone's copy is in", m_setup_card: "Connect your vault",
   m_setup_card_sub: "Until then, tasks stay on this phone. Connected, Dopa reads and writes the same TODO.md as your desktop, through GitHub",
   m_signin: "Sign in with GitHub", m_code_sub: "Type this code on GitHub, then approve", m_open: "Copy the code and open GitHub",
@@ -563,6 +563,9 @@ en: {
   m_none: "Dopa can't see any repository yet. Install it on your vault repository (only that one), then come back",
   m_install: "Install on a repository", m_recheck: "Check again", m_manual: "Use a token instead",
   m_change: "Change connection", m_expired: "The code expired. Sign in again", m_signed: "Signed in with GitHub",
+  m_repos: "Vault repository", m_in_use: "in use", m_manage: "Add or remove repositories on GitHub",
+  m_switch_q: "Switch the vault to {0}? This phone's copy is cleared and pulled again from {0}",
+  m_resign: "Sign in with another GitHub account", m_save_folders: "Save folders", m_cancel: "Cancel",
   home_sec: "Home mode (personal)", h_folder: "Private folder",
   h_folder_sub: "Made outside the work vault, with deny rules so the work Claude can't read it",
   h_folder_ph: "Folder (default ~/dopa-private)", h_emails_ph: "Personal email addresses (comma separated)", create: "Create",
@@ -708,7 +711,7 @@ ko: {
   m_repo: "저장소 (owner/name)", m_branch: "브랜치", m_token: "액세스 토큰", m_token_keep: "저장됨 (비워 두면 그대로)",
   m_token_sub: "이 저장소 하나만, Contents: Read and write 권한의 fine-grained 토큰",
   m_make_token: "토큰 만들기", m_more: "폴더 설정", m_prefix: "저장소 안의 볼트 폴더 (비우면 최상위)",
-  m_connect: "연결", m_connected: "연결하고 받아왔어요", m_last: (a) => "마지막 동기화 " + a, m_never: "아직 동기화 안 함",
+  m_connect: "연결", m_connected: "연결하고 받아왔어요", m_last: "마지막 동기화 {0}", m_never: "아직 동기화 안 함",
   m_conflicts: "양쪽에서 같은 줄을 고쳐서 데스크톱 쪽을 남겼어요. 폰 쪽 내용은 여기에:", m_setup_card: "볼트를 연결하세요",
   m_setup_card_sub: "연결 전에는 할 일이 이 폰에만 저장돼요. 연결하면 GitHub를 거쳐 데스크톱과 같은 TODO.md를 읽고 씁니다",
   m_signin: "GitHub로 로그인", m_code_sub: "GitHub에서 이 코드를 입력하고 승인하세요", m_open: "코드 복사하고 GitHub 열기",
@@ -716,6 +719,9 @@ ko: {
   m_none: "아직 Dopa가 볼 수 있는 저장소가 없어요. 볼트 저장소 하나에만 Dopa를 설치하고 돌아오세요",
   m_install: "저장소에 설치", m_recheck: "다시 확인", m_manual: "토큰 직접 입력",
   m_change: "연결 바꾸기", m_expired: "코드가 만료됐어요. 다시 로그인하세요", m_signed: "GitHub로 로그인됨",
+  m_repos: "볼트 저장소", m_in_use: "사용 중", m_manage: "GitHub에서 저장소 추가·변경",
+  m_switch_q: "{0} 저장소로 바꿀까요? 이 폰의 사본은 지우고 {0}에서 새로 받아요",
+  m_resign: "다른 GitHub 계정으로 다시 로그인", m_save_folders: "폴더 설정 저장", m_cancel: "취소",
   home_sec: "집 모드 (개인)", h_folder: "개인 폴더",
   h_folder_sub: "회사 vault 밖에 만들고, 회사 Claude가 읽지 못하게 접근 금지 규칙을 넣습니다",
   h_folder_ph: "폴더 (기본 ~/dopa-private)", h_emails_ph: "개인 메일 주소 (쉼표로 여러 개)", create: "만들기",
@@ -1481,6 +1487,7 @@ async function loadRV() { try { RV = await api("/api/review" + (reviewWeek ? "?w
 async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toastErr(e.message); return; } if (page === "stats") render(); }
 
 // phone: the vault comes through the GitHub API (no git on the phone)
+let mReposAsked = false, mSwitch = "";  // repository list fetched once per app start; switch awaiting a second tap
 function mobileSec() {
   const M = V.mobile, L = M.login || {}, inp = (id, v, ph, type) => `<input type="${type || "text"}" id="${id}" value="${esc(v || "")}" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
   const row = (inner, cls) => `<div class="row${cls ? " " + cls : ""}"><span class="t">${inner}</span></div>`;
@@ -1491,29 +1498,36 @@ function mobileSec() {
         <label>TODO${inp("m-todo", M.todo_note, "TODO.md")}</label>
         <label>Daily${inp("m-daily", M.daily_dir, "Journal/Daily")}</label>
         <label>Weekly${inp("m-weekly", M.weekly_dir, "Journal/Weekly")}</label>
+        ${M.ready && M.signed_in ? `<button class="btn" data-mpick="${esc(M.repo)}" data-branch="${esc(M.branch)}">${tx("m_save_folders")}</button>` : ""}
       </details>`;
   const manual = `<label>${tx("m_repo")}${inp("m-repo", M.repo, "me/notes")}</label>
       <label>${tx("m_token")}${inp("m-token", "", M.ready && !M.signed_in ? tx("m_token_keep") : "github_pat_…", "password")}<span class="note">${tx("m_token_sub")} · <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${tx("m_make_token")}</a></span></label>
       <button class="btn" data-msetup="1">${tx("m_connect")}</button>`;
+  const rs = M.repos || L.repos || [];
+  const picker = (rs.length ? `<div class="mrepos">${rs.map(r => r.repo === M.repo && M.ready
+        ? `<button class="btn primary" disabled>✓ ${esc(r.repo)} · ${tx("m_in_use")}</button>`
+        : `<button class="btn" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}"${M.ready ? ` data-mask="${esc(r.repo)}"` : ""}>${esc(r.repo)}</button>`).join("")}</div>` +
+      (M.ready && mSwitch ? `<p class="note">${esc(tx("m_switch_q", mSwitch))}</p><div class="mrepos"><button class="btn primary" data-mpick="${esc(mSwitch)}" data-branch="${esc((rs.find(r => r.repo === mSwitch) || {}).branch || "main")}">${tx("m_use")}</button><button class="btn ghost" data-mask="">${tx("m_cancel")}</button></div>` : "")
+      : M.repos === null || M.repos === undefined ? "" : `<p class="note">${tx("m_none")}</p>`) +
+    (M.repos_error ? `<p class="note">⚠️ ${esc(M.repos_error)}</p>` : "") +
+    `<div class="mrepos"><a class="btn ${rs.length ? "ghost" : "primary"}" href="${esc(M.install_url)}" target="_blank" rel="noopener">${tx(M.ready ? "m_manage" : "m_install")}</a><button class="btn ghost" data-mrepos="1">${tx("m_recheck")}</button></div>`;
+  if (M.signed_in && !M.repos && !mReposAsked) { mReposAsked = true; setTimeout(() => api("/api/mobile/repos", {}).then(() => refresh(true)).catch(() => {}), 0); }
   let signin = "";
   if (M.can_sign_in) {
     if (L.state === "pending") signin = `<b>${tx("m_code_sub")}</b><div class="mcode">${esc(L.user_code)}</div>
       <a class="btn primary" href="${esc(L.uri)}" target="_blank" rel="noopener" data-mcode="${esc(L.user_code)}">${tx("m_open")}</a>
       <p class="note">${tx("m_waiting")}</p>`;
-    else if (L.state === "done" || (M.signed_in && !M.ready)) {
-      const rs = L.repos || [];
-      signin = `<b>${tx("m_pick")}</b>` + (rs.length ? `<div class="mrepos">${rs.map(r => `<button class="btn ${r.repo === M.repo ? "primary" : ""}" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}">${esc(r.repo)}</button>`).join("")}</div>`
-        : `<p class="note">${tx("m_none")}</p>`) +
-        `<div class="mrepos"><a class="btn ${rs.length ? "ghost" : "primary"}" href="${esc(M.install_url)}" target="_blank" rel="noopener">${tx("m_install")}</a><button class="btn ghost" data-mrepos="1">${tx("m_recheck")}</button></div>`;
-    } else signin = (L.state === "expired" ? `<p class="note">${tx("m_expired")}</p>` : L.state === "error" ? `<p class="note">⚠️ ${esc(L.error || "")}</p>` : "") +
-      `<button class="btn primary" data-mlogin="1">${tx("m_signin")}</button>`;
+    else if (!M.ready && (L.state === "done" || M.signed_in)) signin = `<b>${tx("m_pick")}</b>` + picker;
+    else signin = (L.state === "expired" ? `<p class="note">${tx("m_expired")}</p>` : L.state === "error" ? `<p class="note">⚠️ ${esc(L.error || "")}</p>` : "") +
+      `<button class="btn ${M.ready ? "ghost" : "primary"}" data-mlogin="1">${tx(M.ready && M.signed_in ? "m_resign" : "m_signin")}</button>`;
   }
-  const busy = L.state === "pending" || L.state === "done";
+  const pending = L.state === "pending", other = M.can_sign_in ? `<details><summary>${tx("m_manual")}</summary>${manual}</details>` : manual;
   return sec(ico("i-home") + tx("m_sec"), listOf([
     M.ready ? row(`${M.error ? "⚠️" : "✅"} <b>${esc(M.repo)} · ${esc(M.branch)}</b><br><span class="note">${M.error ? esc(M.error) : status}${M.signed_in ? " · " + tx("m_signed") : ""}</span>`)
       : row(`<span class="note">${tx("m_sub")}</span>`),
-    M.ready && !busy ? `<div class="row mform"><span class="t"><details><summary>${tx("m_change")}</summary>${signin}${M.can_sign_in ? `<details><summary>${tx("m_manual")}</summary>${manual}</details>` : manual}${folders}</details></span></div>`
-      : `<div class="row mform"><span class="t">${signin}${M.can_sign_in ? `<details><summary>${tx("m_manual")}</summary>${manual}</details>` : manual}${folders}</span></div>`,
+    M.ready && M.signed_in && !pending ? `<div class="row mform"><span class="t"><b>${tx("m_repos")}</b>${picker}</span></div>` : "",
+    M.ready && !pending ? `<div class="row mform"><span class="t"><details><summary>${tx("m_change")}</summary>${signin}${other}${folders}</details></span></div>`
+      : `<div class="row mform"><span class="t">${signin}${other}${folders}</span></div>`,
     ...(M.conflicts || []).slice(0, 3).map(c => row(`<span class="note">${tx("m_conflicts")}</span> <code>${esc(c)}</code>`)),
   ], ""));
 }
@@ -1667,7 +1681,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -1678,10 +1692,12 @@ $("#view").onclick = async e => {
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
   if (d.copy) { navigator.clipboard.writeText(d.copy).then(() => toast(tx("copied"))); return; }
   if (d.gohome) { await api("/api/mode", {mode: "home", default: true}); page = "today"; return refresh(true); }
+  if (d.mask !== undefined) { mSwitch = d.mask; return render(); }
   if (d.mcode) { try { navigator.clipboard.writeText(d.mcode); } catch (_) {} return; }  // the link itself opens GitHub
   if (d.mlogin) { try { await api("/api/mobile/login", {}); } catch (err) { toastErr(err.message); } return refresh(true); }
   if (d.mrepos) { try { await api("/api/mobile/repos", {}); } catch (err) { toastErr(err.message); } return refresh(true); }
   if (d.msetup || d.mpick) { const v = id => ($(id) ? $(id).value.trim() : "");
+    mSwitch = "";
     const repo = d.mpick || v("#m-repo"), branch = d.mpick ? (v("#m-branch") !== "main" && v("#m-branch")) || d.branch : v("#m-branch");
     try { await api("/api/mobile/setup", {repo, token: d.mpick ? "" : v("#m-token"), branch, prefix: v("#m-prefix"),
       todo_note: v("#m-todo"), daily_dir: v("#m-daily"), weekly_dir: v("#m-weekly")}); toast(tx("m_connected")); page = "today"; saveUI({page}); }
