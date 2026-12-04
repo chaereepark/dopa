@@ -5,7 +5,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
-- Settings: colour choice (yellow, green, mono) next to the theme; the focus-timer choices are now kept between launches.
+- Settings: colour choice next to the theme: honey yellow + charcoal (default), green + charcoal, mono; the focus-timer choices are now kept between launches.
 
 - Phone: one-row header (logo/☰, Work/Home, search icon, sync icon with how long ago), a row of the current group's sibling pages under it, a floating + on every page, 44 px tap targets, and no keyboard hints on touch screens.
 - Phone: the ☰ page drawer lists its pages one per row again (it had kept the old horizontal tab layout).

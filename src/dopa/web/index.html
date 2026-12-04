@@ -340,8 +340,9 @@ section h2 .ico{width:24px;height:24px}
 
 /* calm pass (critique 2026-12-04): one green primary, red only for overdue/failing, contrast without opacity */
 :root{--accent:light-dark(#23785d,#5cc79f);--on-accent:light-dark(#fff,#10241d);--alert:light-dark(#c03a3a,#ff8f8f);--on-alert:light-dark(#fff,#2a1212)}
-/* colour choice (Settings): green is the default */
-:root[data-accent=yellow]{--accent:light-dark(#2b2b3d,#f5c04a);--on-accent:light-dark(#fff,#2a2208);--mint:light-dark(#ffe28a,#4a3d1a);--mint2:light-dark(#fff6d9,#2a2516)}
+/* colour choice (Settings): honey yellow + charcoal is the default; green + charcoal; mono */
+:root:not([data-accent]),:root[data-accent=yellow]{--accent:light-dark(#2b2b3d,#f5c04a);--on-accent:light-dark(#fff,#2a2208);--mint:light-dark(#ffe39a,#4a3d1a);--mint2:light-dark(#fff7dc,#2a2516)}
+:root[data-accent=green]{--accent:light-dark(#2b2b3d,#5cc79f);--on-accent:light-dark(#fff,#10241d)}
 :root[data-accent=mono]{--accent:light-dark(#2b2b3d,#e8e8ef);--on-accent:light-dark(#fff,#17181f);--mint:light-dark(#e4e4ea,#34353f);--mint2:light-dark(#f2f2f5,#25262f);--sun:light-dark(#f2f2f5,#25262f)}
 .btn.primary,.add>button.primary{background:var(--accent);color:var(--on-accent)}
 .btn.primary:hover{filter:brightness(1.06)}
@@ -1818,7 +1819,8 @@ async function loadSD() { try { SD = await api("/api/shutdown"); } catch (e) { t
 async function loadRV() { try { RV = await api("/api/review" + (reviewWeek ? "?week=" + reviewWeek : "")); reviewWeek = RV.start; } catch (e) { toastErr(e.message); return; } if (page === "review") render(); }
 async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toastErr(e.message); return; } if (page === "stats") render(); }
 
-const colorSeg = () => `<span class="seg ms-seg" role="radiogroup">${["yellow", "", "mono"].map(k => `<button role="radio" aria-checked="${(UI.accent || "") === k}" class="${(UI.accent || "") === k ? "on" : ""}" data-setcolor="${k}">${tx({yellow: "c_yellow", "": "c_green", mono: "c_mono"}[k])}</button>`).join("")}</span>`;
+const acc = () => UI.accent === "yellow" ? "" : (UI.accent || "");
+const colorSeg = () => `<span class="seg ms-seg" role="radiogroup">${["", "green", "mono"].map(k => `<button role="radio" aria-checked="${acc() === k}" class="${acc() === k ? "on" : ""}" data-setcolor="${k}">${tx({"": "c_yellow", green: "c_green", mono: "c_mono"}[k])}</button>`).join("")}</span>`;
 const themeSeg = () => `<span class="seg ms-seg" role="radiogroup">${["", "light", "dark"].map(k => `<button role="radio" aria-checked="${(UI.theme || "") === k}" class="${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</span>`;
 // phone: the vault comes through the GitHub API (no git on the phone)
 let mReposAsked = false, mSwitch = "", mOut = false;  // list fetched once per app start; switch / sign-out awaiting a second tap
