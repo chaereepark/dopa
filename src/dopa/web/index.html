@@ -446,7 +446,7 @@ body.quick #parkbtn{padding-inline:10px}
 </defs></svg>
 
 <div class="bar">
-  <h1><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span>Dopa</span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
+  <h1><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark">dopa</span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
   <div class="seg" id="modes"><button data-m="work" data-i18n="mode_work"></button><button data-m="home" data-i18n="mode_home"></button></div>
   <button class="btn sm ghost" id="addbtn">+<span class="lbl" data-i18n="add_btn"></span></button>
   <input class="search" id="q" data-i18n-ph="search_ph" autocomplete="off">
@@ -813,7 +813,7 @@ function langPicker() {
   if ($("#firstrun")) return;
   const d = document.createElement("div"); d.id = "firstrun"; d.className = "help";
   d.innerHTML = `<div style="text-align:center;padding:28px 36px"><img src="/icon.svg" alt="" style="width:56px;height:56px">
-    <h2 style="font-size:18px;margin:10px 0 4px">Dopa</h2><p class="note" style="margin:0 0 16px">Choose a language · 언어를 고르세요</p>
+    <h2 style="font-size:18px;margin:10px 0 4px">dopa</h2><p class="note" style="margin:0 0 16px">Choose a language · 언어를 고르세요</p>
     <button class="btn" data-lang="en">English</button> <button class="btn" data-lang="ko">한국어</button></div>`;
   d.onclick = async e => { const l = e.target.dataset.lang; if (!l) return;
     try { await api("/api/settings", {lang: l, first: true}); location.reload(); } catch (err) { toastErr(err.message); } };
