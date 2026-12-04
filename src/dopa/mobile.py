@@ -59,6 +59,7 @@ def public(s: dict | None = None, mode: str = "work") -> dict:
     return {"ready": bool(s.get("repo") and (s.get("token") or s.get("oauth"))), "repo": s.get("repo"),
             "branch": s.get("branch") or "main", "prefix": s.get("prefix") or "", "last": s.get("last"),
             "error": s.get("error"), "conflicts": s.get("conflicts") or [], "signed_in": bool(s.get("oauth")),
+            "account": s.get("account") if s.get("oauth") else None,
             "can_sign_in": bool(client_id()), "install_url": f"{LOGIN}/apps/{APP_SLUG}/installations/new",
             "login": {k: v for k, v in _login.items() if k != "device_code"},
             "repos": _repos.get("list") if s.get("oauth") else None, "repos_error": _repos.get("error")}
@@ -109,9 +110,11 @@ def _oauth_post(params: dict) -> dict:
         return json.loads(r.read())
 
 
-def _keep_tokens(r: dict):
+def _keep_tokens(r: dict, fresh: bool = False):
     now = time.time()
     s = settings()
+    if fresh:  # a new sign-in may be another account
+        s.pop("account", None)
     s["oauth"] = {"access": r["access_token"], "refresh": r.get("refresh_token"),
                   "exp": now + int(r["expires_in"]) if r.get("expires_in") else None,
                   "rexp": now + int(r["refresh_token_expires_in"]) if r.get("refresh_token_expires_in") else None}
@@ -155,7 +158,11 @@ def _login_wait(cid: str, device: str, interval: int):
             _login.update(state="expired" if err in ("expired_token", "token_expired") else "error",
                           error=r.get("error_description") or err)
             return
-        _keep_tokens(r)
+        _keep_tokens(r, fresh=True)
+        try:
+            account()
+        except (OSError, ApiError, RuntimeError):
+            pass  # only a label: Settings asks again later
         _login.update(state="done", repos=repos())
         return
     if _login.get("device_code") == device:
@@ -192,10 +199,38 @@ def repos() -> list[dict]:
     return out
 
 
+def account() -> str | None:
+    """The signed-in GitHub login that Settings shows; asked once, then kept beside the sign-in."""
+    s = settings()
+    if not s.get("oauth") or s.get("account"):
+        return s.get("account") if s.get("oauth") else None
+    me = _http("GET", f"{API}/user", token=token()) or {}
+    s = settings()
+    if me.get("login") and s.get("oauth"):
+        s["account"] = me["login"]
+        _save(s)
+    return s.get("account")
+
+
+def sign_out(mode: str = "work") -> dict:
+    """Settings -> Sign out: forget the GitHub sign-in on this phone only. The vault files and the
+    repository choice stay (signing in again picks up where it was); nothing changes on GitHub."""
+    with _TOKEN:  # not while a refresh is writing a new pair
+        s = settings()
+        s.pop("oauth", None)
+        s.pop("account", None)
+        _save(s)
+    _repos.clear()
+    _login.clear()
+    _login["state"] = "idle"
+    return public(mode=mode)
+
+
 def login_status(mode: str = "work") -> dict:
     """The "Check again" button and Settings: the repositories, fetched again (the app may be on new ones)."""
     if settings().get("oauth"):
         try:
+            account()
             rs = repos()
         except (OSError, ApiError, RuntimeError) as e:
             _repos["error"] = str(e)[:200]

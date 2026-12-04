@@ -7,6 +7,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 - Phone: one-row header (logo/☰, Work/Home, search icon, sync icon with how long ago), a row of the current group's sibling pages under it, a floating + on every page, 44 px tap targets, and no keyboard hints on touch screens.
 - Phone: the ☰ page drawer lists its pages one per row again (it had kept the old horizontal tab layout).
+- Phone Settings, second pass: an Account card (GitHub login, repository, last sync) with Sign out behind an inline confirm (forgets the sign-in on this phone only; the notes stay); Focus timer rows (focus / short break / long break / rounds, used by the Focus page); About (version, quick-add help, open source, privacy); small group labels, 56 px rows, plain error sentences with Try again; "vault" reads "notes repository".
 - Phone: Settings redesigned as grouped lists: sync status card, repository radio list with an inline confirm, collapsed advanced options, segmented theme control.
 
 - First public release.
@@ -16,11 +17,8 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 - Top bar: the theme button is gone (Settings → Theme); the Dopa logo opens Settings. On narrow screens "More" reads "Less" while open.
 - Phone: the page list is a drawer opened from the logo (☰), instead of the sliding tab row.
 - Mail and Slack pages: open rows by kind, Later (snoozed) and Handled (last two weeks) with Undo.
-<<<<<<< HEAD
 - Calendar on the phone: each task shows once (the first sync no longer re-adds tasks the vault already has), a day lists all-day items then by time, late tasks get a thin outline instead of a side stripe, 44 px buttons, month bars readable in dark mode, out-of-month days muted, "tap a day" hint instead of "drag", an empty-week note, and the year beside a week outside this year.
-=======
 - Inbox: Replies, Mail and Slack are one page with All · To reply · Mail · Slack segments (counts, last one remembered; All marks each row's source). Old page names and links open the matching segment; key `5` opens Inbox.
->>>>>>> worktree-agent-ad28653233ca51800
 - Focus page: Pomodoro rounds (25/50 min) with automatic breaks (every 4th long), today's sessions and the last 7 days.
 - Calendar month view: the title and note no longer squeeze the grid; holiday names no longer break the day number;
   on a phone, events are colour bars and a tap opens that week.
