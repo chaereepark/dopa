@@ -6,6 +6,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 ## Unreleased
 
 - First public release.
+- Android app (`Dopa.apk`, sideload): the same board on the phone, syncing the vault files through the GitHub API.
 - Focus timer: ▶ Start (or `f`) on a task; done / +10 min / split at the end; sessions in the daily note.
 - Parked thoughts (`#park`, Alt+Enter in the add bar), triaged in the wrap-up.
 - Waiting page: questions you asked with no answer (Slack, mail), PRs waiting for review, tasks marked `#waiting`.

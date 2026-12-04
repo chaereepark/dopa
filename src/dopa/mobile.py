@@ -1,0 +1,322 @@
+"""The Android app: the same server on the phone, with the vault mirrored through the GitHub API.
+
+A phone has no git, so only the files Dopa reads and writes are kept: TODO.md, state.json, the OKR note and
+the recent daily / weekly notes. Each sync pulls them, merges with the copy last seen (the same rules as the
+desktop merge driver), and pushes one commit that only fast-forwards the branch.
+"""
+import base64
+import datetime as dt
+import json
+import os
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from . import config, util
+
+API = "https://api.github.com"
+STATE = ".workboard/state.json"
+SYNC = threading.Lock()   # one sync at a time
+WRITE = threading.Lock()  # held by each app edit, and by a sync while it writes the vault
+
+
+def enabled() -> bool:
+    return bool(config.env("MOBILE"))
+
+
+def _settings_path() -> Path:
+    return config.state_dir() / "mobile.json"
+
+
+def settings() -> dict:
+    return util.read_json(_settings_path(), {}) or {}
+
+
+def public(s: dict | None = None) -> dict:
+    """What the page may see (never the token)."""
+    s = settings() if s is None else s
+    return {"ready": bool(s.get("repo") and s.get("token")), "repo": s.get("repo"), "branch": s.get("branch") or "main",
+            "prefix": s.get("prefix") or "", "last": s.get("last"), "error": s.get("error"),
+            "conflicts": s.get("conflicts") or []}
+
+
+class ApiError(RuntimeError):
+    def __init__(self, code: int, msg: str):
+        super().__init__(f"GitHub {code}: {msg}")
+        self.code = code
+
+
+class Remote:
+    """The few GitHub REST calls a sync needs."""
+
+    def __init__(self, repo: str, token: str, branch: str = "main", api: str = API):
+        self.repo, self.token, self.branch, self.api = repo, token, branch, api.rstrip("/")
+
+    def call(self, method: str, path: str, body: dict | None = None) -> dict | None:
+        req = urllib.request.Request(f"{self.api}/repos/{self.repo}{path}", method=method,
+                                     data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Authorization": f"Bearer {self.token}", "User-Agent": "dopa",
+                                              "Accept": "application/vnd.github+json",
+                                              "X-GitHub-Api-Version": "2022-11-28"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - fixed https API host
+                return json.loads(r.read() or b"null")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            try:
+                msg = json.loads(e.read()).get("message", "")
+            except (ValueError, AttributeError):
+                msg = e.reason
+            if e.code == 401:
+                msg = "the token was refused (mistyped, expired or revoked)"
+            raise ApiError(e.code, str(msg)[:200]) from None
+
+    def check(self) -> None:
+        """The token can write the repo, and the branch exists."""
+        r = self.call("GET", "")
+        if r is None:
+            raise ApiError(404, "repository not found (check the name and the token's repository access)")
+        if not (r.get("permissions") or {}).get("push"):
+            raise ApiError(403, "the token cannot write this repository (Contents: Read and write)")
+        if self.head() is None:
+            raise ApiError(404, f"branch {self.branch!r} not found")
+
+    def head(self) -> str | None:
+        r = self.call("GET", f"/git/ref/heads/{urllib.parse.quote(self.branch)}")
+        return r["object"]["sha"] if r else None
+
+    def get(self, path: str, ref: str) -> str | None:
+        """A file's text at a commit; None when it does not exist there."""
+        r = self.call("GET", f"/contents/{urllib.parse.quote(path)}?ref={ref}")
+        if r is None or isinstance(r, list) or r.get("type") != "file":
+            return None
+        if r.get("encoding") == "base64" and r.get("content") is not None:
+            raw = base64.b64decode(r["content"])
+        else:  # over 1 MB: the contents API leaves the body out
+            raw = base64.b64decode(self.call("GET", f"/git/blobs/{r['sha']}")["content"])
+        return raw.decode("utf-8")
+
+    def commit(self, files: dict[str, str | None], parent: str, message: str) -> str:
+        """One commit on top of `parent` (None deletes a file); the branch moves only if it is still at `parent`."""
+        tree = self.call("GET", f"/git/commits/{parent}")["tree"]["sha"]
+        entries = [{"path": p, "mode": "100644", "type": "blob", **({"content": t} if t is not None else {"sha": None})}
+                   for p, t in files.items()]
+        new_tree = self.call("POST", "/git/trees", {"base_tree": tree, "tree": entries})["sha"]
+        c = self.call("POST", "/git/commits", {"message": message, "tree": new_tree, "parents": [parent]})["sha"]
+        self.call("PATCH", f"/git/refs/heads/{urllib.parse.quote(self.branch)}", {"sha": c, "force": False})
+        return c
+
+
+def tracked(cfg: dict, today: dt.date) -> list[str]:
+    """Vault-relative paths the phone keeps: what the app reads and writes, nothing else of the vault."""
+    out = [cfg["todo_note"], STATE]
+    if cfg.get("okr_note"):
+        out.append(cfg["okr_note"])
+    if cfg.get("daily_dir"):
+        out += [f"{cfg['daily_dir']}/{d}.md" for d in (today, today - dt.timedelta(days=1))]
+    if cfg.get("weekly_dir"):
+        for d in (today, today - dt.timedelta(days=7)):
+            y, w, _ = d.isocalendar()
+            out.append(f"{cfg['weekly_dir']}/{y}-W{w:02d}.md")
+    return list(dict.fromkeys(out))
+
+
+def merge(path: str, base: str | None, mine: str | None, theirs: str | None) -> tuple[str | None, bool]:
+    """(result, clean). One-sided changes win; both changed: the desktop merge driver's rules."""
+    from . import gitmerge  # noqa: PLC0415
+    if theirs == base:
+        return mine, True
+    if mine == base or mine == theirs:
+        return theirs, True
+    if mine is None or theirs is None:  # deleted on one side, edited on the other: keep the text
+        return mine if theirs is None else theirs, True
+    if path.endswith(".json"):
+        st = gitmerge.merge_state(gitmerge.load_state_text(base or "{}"), gitmerge.load_state_text(mine),
+                                  gitmerge.load_state_text(theirs))
+        return json.dumps(st, ensure_ascii=False, indent=1), True  # as store.save and the merge driver write it
+    return gitmerge.merge_text(base or "", mine, theirs)
+
+
+class Mirror:
+    """vault/ = the working copy; sync/base/ = each file as the remote last had it; sync/head = that commit."""
+
+    def __init__(self, vault: Path, root: Path, remote: Remote, prefix: str = ""):
+        self.vault, self.root, self.remote = vault, root, remote
+        self.prefix = prefix.strip("/") + "/" if prefix.strip("/") else ""
+
+    @staticmethod
+    def _read(p: Path) -> str | None:
+        try:
+            return p.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return None
+
+    @staticmethod
+    def _write(p: Path, text: str | None):
+        if text is None:
+            p.unlink(missing_ok=True)
+        else:
+            util.write_atomic(p, text)
+
+    def sync(self, paths: list[str], tries: int = 3) -> dict:
+        """Pull, merge, push. Returns {"pulled": [...], "pushed": [...], "conflicts": [...]}."""
+        for attempt in range(tries):
+            head = self.remote.head()
+            if head is None:
+                raise ApiError(404, f"branch {self.remote.branch!r} not found")
+            out = {"pulled": [], "pushed": [], "conflicts": []}
+            results, push, mines = {}, {}, {}
+            for p in paths:
+                base, mine = self._read(self.root / "base" / p), self._read(self.vault / p)
+                mines[p] = mine
+                theirs = self.remote.get(self.prefix + p, head)
+                res, clean = merge(p, base, mine, theirs)
+                if not clean:  # keep the desktop's text; the phone's copy goes next to it for the user to look at
+                    stamp = time.strftime("%Y%m%d-%H%M%S")
+                    keep = f".workboard/conflicts/{stamp}-{p.replace('/', '_')}"
+                    push[keep] = mine
+                    results[keep] = mine
+                    out["conflicts"].append(keep)
+                    res = theirs
+                results[p] = res
+                if res != theirs:
+                    push[p] = res
+                if res != mine:
+                    out["pulled"].append(p)
+            if push:
+                try:
+                    head = self.remote.commit({self.prefix + p: t for p, t in push.items()}, head,
+                                              f"dopa (phone): {', '.join(sorted(push))}"[:200])
+                except ApiError as e:
+                    if e.code in (409, 422) and attempt < tries - 1:  # the branch moved meanwhile: pull again
+                        continue
+                    raise
+                out["pushed"] = sorted(push)
+            from . import store  # noqa: PLC0415
+            with WRITE, store.edit_lock():  # written only after the push went through
+                for p, t in results.items():
+                    now = self._read(self.vault / p)
+                    if p in mines and now != mines[p]:  # edited in the app during the sync: keep that edit too
+                        m, ok = merge(p, mines[p], now, t)
+                        t = m if ok else now
+                    self._write(self.vault / p, t)
+                    self._write(self.root / "base" / p, results[p])
+                util.write_atomic(self.root / "head", head + "\n")
+            return out
+        raise ApiError(409, "the branch kept moving")  # pragma: no cover - loop always returns or raises
+
+
+def run_sync(cfg: dict, log=print) -> dict:
+    """The Sync button on the phone (and the pull at start, and the push after edits)."""
+    s = settings()
+    if not (s.get("repo") and s.get("token")):
+        raise RuntimeError("phone sync is not set up")
+    root = config.state_dir() / "sync"
+    m = Mirror(Path(cfg["vault"]), root, Remote(s["repo"], s["token"], s.get("branch") or "main", s.get("api") or API),
+               s.get("prefix") or "")
+    with SYNC:
+        try:
+            r = m.sync(tracked(cfg, util.now().date()))
+        except (OSError, ApiError, ValueError) as e:
+            s.update(error=str(e)[:300])
+            _save(s)
+            raise
+    s.update(last=util.iso(), error=None, conflicts=(r["conflicts"] + (s.get("conflicts") or []))[:10])
+    _save(s)
+    for k in ("pulled", "pushed", "conflicts"):
+        if r[k]:
+            log(f"  {k}: {', '.join(r[k])}")
+    return r
+
+
+def _save(s: dict):
+    util.write_json(_settings_path(), s, mode=0o600)
+
+
+def setup(b: dict) -> dict:
+    """Settings form on the phone: repo, branch, token (a fine-grained token for that one repo)."""
+    old = settings()
+    repo = str(b.get("repo") or "").strip().removeprefix("https://github.com/").removesuffix(".git").strip("/")
+    if repo.count("/") != 1:
+        raise ValueError("repository: owner/name")
+    token = str(b.get("token") or "").strip() or (old.get("token") if repo == old.get("repo") else "")
+    if not token:
+        raise ValueError("token missing")
+    branch = str(b.get("branch") or "main").strip()
+    Remote(repo, token, branch, old.get("api") or API).check()
+    s = {**old, "repo": repo, "token": token, "branch": branch, "prefix": str(b.get("prefix") or "").strip("/"),
+         "error": None}
+    if repo != old.get("repo") or s["prefix"] != old.get("prefix", ""):  # another vault: forget the old copies
+        import shutil  # noqa: PLC0415
+        shutil.rmtree(config.state_dir() / "sync", ignore_errors=True)
+        s.pop("last", None)
+        s["conflicts"] = []
+    _save(s)
+    raw = config.load_raw()
+    for k in ("todo_note", "daily_dir", "weekly_dir"):
+        if str(b.get(k) or "").strip():
+            raw[k] = str(b[k]).strip().strip("/")
+    config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
+    return public(s)
+
+
+class Pusher:
+    """Pushes a few seconds after the last edit, so a run of quick edits becomes one commit."""
+
+    def __init__(self, cfg_fn, delay: float = 4):
+        self.cfg_fn, self.delay, self.timer, self.lock = cfg_fn, delay, None, threading.Lock()
+
+    def poke(self):
+        if not public()["ready"]:
+            return
+        with self.lock:
+            if self.timer:
+                self.timer.cancel()
+            self.timer = threading.Timer(self.delay, self._go)
+            self.timer.daemon = True
+            self.timer.start()
+
+    def _go(self):
+        try:
+            run_sync(self.cfg_fn(), log=lambda *_: None)
+        except Exception:  # noqa: BLE001 - offline etc.: the error shows in the page, the next sync retries
+            pass
+
+
+# ---- Android entry points (called from Kotlin through Chaquopy) ----
+_server: dict = {}
+PORT = 47327
+
+
+def start(files_dir: str) -> str:
+    """Start the server once per process; returns a URL with a fresh one-time window nonce."""
+    if _server:
+        return f"{_server['url']}#n={_server['app'].new_nonce()}"
+    root = Path(files_dir)
+    os.environ.setdefault("DOPA_CONFIG", str(root / "config.json"))
+    os.environ.setdefault("DOPA_STATE_DIR", str(root / "state"))
+    os.environ["DOPA_MOBILE"] = "1"
+    os.environ.setdefault("HOME", str(root))
+    vault = root / "vault"
+    (vault / ".workboard").mkdir(parents=True, exist_ok=True)
+    raw = config.load_raw()
+    if raw.get("vault") != str(vault) or any(raw.get("sources", {}).get(k, True) for k in config.DEFAULTS["sources"]):
+        raw["vault"] = str(vault)
+        raw["sources"] = {k: False for k in config.DEFAULTS["sources"]}
+        raw["mode"] = "work"
+        config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
+    from http.server import ThreadingHTTPServer  # noqa: PLC0415
+
+    from . import app as app_mod  # noqa: PLC0415
+    a = app_mod.App("work")
+    try:  # a fixed port keeps the page's origin, so its saved view settings survive an app restart
+        srv = ThreadingHTTPServer(("127.0.0.1", PORT), app_mod.handler(a))
+    except OSError:
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), app_mod.handler(a))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    _server.update(app=a, srv=srv, url=f"http://127.0.0.1:{srv.server_address[1]}/")
+    return f"{_server['url']}#n={a.new_nonce()}"

@@ -10,6 +10,7 @@ import json
 import shlex
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -192,16 +193,30 @@ def merge_text(base: str, a: str, b: str) -> tuple[str, bool]:
     ours = a
     blk = {**_blocks(b), **_blocks(a)}  # generated blocks: one side's copy (ours) wins
     base, a, b = _with_blocks(base, blk), _with_blocks(a, blk), _with_blocks(b, blk)
+    if not shutil.which("git"):  # the Android app: same rules, pure-Python merge
+        from .merge3 import merge  # noqa: PLC0415
+        merged, n = merge(base, a, b)
+        r = subprocess.CompletedProcess([], min(n, 127), merged.encode("utf-8"), b"")
+    else:
+        r = _git_merge_file(base, a, b)
+    merged = r.stdout.decode("utf-8", errors="replace")
+    if not 0 <= r.returncode <= 127:  # merge-file itself failed (binary input...): stdout is empty, keep ours
+        return ours, False
+    return _union_additions(merged, r.returncode)
+
+
+def _git_merge_file(base: str, a: str, b: str) -> subprocess.CompletedProcess:
     with tempfile.TemporaryDirectory() as d:
         pa, po, pb = Path(d, "a"), Path(d, "o"), Path(d, "b")
         for p, t in ((pa, a), (po, base), (pb, b)):
             p.write_text(t, encoding="utf-8", newline="")
-        r = subprocess.run(["git", "merge-file", "-p", "--diff3", "-L", "ours", "-L", "base", "-L", "theirs",
-                            str(pa), str(po), str(pb)], capture_output=True, check=False)
-        merged = r.stdout.decode("utf-8", errors="replace")
-    if not 0 <= r.returncode <= 127:  # merge-file itself failed (binary input...): stdout is empty, keep ours
-        return ours, False
-    if r.returncode == 0:
+        return subprocess.run(["git", "merge-file", "-p", "--diff3", "-L", "ours", "-L", "base", "-L", "theirs",
+                               str(pa), str(po), str(pb)], capture_output=True, check=False)
+
+
+def _union_additions(merged: str, code: int) -> tuple[str, bool]:
+    """Conflict hunks where the base side is empty (both only added lines) become the union of both."""
+    if code == 0:
         return merged, True
     out, clean, hunk, mode = [], True, None, None
     for line in merged.splitlines(keepends=True):

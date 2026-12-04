@@ -150,7 +150,8 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .toast button{margin-left:10px;border:0;border-radius:999px;padding:2px 10px;background:var(--mint);color:#23233a;cursor:pointer;pointer-events:auto}
 .toast.on{pointer-events:auto}
 .set .row{gap:14px}.set .row .t{white-space:normal}
-.set input[type=text]{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;width:100%}
+.mform label{display:block;margin:0 0 8px}.mform .note a{color:inherit;text-decoration:underline}.mform [data-msetup]{margin-top:8px}.mform input{margin-top:3px}.mform details{margin-top:4px}.mform summary{cursor:pointer;color:var(--mute);margin-bottom:6px}
+.set input[type=text],.set input[type=password]{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;width:100%}
 .ev[draggable=true]{cursor:grab}.day.over,.cell.over{outline:2px dashed var(--accent)}
 .row .acts,.row>.ib{opacity:0;transition:opacity .12s}
 .row:hover .acts,.row:hover>.ib,.row.sel .acts,.row.sel>.ib,.row .acts:focus-within{opacity:1}
@@ -395,7 +396,7 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 /* focus timer, cheers, praise, reflection, parked thoughts */
 .focusbar{position:sticky;top:0;z-index:15;display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0 0 14px;border-radius:14px;
   background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
-.focusbar[hidden]{display:none}
+.focusbar[hidden],#modes[hidden]{display:none}
 .focusbar.up{background:color-mix(in srgb,#ffd36b 20%,var(--card));border-color:color-mix(in srgb,#e0b84a 55%,var(--line))}
 .focusbar .grow{flex:1;min-width:0}.fb-buddy{width:34px;height:34px;flex:none}
 .fb-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -535,13 +536,20 @@ en: {
   type_query: "Type something to search", search_n: "\"{0}\" {1} results · Esc to close", tasks_n: "Tasks {0}",
   items_n: "Mail · Slack · PRs · Jira · projects {0}", events_n: "Events {0}", all_day: "All day", sugg_n: "Suggestions {0}",
   recent_done_n: "Recently done {0}", no_results: "No results", loading: "Loading…",
-  this_pc: "This PC", autostart: "Open at login", autostart_sub: "Linux: ~/.config/autostart · Windows: Startup folder",
+  this_pc: "This PC", this_dev: "This device", autostart: "Open at login", autostart_sub: "Linux: ~/.config/autostart · Windows: Startup folder",
   auto_local: "Sync free sources when the app opens",
   auto_local_sub: "GitHub, project notes and running jobs only (no Claude connector cost). Work mode only",
   hotkey: "Quick-add shortcut", hotkey_sub: "Opens a small input window from anywhere", register: "Register",
   theme: "Theme", theme_sub: "The button at the top changes it too", t_sys: "System", t_light: "Light", t_dark: "Dark",
   keyboard: "Keyboard", kbd_sub: "Press <kbd>?</kbd> for the shortcut list",
   language: "Language", language_sub: "The app and the notes it writes", restart: "Restart Dopa to apply",
+  m_sec: "Vault sync (GitHub)", m_sub: "The phone keeps TODO.md, the board state and recent daily and weekly notes, and pushes each change to the vault repository",
+  m_repo: "Repository (owner/name)", m_branch: "Branch", m_token: "Access token", m_token_keep: "Saved (leave blank to keep)",
+  m_token_sub: "A fine-grained token for this repository only, with Contents: Read and write",
+  m_make_token: "Make a token", m_more: "Folders", m_prefix: "Vault folder inside the repository (blank = top)",
+  m_connect: "Connect", m_connected: "Connected and pulled", m_last: (a) => "Last sync " + a, m_never: "Not synced yet",
+  m_conflicts: "Edited on both sides: the desktop's text was kept, the phone's copy is in", m_setup_card: "Connect your vault to start",
+  m_setup_card_sub: "Dopa on the phone reads and writes the same TODO.md as your desktop, through GitHub",
   home_sec: "Home mode (personal)", h_folder: "Private folder",
   h_folder_sub: "Made outside the work vault, with deny rules so the work Claude can't read it",
   h_folder_ph: "Folder (default ~/dopa-private)", h_emails_ph: "Personal email addresses (comma separated)", create: "Create",
@@ -676,13 +684,20 @@ ko: {
   type_query: "검색어를 입력하세요", search_n: "\"{0}\" {1}건 · Esc로 닫기", tasks_n: "할 일 {0}",
   items_n: "메일·Slack·PR·Jira·프로젝트 {0}", events_n: "일정 {0}", all_day: "종일", sugg_n: "제안 {0}",
   recent_done_n: "최근 완료 {0}", no_results: "결과 없음", loading: "불러오는 중…",
-  this_pc: "이 PC 설정", autostart: "로그인하면 자동으로 열기", autostart_sub: "Linux: ~/.config/autostart · Windows: 시작프로그램 폴더",
+  this_pc: "이 PC 설정", this_dev: "이 기기 설정", autostart: "로그인하면 자동으로 열기", autostart_sub: "Linux: ~/.config/autostart · Windows: 시작프로그램 폴더",
   auto_local: "앱을 열 때 무료 소스 동기화",
   auto_local_sub: "GitHub, 프로젝트 노트, 진행 중 작업만 (Claude 커넥터 비용 없음). 회사 모드에서만",
   hotkey: "빠른 추가 단축키", hotkey_sub: "어디서든 작은 입력 창을 엽니다", register: "등록",
   theme: "화면 테마", theme_sub: "상단 버튼으로도 바꿀 수 있어요", t_sys: "시스템", t_light: "라이트", t_dark: "다크",
   keyboard: "키보드", kbd_sub: "<kbd>?</kbd> 를 누르면 단축키 목록",
   language: "언어", language_sub: "앱 화면과 앱이 쓰는 노트", restart: "Dopa를 다시 시작하면 적용됩니다",
+  m_sec: "볼트 동기화 (GitHub)", m_sub: "폰에는 TODO.md, 보드 상태, 최근 데일리·위클리 노트만 두고, 바뀔 때마다 볼트 저장소에 올립니다",
+  m_repo: "저장소 (owner/name)", m_branch: "브랜치", m_token: "액세스 토큰", m_token_keep: "저장됨 (비워 두면 그대로)",
+  m_token_sub: "이 저장소 하나만, Contents: Read and write 권한의 fine-grained 토큰",
+  m_make_token: "토큰 만들기", m_more: "폴더 설정", m_prefix: "저장소 안의 볼트 폴더 (비우면 최상위)",
+  m_connect: "연결", m_connected: "연결하고 받아왔어요", m_last: (a) => "마지막 동기화 " + a, m_never: "아직 동기화 안 함",
+  m_conflicts: "양쪽에서 같은 줄을 고쳐서 데스크톱 쪽을 남겼어요. 폰 쪽 내용은 여기에:", m_setup_card: "볼트를 연결하면 시작할 수 있어요",
+  m_setup_card_sub: "폰의 Dopa는 GitHub를 거쳐 데스크톱과 같은 TODO.md를 읽고 씁니다",
   home_sec: "집 모드 (개인)", h_folder: "개인 폴더",
   h_folder_sub: "회사 vault 밖에 만들고, 회사 Claude가 읽지 못하게 접근 금지 규칙을 넣습니다",
   h_folder_ph: "폴더 (기본 ~/dopa-private)", h_emails_ph: "개인 메일 주소 (쉼표로 여러 개)", create: "만들기",
@@ -1205,6 +1220,11 @@ const PAGES = {
     if (!SET) { api("/api/settings").then(r => { SET = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return `<p class="note">${tx("loading")}</p>`; }
     const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
     const saved = SET.lang_saved || LANG;
+    if (V.mobile) return `<div class="set">` + mobileSec() + sec(ico("i-key") + tx("this_dev"), listOf([
+      `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
+        <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
+      `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${["", "light", "dark"].map(k => `<button class="chip ${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</div>`,
+    ], "")) + `</div>`;
     return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
       `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
         <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
@@ -1225,6 +1245,7 @@ const PAGES = {
     ], "")) + `</div>`;
   },
   today() {
+    if (V.mobile && !V.mobile.ready) return `<div class="banner"><span class="grow"><b>${tx("m_setup_card")}</b><br><span class="note">${tx("m_setup_card_sub")}</span></span><button class="btn primary sm" data-go="settings">${tx("m_connect")}</button></div>`;
     const t0 = today(), ev = eventsOn(t0);
     const top = V.top.slice(0, 5), shown = new Set(top.map(c => c.ref));
     const dueSoon = visibleTodos().filter(t => t.due && d0(t.due) <= addDays(t0, 1)).sort((a, b) => a.due.localeCompare(b.due));
@@ -1440,12 +1461,35 @@ async function loadSD() { try { SD = await api("/api/shutdown"); } catch (e) { t
 async function loadRV() { try { RV = await api("/api/review" + (reviewWeek ? "?week=" + reviewWeek : "")); reviewWeek = RV.start; } catch (e) { toastErr(e.message); return; } if (page === "review") render(); }
 async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toastErr(e.message); return; } if (page === "stats") render(); }
 
+// phone: the vault comes through the GitHub API (no git on the phone)
+function mobileSec() {
+  const M = V.mobile, inp = (id, v, ph, type) => `<input type="${type || "text"}" id="${id}" value="${esc(v || "")}" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+  const status = M.last ? tx("m_last", ago(M.last)) : tx("m_never");
+  return sec(ico("i-home") + tx("m_sec"), listOf([
+    M.ready ? `<div class="row"><span class="t">${M.error ? "⚠️" : "✅"} <b>${esc(M.repo)} · ${esc(M.branch)}</b><br><span class="note">${M.error ? esc(M.error) : status}</span></span></div>`
+      : `<div class="row"><span class="t note">${tx("m_sub")}</span></div>`,
+    `<div class="row mform"><span class="t">
+      <label>${tx("m_repo")}${inp("m-repo", M.repo, "me/notes")}</label>
+      <label>${tx("m_token")}${inp("m-token", "", M.ready ? tx("m_token_keep") : "github_pat_…", "password")}<span class="note">${tx("m_token_sub")} · <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${tx("m_make_token")}</a></span></label>
+      <details${M.prefix || M.branch !== "main" ? " open" : ""}><summary>${tx("m_more")}</summary>
+        <label>${tx("m_branch")}${inp("m-branch", M.branch, "main")}</label>
+        <label>${tx("m_prefix")}${inp("m-prefix", M.prefix, "")}</label>
+        <label>TODO${inp("m-todo", M.todo_note, "TODO.md")}</label>
+        <label>Daily${inp("m-daily", M.daily_dir, "Journal/Daily")}</label>
+        <label>Weekly${inp("m-weekly", M.weekly_dir, "Journal/Weekly")}</label>
+      </details><button class="btn primary" data-msetup="1">${tx("m_connect")}</button></span></div>`,
+    ...(M.conflicts || []).slice(0, 3).map(c => `<div class="row"><span class="t"><span class="note">${tx("m_conflicts")}</span> <code>${esc(c)}</code></span></div>`),
+  ], ""));
+}
+
 function render() {
   if (!V) return;
   if (!FOC) document.title = baseTitle(); $("#title").textContent = V.title;
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === V.mode));
+  $("#modes").hidden = !!V.mobile;  // the phone has one board
   const s = V.sync || {};
-  $("#last").textContent = s.last_run ? tx("last_sync", ago(s.last_run)) + (s.last_run_by ? " · " + s.last_run_by : "") : tx("never_synced");
+  $("#last").textContent = V.mobile ? (V.mobile.last ? tx("last_sync", ago(V.mobile.last)) : tx("never_synced"))
+    : s.last_run ? tx("last_sync", ago(s.last_run)) + (s.last_run_by ? " · " + s.last_run_by : "") : tx("never_synced");
   const run = V.job && V.job.running;
   $("#sync").disabled = !!run; $("#sync").innerHTML = run ? `<span class="spin">⟳</span> ${tx("syncing")}` : tx("sync");
   const lg = $("#log"); lg.hidden = !((run && (V.job.log || []).length) || (V.job && V.job.error)); lg.textContent = (V.job.log || []).join("\n") + (V.job.error ? "\n⚠️ " + V.job.error : "");
@@ -1479,12 +1523,15 @@ async function refresh(force) {
       if (force) { SD = RV = ST = null; }
       // never redraw under an open menu, a focused select or a title being renamed
       const ae = document.activeElement;
-      if (!document.querySelector(".menu") && !(ae && ae.closest && ae.closest("#view select, #view input.edit, #view textarea"))) render();
+      if (!document.querySelector(".menu") && !(ae && ae.closest && ae.closest("#view select, #view input:not([type=checkbox]), #view textarea"))) render();
     }
+    if (v.job.running && !wasRunning) { clearTimeout(loopT); loopT = setTimeout(loop, 1500); }  // a sync just started: follow it
     if (wasRunning && !v.job.running) { if (v.job.error) toastErr(tx("sync_failed") + v.job.error); else toast(tx("sync_done")); SD = RV = ST = null; render(); }
   } catch (e) { document.body.classList.remove("loading"); showDown(true); }
 }
-(function loop() { refresh().finally(() => setTimeout(loop, V && V.job && V.job.running ? 1500 : 10000)); })();
+let loopT;
+function loop() { clearTimeout(loopT); refresh().finally(() => { clearTimeout(loopT); loopT = setTimeout(loop, V && V.job && V.job.running ? 1500 : 10000); }); }
+loop();
 
 // ---- quick-add preview (3) ----
 let qTimer;
@@ -1540,6 +1587,12 @@ document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.t
 
 // ---- events ----
 $("#sync").onclick = async () => { try { await api("/api/sync", {}); refresh(true); } catch (e) { toastErr(e.message); } };
+// phone: back in the app after a while, take what the desktop pushed meanwhile
+document.addEventListener("visibilitychange", () => {
+  const M = V && V.mobile;
+  if (document.visibilityState !== "visible" || !M || !M.ready || (V.job && V.job.running) || (M.last && Date.now() - new Date(M.last) < 5 * 60e3)) return;
+  api("/api/sync", {}).then(() => refresh(true)).catch(() => {});
+});
 $("#modes").onclick = async e => { const m = e.target.dataset.m; if (!m || m === V.mode) return;
   await api("/api/mode", {mode: m, default: true}); page = "today"; planDraft = null; refresh(true); toast(tx(m === "home" ? "home_toast" : "work_toast")); };
 $("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
@@ -1578,7 +1631,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -1589,6 +1642,11 @@ $("#view").onclick = async e => {
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
   if (d.copy) { navigator.clipboard.writeText(d.copy).then(() => toast(tx("copied"))); return; }
   if (d.gohome) { await api("/api/mode", {mode: "home", default: true}); page = "today"; return refresh(true); }
+  if (d.msetup) { const v = id => $(id).value.trim();
+    try { await api("/api/mobile/setup", {repo: v("#m-repo"), token: v("#m-token"), branch: v("#m-branch"), prefix: v("#m-prefix"),
+      todo_note: v("#m-todo"), daily_dir: v("#m-daily"), weekly_dir: v("#m-weekly")}); toast(tx("m_connected")); page = "today"; saveUI({page}); }
+    catch (err) { toastErr(err.message); }
+    return refresh(true); }
   if (d.homesetup) return act(() => api("/api/settings", {home_setup: {folder: $("#h-folder").value, emails: $("#h-emails").value}}).then(r => (toast(tx("home_made", r.home.added.length)), null)), null).then(() => { SET = null; render(); });
   if (d.wk !== undefined) { weekOff = d.wk === "0" ? 0 : weekOff + +d.wk; return render(); }
   if (d.mo !== undefined) { monthOff = d.mo === "0" ? 0 : monthOff + +d.mo; return render(); }

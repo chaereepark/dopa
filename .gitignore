@@ -5,3 +5,8 @@ dist/
 build/
 *.AppImage
 src/dopa/_build.py
+.gradle/
+local.properties
+*.apk
+*.jks
+android/app/build/

@@ -5,6 +5,7 @@ The window URL carries only a one-time nonce (Chrome's argv is readable by other
 trades it for the token once via /api/hello.
 The server exits shortly after the window closes (the page sends a heartbeat).
 """
+import contextlib
 import datetime as dt
 import json
 import os
@@ -18,7 +19,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import config, holidays, merge, notify, obsidian, planner, review, store, sync, todo, util
+from . import config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -40,6 +41,7 @@ class App:
         self.ui_lock = threading.Lock()
         self.nonces: dict[str, float] = {}  # one-time window nonce -> expiry
         self.nonce_lock = threading.Lock()
+        self.pusher = mobile.Pusher(self.cfg) if mobile.enabled() else None
 
     # ---- window nonces ----
     NONCE_TTL = 300
@@ -153,6 +155,8 @@ class App:
                 "holidays": self._holidays(cfg, today, q or {}),
                 "areas": sync.todo_areas(paths["todo"]) if paths else [],
                 "focus_today": (st.get("focus") or {}).get(today.isoformat(), []),
+                "mobile": {**mobile.public(), "todo_note": cfg["todo_note"], "daily_dir": cfg.get("daily_dir"),
+                           "weekly_dir": cfg.get("weekly_dir")} if self.pusher else None,
                 "suggestions": [s for s in st["suggestions"].values() if s["status"] == "new"]}
 
     def _holidays(self, cfg, today: dt.date, q: dict) -> dict:
@@ -229,6 +233,11 @@ class App:
 
         def work():
             try:
+                if self.pusher:  # phone: no sources, only the vault files through GitHub
+                    if mobile.public()["ready"]:
+                        mobile.run_sync(cfg, log=self.job["log"].append)
+                    sync.run(cfg, only=[], quiet=True, log=self.job["log"].append)
+                    return
                 sync.run(cfg, only=list(sync.LOCAL) if local else None, log=self.job["log"].append)
             except util.Busy:
                 self.job["error"] = _t("other_sync")
@@ -516,10 +525,15 @@ class App:
         return config.holiday_auto(self.lang) if v == "AUTO" else (v or None)
 
     def on_open(self):
-        """First page load: free sources once (GitHub, projects, running), unless turned off."""
+        """First page load: free sources once (GitHub, projects, running), unless turned off.
+        On the phone: pull the vault files."""
         if self.started:
             return
         self.started = True
+        if self.pusher:
+            if mobile.public()["ready"]:
+                self.start_sync()
+            return
         if util.read_json(self._ui_path(), {}).get("auto_local", True) and self.cfg()["active_mode"] == "work":
             self.start_sync(local=True)
 
@@ -532,6 +546,13 @@ class App:
             raw["mode"] = self.mode
             config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
         return {"ok": True}
+
+    def mobile_setup(self, b: dict) -> dict:
+        if not self.pusher:
+            raise ValueError("phone only")
+        out = mobile.setup(b)
+        self.start_sync()
+        return {"ok": True, "mobile": out}
 
     def parse_due(self, b: dict) -> dict:
         try:
@@ -548,7 +569,10 @@ def handler(app: App):
               "/api/shutdown": app.shutdown_write, "/api/review": app.review_write, "/api/ui": app.ui,
               "/api/undo": app.undo, "/api/item/todo": app.to_todo, "/api/settings": app.settings_save,
               "/api/todo/child": app.todo_child, "/api/focus": app.focus_log, "/api/focus/end": app.focus_end,
-              "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}}
+              "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}, "/api/mobile/setup": app.mobile_setup}
+    # phone: these change the vault, so a push follows a few seconds later
+    no_push = {"/api/sync", "/api/nonce", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
+               "/api/focus/end"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child"}
@@ -626,8 +650,11 @@ def handler(app: App):
                 return self._send(404, {"error": "not found"})
             try:
                 body = json.loads(self.rfile.read(n) or b"{}")
-                before = app.snap() if self.path in undoable else None
-                res = fn(body)
+                with mobile.WRITE if app.pusher else contextlib.nullcontext():
+                    before = app.snap() if self.path in undoable else None
+                    res = fn(body)
+                if app.pusher and self.path not in no_push and res.get("ok", True):
+                    app.pusher.poke()
                 files = res.pop("_files", None) if isinstance(res, dict) else None
                 if before is not None and res.get("ok", True):
                     app.record(before, _t(undoable[self.path]), files)

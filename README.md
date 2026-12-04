@@ -55,6 +55,11 @@ the others fit better.
 **Linux:** download `Dopa-x86_64.AppImage` from the [dev build](https://github.com/chaereepark/dopa/releases/tag/dev),
 `chmod +x` it and run it.<br>
 **Windows:** download `dopa-app.exe` (window) or `dopa.exe` (console) from the same page.<br>
+**Android:** install `Dopa.apk` from the same page (allow installs from your browser). In Settings, enter
+the vault's GitHub repository and a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
+for that one repository with *Contents: Read and write*. The phone keeps only `TODO.md`, the board state, the
+OKR note and the recent daily and weekly notes; it pulls when opened and pushes a few seconds after each change,
+merging with the same rules as the desktop merge driver. Sources are off on the phone: run sync on a desktop.<br>
 **From source** (any OS with Python 3.10+):
 
 ```sh
@@ -130,7 +135,11 @@ Config: `~/.config/dopa/config.json` (Windows `%APPDATA%\dopa\config.json`). Use
 
 - Sources other than GitHub need a claude.ai account with connectors and the Claude Code CLI; each sync
   costs a few cents of model usage.
-- Desktop only (Linux, Windows). macOS should run from source but is untested; there is no mobile app.
+- Linux and Windows desktops, plus an Android app that edits the vault but fetches no sources. macOS should
+  run from source but is untested. The Android app is not on Google Play yet and has had little testing on
+  real devices; a focus timer that ends while the app is in the background shows no notification.
+- On the phone, a line changed on both sides keeps the desktop's text; the phone's copy is saved under
+  `.workboard/conflicts/` in the vault.
 - The global hotkey is set up automatically only on GNOME and Windows.
 - Time per project is an estimate from Claude Code session logs: parallel sessions count twice.
 - The vault format keeps the app's earlier name (`.workboard/`, `%% workboard %%` blocks).

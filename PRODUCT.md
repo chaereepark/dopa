@@ -4,7 +4,7 @@
 
 ## Platform
 
-web
+web (desktop app window), plus an Android WebView wrapper of the same page
 
 ## Users
 
@@ -35,6 +35,8 @@ Two mechanisms carry equal weight:
 ## Operating Context
 
 - Local server on 127.0.0.1 shown in a Chrome/Edge app window; Linux AppImage and Windows exe.
+- Android APK: the same server in the app (Chaquopy) and the page in a WebView; the vault comes through
+  the GitHub API (no git on the phone), sources stay off.
 - Sync runs only when the user presses the button (local free sources may sync once at open).
 - Rituals: morning plan into free time between meetings, evening wrap-up, Monday weekly review,
   all written to daily/weekly notes.
