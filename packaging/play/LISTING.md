@@ -79,3 +79,12 @@ Open source (MIT): https://github.com/chaereepark/dopa
   - No data is shared with third parties for ads or analytics.
 - **Government / financial / health / news app:** no.
 - **Personal account testing rule:** a closed test with at least 12 testers for 14 days before production.
+
+## Automatic uploads
+
+CI (`.github/workflows/build.yml`, job `android`) uploads `Dopa.aab` to Google Play on every push to `main`,
+once these exist: repo secrets `DOPA_KEYSTORE_B64` + `DOPA_KEYSTORE_PASSWORD` (upload key) and
+`PLAY_SERVICE_ACCOUNT_JSON` (a Google Cloud service account invited in Play Console → Users and permissions,
+with release rights for this app). Track: `alpha` (closed testing) unless the repo variable `PLAY_TRACK` says
+otherwise (`internal`, `beta`, `production`). The very first AAB must be uploaded in Play Console by hand.
+Icons: `tools/render_android_icons.py` (from `packaging/app-icon.svg`).

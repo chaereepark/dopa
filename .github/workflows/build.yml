@@ -98,6 +98,20 @@ jobs:
           exit $bad
       - uses: actions/upload-artifact@v4
         with: {name: android, path: "Dopa.a*"}
+      # Google Play: each push to main goes to a test track (closed testing "alpha" unless the PLAY_TRACK variable
+      # says otherwise). Off until both secrets exist; the first AAB has to be uploaded in Play Console by hand.
+      - name: Play upload check
+        id: play
+        env: {SA: "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}", KS: "${{ secrets.DOPA_KEYSTORE_B64 }}"}
+        run: echo "on=$([ -n "$SA" ] && [ -n "$KS" ] && [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ] && echo 1)" >> "$GITHUB_OUTPUT"
+      - if: steps.play.outputs.on == '1'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.chaereepark.dopa
+          releaseFiles: Dopa.aab
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          status: completed
 
   release:  # no version numbers yet: one rolling "dev" pre-release, replaced on every push to main
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

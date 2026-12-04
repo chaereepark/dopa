@@ -2,7 +2,8 @@
 
     uv run --with playwright==1.44.0 --with pillow python tools/render_play.py
 
-Writes packaging/play/: phone screenshots per language (1082x2048), feature graphics (1024x500), icon (512x512).
+Writes packaging/play/: phone screenshots per language (1082x2048) and feature graphics (1024x500).
+The 512 icon comes from tools/render_android_icons.py.
 The vault "remote" is a fake GitHub API in this process (tests/test_mobile.py); nothing leaves the machine.
 """
 import json
@@ -56,9 +57,7 @@ def phone(lang: str, tmp: Path):
 
 
 def graphics(tmp: Path):
-    from PIL import Image  # noqa: PLC0415
     from playwright.sync_api import sync_playwright  # noqa: PLC0415
-    (tmp / "icon.svg").write_bytes((REPO / "packaging/icon.svg").read_bytes())
     with sync_playwright() as p:
         b = p.chromium.launch()
         for lang, (head, sub) in TAG.items():
@@ -76,15 +75,7 @@ style="width:300px;border-radius:26px;display:block"></div></body></html>""", en
             pg.goto(html.as_uri())
             pg.wait_for_timeout(500)
             pg.screenshot(path=str(OUT / f"feature-{lang}.png"))
-        (tmp / "icon.html").write_text('<html><body style="margin:0"><img src="icon.svg" width="512" height="512"></body></html>')
-        pg = b.new_page(viewport={"width": 512, "height": 512})
-        pg.goto((tmp / "icon.html").as_uri())
-        pg.wait_for_timeout(300)
-        pg.screenshot(path=str(tmp / "mascot.png"), omit_background=True)
         b.close()
-    icon = Image.new("RGBA", (512, 512), (255, 247, 230, 255))  # Play wants a full square; it rounds the corners
-    icon.alpha_composite(Image.open(tmp / "mascot.png").convert("RGBA").resize((440, 440), Image.LANCZOS), (36, 40))
-    icon.convert("RGB").save(OUT / "icon-512.png", optimize=True)
 
 
 def main():

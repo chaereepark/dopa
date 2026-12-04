@@ -11,6 +11,7 @@ import android.view.WindowInsets
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 
@@ -34,14 +35,19 @@ class MainActivity : Activity() {
                 return true
             }
         }
-        if (Build.VERSION.SDK_INT >= 30) {  // Android 15+ draws edge to edge: keep the page clear of the bars and the keyboard
-            web.setOnApplyWindowInsetsListener { v, insets ->
+        // Android 15+ draws edge to edge, and a WebView ignores its own padding: a frame around it keeps the page
+        // clear of the status bar, the camera cutout, the navigation bar and the keyboard.
+        val root = FrameLayout(this)
+        root.setBackgroundColor(resources.getColor(R.color.bg, theme))
+        root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        if (Build.VERSION.SDK_INT >= 30) {
+            root.setOnApplyWindowInsetsListener { v, insets ->
                 val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
                 v.setPadding(b.left, b.top, b.right, b.bottom)
                 WindowInsets.CONSUMED
             }
         }
-        setContentView(web)
+        setContentView(root)
         Thread {  // the server may be gone (process restarted): start() is idempotent and hands out a fresh nonce
             if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
             val url = Python.getInstance().getModule("dopa.mobile")
