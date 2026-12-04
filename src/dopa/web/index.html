@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dopa</title>
+<style>
+:root{color-scheme:light dark;}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+--bg:light-dark(#fbfbfe,#17181f);--card:light-dark(#fff,#20212b);--ink:light-dark(#23233a,#ecebf3);--mute:light-dark(#6b6b80,#a3a3b8);
+--line:light-dark(#e6e4ee,#2f3040);--mint:light-dark(#bfeadf,#1f4a43);--mint2:light-dark(#e6f7f2,#1b2e2b);--peach:light-dark(#ffd9c2,#5a3a2c);
+--peach2:light-dark(#fff1e8,#2c2320);--coral:light-dark(#ff6b6b,#ff8585);--sky:light-dark(#cfe6ff,#23384f);--lav:light-dark(#e4dcff,#352e52);
+--sun:light-dark(#fff3c4,#4a4126)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+h1,h2,h3{font-weight:700;margin:0}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.bar h1{font-size:19px;display:flex;align-items:center;gap:8px;flex:1}
+.seg{display:inline-flex;background:var(--mint2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.12);font-weight:700}
+.btn{border:0;border-radius:999px;padding:7px 14px;background:var(--mint);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:none;border:1px solid var(--line);font-weight:500}
+.btn.sm{padding:3px 10px;font-size:12.5px}
+.btn.coral{background:var(--coral);color:#fff}
+.note{color:var(--mute);font-size:12.5px}
+.wrap{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr);min-height:0}
+nav{border-right:1px solid var(--line);padding:10px 8px;overflow:auto}
+nav button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:7px 9px;border-radius:10px;cursor:pointer;text-align:left}
+nav button.on{background:var(--mint2);font-weight:700}
+nav b{margin-left:auto;font-weight:500;font-size:12px;background:var(--line);border-radius:999px;padding:0 7px}
+nav b.hot{background:var(--coral);color:#fff}
+main{overflow:auto;padding:16px 20px 40px}
+.ico{width:22px;height:22px;flex:none}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 170px 130px 92px auto;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:6px}
+.add input,.add select{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 10px;width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px 2px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--peach);border-color:transparent}
+.tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;background:var(--mint2);white-space:nowrap}
+.tag.red{background:color-mix(in srgb,var(--coral) 22%,transparent)}
+.tag.sun{background:var(--sun)}.tag.lav{background:var(--lav)}.tag.sky{background:var(--sky)}
+section{margin-bottom:22px}
+section h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t a{text-decoration:none}.row .t a:hover{text-decoration:underline}
+.row .m{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.row .t .m{max-width:none}
+.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.empty{padding:12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:180px}
+.day.today{outline:2px solid var(--coral)}
+.day h3{font-size:13px;margin-bottom:6px}
+.ev{font-size:12.5px;border-radius:8px;padding:3px 6px;margin-bottom:4px;background:var(--sky);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.todo{background:var(--peach2);border-left:3px solid var(--coral)}
+.ev.jira{background:var(--lav)}
+.ev.done{opacity:.5;text-decoration:line-through}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);gap:1px}
+.month .hd{background:var(--card);text-align:center;font-size:12px;color:var(--mute);padding:4px}
+.cell{background:var(--card);min-height:104px;padding:4px 5px}
+.cell.out{opacity:.45}.cell.today{box-shadow:inset 0 0 0 2px var(--coral)}
+.cell .n{font-size:12px;font-weight:700}
+.cell .ev{margin-bottom:2px;padding:1px 5px;font-size:11.5px}
+.navrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.navrow h2{margin:0;font-size:17px;min-width:150px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:.92}
+.log{font:12px/1.5 ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;white-space:pre-wrap;max-height:160px;overflow:auto;margin:-8px 0 14px}
+.spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+.add{grid-template-columns:minmax(0,1fr) 150px 130px 110px 92px auto}
+.preview{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 12px 4px;min-height:22px}
+.acts{display:flex;gap:4px;align-items:center}
+.ib{border:0;background:none;cursor:pointer;border-radius:8px;padding:2px 6px;font-size:14px;line-height:1.4;opacity:.65}
+.ib:hover{opacity:1;background:var(--mint2)}
+.menu{position:absolute;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0/.18);padding:6px;display:flex;flex-direction:column;min-width:150px}
+.menu button{border:0;background:none;text-align:left;padding:6px 10px;border-radius:8px;cursor:pointer}
+.menu button:hover{background:var(--mint2)}
+.menu input{margin:4px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.banner{background:var(--sun);border-radius:12px;padding:9px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.banner .grow{flex:1}
+.score{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute);min-width:34px;text-align:right}
+.row.doing{background:var(--mint2)}
+.row.done .t{text-decoration:line-through;opacity:.6}
+.slot{font-variant-numeric:tabular-nums;font-size:12.5px;background:var(--sky);border-radius:8px;padding:0 7px;white-space:nowrap}
+select.est{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 4px;font-size:12.5px}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;min-height:240px}
+.col h3{font-size:14px;margin:2px 4px 8px;display:flex;gap:6px}
+.col.over{outline:2px dashed var(--accent)}
+.kc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin-bottom:6px;cursor:grab;font-size:13.5px}
+.kc .m{font-size:12px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.chart h3{font-size:14px;margin-bottom:2px}.chart .sub{color:var(--mute);font-size:12px;margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line);padding-top:16px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;cursor:default}
+.bars .b i{display:block;width:62%;max-width:34px;background:var(--bar);border-radius:4px 4px 0 0;min-height:1px}
+.bars .b span{font-size:11.5px;color:var(--ink);position:absolute;top:-16px;font-variant-numeric:tabular-nums}
+.bars .b:hover i{filter:brightness(1.12)}
+.xl{display:flex;gap:2px;font-size:11px;color:var(--mute)}.xl div{flex:1;text-align:center}
+.hbar{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.hbar .tr{height:12px;background:var(--mint2);border-radius:4px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.hbar .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 9px;border-radius:8px;opacity:0;z-index:30;white-space:pre}
+table.tv{border-collapse:collapse;font-size:12.5px;margin-top:8px}table.tv td,table.tv th{border:1px solid var(--line);padding:3px 8px;text-align:right}
+body.quick .bar,body.quick nav,body.quick #view,body.quick #log,body.quick #duechips{display:none}
+body.quick .wrap{grid-template-columns:1fr}body.quick main{padding:14px}
+body.quick .add{grid-template-columns:1fr auto}body.quick .add .opt{display:none}
+:root{--bar:light-dark(#2f9a78,#3fa684)}
+
+nav .grp{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:8px 9px 4px;cursor:pointer;color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.02em}
+nav .grp .car{display:inline-block;transition:transform .15s;font-size:10px}
+nav .grp.folded .car{transform:rotate(-90deg)}
+nav .kids{margin-left:10px;border-left:1px solid var(--line);padding-left:4px}
+nav .kids button{padding:5px 9px}
+nav .grp b{margin-left:auto}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:16px}
+
+.row.sel,.kc.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.row[data-item]{cursor:pointer}
+.fold{border:0;background:none;cursor:pointer;width:18px;color:var(--mute);font-size:11px;padding:0}
+.kids-t{border-left:2px solid var(--line);margin-left:22px}
+.t input.edit{width:100%;border:1px solid var(--accent);border-radius:6px;padding:2px 6px;background:var(--bg)}
+.search{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;width:220px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.15);padding:18px 20px;overflow:auto;z-index:25;transform:translateX(105%);transition:transform .18s}
+.drawer.on{transform:none}
+.drawer h2{font-size:17px;margin:4px 0 10px}
+.drawer .kv{display:grid;grid-template-columns:80px 1fr;gap:4px 10px;font-size:13px;margin:10px 0}
+.drawer .kv span:nth-child(odd){color:var(--mute)}
+.drawer .snip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;font-size:13px}
+.drawer .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.help{position:fixed;inset:0;background:rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center;z-index:40}
+.help>div{background:var(--card);border-radius:16px;padding:18px 22px;min-width:360px}
+.help kbd,.set kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font:12px ui-monospace,monospace;background:var(--bg)}
+.help td{padding:3px 10px}
+body.loading .bar,body.loading .wrap{visibility:hidden}
+.toast button{margin-left:10px;border:0;border-radius:999px;padding:2px 10px;background:var(--mint);color:#23233a;cursor:pointer;pointer-events:auto}
+.toast.on{pointer-events:auto}
+.set .row{gap:14px}.set .row .t{white-space:normal}
+.set input[type=text]{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;width:100%}
+.ev[draggable=true]{cursor:grab}.day.over,.cell.over{outline:2px dashed var(--accent)}
+.row .acts,.row>.ib{opacity:0;transition:opacity .12s}
+.row:hover .acts,.row:hover>.ib,.row.sel .acts,.row.sel>.ib,.row .acts:focus-within{opacity:1}
+@media(hover:none){.row .acts,.row>.ib{opacity:1}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto;flex:none}.add{grid-template-columns:1fr 1fr}.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* polish: calmer chrome, add bar only where tasks are, actions float over rows, calendar with holidays */
+body{font-size:14px;-webkit-font-smoothing:antialiased}
+.bar{gap:10px;padding:8px 16px}
+.bar h1{font-size:18px;letter-spacing:-.01em}
+.seg button{padding:4px 12px;font-size:13px}
+.search{padding:6px 12px 6px 32px;background:var(--bg) no-repeat 11px 50%/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%238a8aa0' stroke-width='1.6'/%3E%3Cpath d='M11 11l3.5 3.5' stroke='%238a8aa0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.iconbtn{display:grid;place-items:center;color:var(--mute);width:32px;height:32px}
+.iconbtn:hover{color:var(--ink)}
+nav{padding:12px 10px}
+nav button{padding:6px 10px;border-radius:8px;color:var(--ink)}
+nav button.top,nav .grp{font-weight:600;font-size:14px;color:var(--ink);padding:7px 10px;letter-spacing:0}
+nav button.top{margin-top:2px}
+nav .grp .car{order:2;margin-left:auto;color:var(--mute)}
+nav .grp b{margin-left:0;order:3}
+nav .kids{margin:0 0 4px 14px;padding-left:6px}
+nav .kids button{font-size:13.5px;color:color-mix(in srgb,var(--ink) 82%,var(--bg))}
+nav button.on{background:var(--mint2);color:var(--ink)}
+nav button:hover:not(.on){background:color-mix(in srgb,var(--mint2) 55%,transparent)}
+.add{display:flex;flex-wrap:wrap;gap:8px;padding:6px 6px 6px 4px;border-radius:12px;margin-bottom:10px}
+.add #a-text{order:1;flex:1 1 60%;border:0;background:none;font-size:14.5px;padding:7px 10px;outline:none}
+.add>button{order:2}
+.add .opt{display:none;order:3;flex:1 1 140px;width:auto}
+body.adding .add .opt{display:block}
+.add:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#duechips{display:none;margin:-4px 0 12px 4px}
+body.adding #duechips{display:flex}
+.preview{min-height:0;margin:-4px 0 10px 6px}
+.preview:empty{display:none}
+body.noadd .add,body.noadd #duechips,body.noadd .preview{display:none}
+section h2{font-size:15px;margin-bottom:8px}
+.list{border-radius:12px}
+.row{position:relative;padding:9px 12px}
+.row .acts{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:2px 2px 2px 18px;
+  background:linear-gradient(to right,transparent,var(--card) 16px);border-radius:8px}
+.row.doing .acts{background:linear-gradient(to right,transparent,var(--mint2) 16px)}
+.tag.lav{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.week{gap:6px}
+.day{border-radius:10px;padding:8px 7px;min-height:200px}
+.day.today{outline:0;border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.day h3{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.day h3 .dn{font-size:15px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.day.today h3 .dn{color:var(--accent)}
+.day.red h3,.day.red h3 .dn,.cell.red .n{color:var(--coral)}
+.day.sat h3,.day.sat h3 .dn,.cell.sat .n{color:light-dark(#3b7dd8,#7fb0ff)}
+.day.red,.day.sat{background:color-mix(in srgb,var(--card) 92%,var(--bg))}
+.hol{font-size:11.5px;color:var(--coral);font-weight:600;margin:-4px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;padding:3px 7px 0;border-bottom:3px solid transparent}
+.ev.done{text-decoration:none;opacity:.45}
+.cell .n{display:flex;gap:6px;align-items:baseline}
+.cell .n .hol{margin:0;font-size:10.5px}
+.cell.today{box-shadow:inset 0 3px 0 var(--accent)}.cell.today .n span:first-child{color:var(--accent)}
+.cell .ev{-webkit-line-clamp:1}
+.navrow h2{font-size:16px;min-width:0}
+.navrow .btn.ghost.sm{font-size:15px;line-height:1;padding:4px 10px}
+.banner{border-radius:10px}
+
+/* today: date hero, the one thing, quiet rest */
+.hero{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:2px 2px 14px}
+.hero h1{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero .hol{color:var(--coral);font-weight:700;font-size:14px}
+.hero .sum{color:var(--mute);font-size:13.5px;display:flex;gap:10px;align-items:center}
+.hero .sum i{width:4px;height:4px;border-radius:50%;background:var(--line);display:inline-block}
+.hx{--hc:color-mix(in srgb,var(--ink) 8%,transparent);flex:none;width:30px;height:26px;display:grid;place-items:center;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--mute);background:var(--hc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.hx.warm{--hc:light-dark(#fde9b0,#5a4818);color:light-dark(#8a6400,#ffd77a)}
+.hx.hot{--hc:#f2b632;color:#3a2a00}
+.now{display:flex;align-items:center;gap:16px;padding:16px 18px;margin-bottom:18px;border-radius:14px;
+  background:light-dark(#fff8e1,#2b2617);border:1px solid light-dark(#f6dc8f,#4d4220)}
+.now .hx{width:46px;height:40px;font-size:16px}
+.now .nt{flex:1;min-width:0}
+.now .lbl{font-size:12.5px;font-weight:700;color:light-dark(#9a6f00,#f2c860)}
+.now .tt{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:1px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now .why{color:var(--mute);font-size:13px}
+.now .na{display:flex;gap:6px}
+.now .btn.ghost{text-decoration:none;color:inherit}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.te{display:grid;grid-template-columns:96px 14px minmax(0,1fr);align-items:center;gap:8px;padding:7px 14px;position:relative}
+.te .tm{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--mute)}
+.te .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--accent);background:var(--card);justify-self:center;z-index:1}
+.te:not(:last-child)::after{content:"";position:absolute;left:calc(14px + 96px + 8px + 6px);top:50%;height:100%;width:1px;background:var(--line)}
+.te .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.te.past{opacity:.5}.te.past .dot{background:var(--accent)}
+.te.on .dot{border-color:#f2b632;background:#f2b632;box-shadow:0 0 0 4px color-mix(in srgb,#f2b632 30%,transparent)}
+.te.on .t{font-weight:700}
+.add>button.coral{background:var(--accent)}
+.chip.on{background:light-dark(#fde9b0,#5a4818)}
+.banner{background:var(--card);border:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);padding:8px 14px}
+
+/* stationery look (planning doc): Jua titles, a sticker icon on every nav item and section */
+@font-face{font-family:Jua;src:url(/jua.woff2) format("woff2");font-display:swap}
+.bar h1,.hero h1,section h2,.navrow h2,.col h3,.chart h3,.drawer h2,.help h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;letter-spacing:0}
+.bar h1{font-size:21px}
+.hero h1{font-size:30px}
+section h2{font-size:18px;gap:8px;margin-bottom:10px}
+section h2 .note{font-family:"Noto Sans KR",sans-serif}
+.navrow h2{font-size:19px}
+.col h3,.chart h3{font-size:16px}
+nav{padding:12px 8px}
+nav button,nav button.top{gap:9px;padding:6px 9px;border-radius:10px;font-size:14px;font-weight:500}
+nav button.top{margin-top:1px}
+nav button.on{font-weight:700}
+nav .grp{font-size:11.5px;font-weight:600;color:var(--mute);padding:12px 9px 3px;letter-spacing:.01em}
+nav .kids{margin:0;padding:0;border:0}
+nav .kids button{font-size:14px;color:var(--ink)}
+nav .ico{width:22px;height:22px}
+section h2 .ico{width:24px;height:24px}
+.te{grid-template-columns:112px 14px minmax(0,1fr)}
+.te .tm{font-family:Jua,"Noto Sans KR",sans-serif;font-size:16px;color:var(--coral)}
+.te:not(:last-child)::after{left:calc(14px + 112px + 8px + 6px)}
+.te.past .tm{color:var(--mute)}
+.day h3 .dn,.cell .n span:first-child{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;font-size:17px}
+.cell .n span:first-child{font-size:14px}
+.pri{display:inline-flex;align-items:flex-end;gap:1.5px;height:12px;margin-right:6px;vertical-align:-1px}
+.pri i{width:3px;border-radius:1.5px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.pri i:nth-child(1){height:5px}.pri i:nth-child(2){height:8.5px}.pri i:nth-child(3){height:12px}
+.pri.high i{background:var(--coral)}
+.pri.mid i:nth-child(-n+2){background:#f2b632}
+.pri.low i:nth-child(1){background:var(--mute)}
+
+/* calm pass (critique 2026-12-04): one green primary, red only for overdue/failing, contrast without opacity */
+:root{--accent:light-dark(#23785d,#5cc79f);--on-accent:light-dark(#fff,#10241d);--alert:light-dark(#c03a3a,#ff8f8f);--on-alert:light-dark(#fff,#2a1212)}
+.btn.primary,.add>button.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.06)}
+nav b.hot{background:var(--alert);color:var(--on-alert)}
+.ev.todo{background:light-dark(#fff1cf,#3a3020);border-left:0}
+.te .tm{color:var(--ink)}
+.te.past{opacity:1}.te.past .tm,.te.past .t{color:var(--mute)}
+.ev.done{opacity:1;color:var(--mute);background:color-mix(in srgb,var(--line) 60%,transparent)}
+.cell.out{opacity:1;background:color-mix(in srgb,var(--card) 55%,var(--bg))}.cell.out .n{color:var(--mute)}
+.row.done .t{opacity:1;color:var(--mute)}
+.hol,.hero .hol{color:var(--alert)}
+.day.red h3,.day.red h3 .dn,.cell.red .n{color:var(--alert)}
+.day.wk h3,.day.wk h3 .dn,.cell.wk .n{color:var(--mute)}
+.day.wk{background:color-mix(in srgb,var(--card) 92%,var(--bg))}
+.pri.high i{background:var(--alert)}
+.now .lbl{color:light-dark(#7d5900,#f2c860)}
+.tag.red{background:color-mix(in srgb,var(--alert) 16%,transparent);color:light-dark(#8f2424,#ffb3b3)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* hover actions sit in the row's flow (no overlay on tags) */
+.row .acts{position:static;transform:none;padding:0;background:none;flex:none}
+.row.doing .acts{background:none}
+/* checkbox = done only; hide is a button, plan picks are toggles, settings are switches */
+.pick{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);background:none;cursor:pointer;padding:0;display:grid;place-items:center;color:transparent;font-size:12px;font-weight:700}
+.pick[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.row input.sw,input.sw{appearance:none;flex:none;width:34px;height:20px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.row input.sw::after,input.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--card);transition:transform .15s}
+.row input.sw:checked,input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:translateX(14px)}
+.row .hidebtn{flex:none}
+.cbsp{flex:none;width:18px;margin:0 3px 0 4px}
+.row .t.note{white-space:normal}
+/* add bar: options open as a panel over the page, the bar itself never changes height */
+.addwrap{position:relative;z-index:15;margin-bottom:10px}
+.addwrap .add{margin-bottom:0;flex-wrap:nowrap}
+.addpanel{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 8px 24px rgb(0 0 0/.12);padding:10px 12px;flex-direction:column;gap:8px}
+body.adding .addpanel{display:flex}
+.addpanel #duechips{display:flex;margin:0}
+.addpanel .preview{margin:0}
+.addpanel .opts{display:flex;gap:8px;flex-wrap:wrap}
+.addpanel .opt{display:block;flex:1 1 140px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px}
+body.noadd .addwrap{display:none}
+body.quick .addpanel{position:static;display:flex;box-shadow:none;border:0;padding:6px 0}
+body.quick .addpanel .opts,body.quick .addpanel #duechips{display:none}
+body.quick #moreopt{display:none}
+/* plan: confirm bar stays in view */
+.planbar{position:sticky;bottom:-40px;background:var(--bg);padding:10px 0 12px;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+.srcwarn{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin:-2px 2px 12px}
+.srcwarn b{color:var(--alert);font-weight:600}
+.srcwarn button{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600}
+.src .st{font-size:12.5px;white-space:nowrap}.src .st.bad{color:var(--alert)}
+.hx[data-why]{cursor:help}
+/* one column until there is room for two (F29) */
+main{container-type:inline-size}
+.grid2{grid-template-columns:minmax(0,1fr)}
+@container (min-width:900px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.help>div{min-width:min(360px,90vw)}
+/* narrow windows (F1) */
+@media(max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:6px 8px;border-right:0;border-bottom:1px solid var(--line)}
+  nav .grp{display:none}nav .kids{display:contents}
+  nav button,nav button.top{width:auto;flex:none;white-space:nowrap;margin:0}
+  .bar{flex-wrap:wrap}.bar h1{flex:1 1 auto}#title,#last{display:none}
+  .search{width:auto;flex:1 1 140px}
+  main{padding:12px 12px 32px}
+}
+@media(max-width:520px){
+  .search{order:9;flex-basis:100%}
+  .week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}
+  .now{flex-wrap:wrap}.now .na{width:100%}
+  .hero h1{font-size:24px}
+  .te{grid-template-columns:88px 14px minmax(0,1fr)}.te:not(:last-child)::after{left:calc(14px + 88px + 8px + 6px)}
+  .row .m{display:none}
+}
+/* round 2 (critique 12-04) */
+body{word-break:keep-all;overflow-wrap:break-word}
+section h2{flex-wrap:wrap;row-gap:2px}
+::placeholder{color:var(--mute);opacity:1}
+.hx{color:light-dark(#555568,var(--mute))}.hx.warm{color:light-dark(#6e5000,#ffd77a)}
+.day.sat h3,.day.sat h3 .dn,.cell.sat .n{color:light-dark(#2f68c0,#8cb8ff)}
+:root{--holiday:light-dark(#b0476a,#f29ab4)}
+.hol,.hero .hol,.day.red h3,.day.red h3 .dn,.cell.red .n{color:var(--holiday)}
+.day.today{box-shadow:none;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+.cell.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.ev{padding:4px 7px 0;border-bottom:4px solid transparent}
+.ev.late{box-shadow:inset 3px 0 0 var(--alert)}
+.toast.err{pointer-events:auto;opacity:1;border-radius:14px;display:flex;gap:10px;align-items:flex-start;max-width:min(560px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--alert);box-shadow:0 6px 24px rgb(0 0 0/.18)}
+.toast.err .x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;padding:0 2px}
+.toast.err details{margin-top:4px;font-size:12.5px;color:var(--mute)}.toast.err pre{white-space:pre-wrap;max-height:30vh;overflow:auto;margin:4px 0 0}
+.now{cursor:pointer}.now.sel{outline:2px solid var(--accent);outline-offset:2px}
+.row[data-todo],.ev[data-tid]{cursor:pointer}
+.row.sel[data-hint]::after,.kc.sel[data-hint]::after,.now.sel[data-hint]::after{content:attr(data-hint);position:absolute;right:8px;bottom:-9px;font-size:11px;line-height:1;padding:3px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);pointer-events:none;z-index:2;white-space:nowrap}
+.row.sel,.kc.sel,.now.sel{position:relative}
+.sel:focus{outline:2px solid var(--accent)}
+.hero .sum button{all:unset;cursor:pointer;color:inherit}.hero .sum button:hover{color:var(--ink);text-decoration:underline}
+.hero .sum button:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+.menu .mh{font-size:11.5px;color:var(--mute);padding:6px 10px 2px}.menu .mh:not(:first-child){border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.menu input[type=date]{margin:2px 6px 4px}
+.addtop{display:flex;gap:8px;align-items:center}.addtop .preview{flex:1;min-width:0}
+.addmore{display:none}body.addopts .addmore{display:block}
+.closed{display:flex;gap:14px;align-items:center;padding:14px 16px;margin-bottom:14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.closed img{width:40px;height:40px}.closed .grow{flex:1}
+.helpbox{max-width:min(560px,92vw);max-height:86vh;overflow:auto}.helpbox h2{font-size:15px;margin:14px 0 6px}.helpbox h2:first-of-type{margin-top:0}
+.helpbox ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.navmore{display:none}
+@media(max-width:860px){
+  nav button:not(.prim):not(.navmore){display:none}
+  body.navmore nav button:not(.navmore){display:flex}
+  .navmore{display:flex;color:var(--mute)}
+}
+nav .grp{cursor:default;user-select:none}
+body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
+#addbtn .lbl{white-space:pre}@media(max-width:520px){#addbtn .lbl{display:none}#addbtn{font-size:16px;padding:2px 11px}.bar{gap:6px}#modes button{padding-inline:9px}.search{flex:1 1 160px}}
+/* focus timer, cheers, praise, reflection, parked thoughts */
+.focusbar{position:sticky;top:0;z-index:15;display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0 0 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
+.focusbar[hidden]{display:none}
+.focusbar.up{background:color-mix(in srgb,#ffd36b 20%,var(--card));border-color:color-mix(in srgb,#e0b84a 55%,var(--line))}
+.focusbar .grow{flex:1;min-width:0}.fb-buddy{width:34px;height:34px;flex:none}
+.fb-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-t .fl{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;margin-right:8px}.focusbar.up .fb-t .fl{color:var(--ink)}
+.fb-prog{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.fb-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width 1s linear}
+.fb-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.fb-b input{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card);color:var(--ink);font:inherit;width:min(260px,40vw)}
+@media (prefers-reduced-motion:no-preference){
+  .fb-buddy{animation:breathe 4s ease-in-out infinite}
+  .toast.cheer .tb{animation:hop .55s ease-out}
+}
+@keyframes breathe{50%{transform:scale(1.07)}}
+@keyframes hop{35%{transform:translateY(-6px) rotate(-8deg)}70%{transform:translateY(0) rotate(5deg)}}
+.toast .tb{width:22px;height:22px;vertical-align:-6px;margin-right:7px;display:inline-block}
+.praise{display:flex;gap:12px;align-items:center;padding:12px 16px;margin-bottom:14px;border-radius:14px;
+  background:color-mix(in srgb,#ffd36b 16%,var(--card));border:1px solid color-mix(in srgb,#e0b84a 35%,var(--line))}
+.praise img{width:40px;height:40px;flex:none}
+.reflect{margin:14px 0 4px}.reflect label{display:block;font-size:14px}
+.reflect textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.5;resize:vertical}
+.reflect textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.parkacts{display:flex;gap:6px;flex:none}
+@media(max-width:520px){.focusbar{flex-wrap:wrap}.fb-b{width:100%;justify-content:flex-start}.parkacts .btn{padding-inline:8px}}
+body.quick #parkbtn{padding-inline:10px}
+</style>
+</head>
+<body class="loading">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="face"><circle cx="-5" cy="1" r="1.6" fill="#23233a"/><circle cx="5" cy="1" r="1.6" fill="#23233a"/><path d="M-2.2 4.2q2.2 2 4.4 0" stroke="#23233a" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="-8.5" cy="4.5" rx="2.2" ry="1.3" fill="#ff9aa8" opacity=".8"/><ellipse cx="8.5" cy="4.5" rx="2.2" ry="1.3" fill="#ff9aa8" opacity=".8"/></g>
+<symbol id="i-mail" viewBox="-16 -16 32 32"><rect x="-13" y="-10" width="26" height="20" rx="5" fill="#ffd9c2"/><path d="M-12-8l12 8 12-8" stroke="#e99a73" stroke-width="1.6" fill="none" stroke-linejoin="round"/><use href="#face" y="3"/></symbol>
+<symbol id="i-cal" viewBox="-16 -16 32 32"><rect x="-12" y="-11" width="24" height="23" rx="6" fill="#cfe6ff"/><rect x="-12" y="-11" width="24" height="7" rx="3" fill="#ff8f8f"/><rect x="-7" y="-14" width="3" height="6" rx="1.5" fill="#7aa7d6"/><rect x="4" y="-14" width="3" height="6" rx="1.5" fill="#7aa7d6"/><use href="#face" y="3"/></symbol>
+<symbol id="i-week" viewBox="-16 -16 32 32"><rect x="-13" y="-11" width="26" height="23" rx="6" fill="#e4dcff"/><path d="M-6-11v23M0-11v23M6-11v23" stroke="#b6a6ee" stroke-width="1.2"/><use href="#face" y="3"/></symbol>
+<symbol id="i-ticket" viewBox="-16 -16 32 32"><path d="M-13-8h26v5a3 3 0 0 0 0 6v5h-26v-5a3 3 0 0 0 0-6z" fill="#c7d8ff"/><path d="M5-8v16" stroke="#8fa8e8" stroke-dasharray="2 2"/><use href="#face" x="-3" y="-1"/></symbol>
+<symbol id="i-pr" viewBox="-16 -16 32 32"><circle r="12" fill="#e4dcff"/><circle cx="-6" cy="-7" r="2.4" fill="#8b78d6"/><circle cx="6" cy="-7" r="2.4" fill="#8b78d6"/><path d="M-6-5v4M6-5q0 4-6 4" stroke="#8b78d6" stroke-width="1.6" fill="none"/><use href="#face" y="4"/></symbol>
+<symbol id="i-chat" viewBox="-16 -16 32 32"><path d="M-12-9h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-14l-6 5v-5h-4a3 3 0 0 1-3-3v-12a3 3 0 0 1 3-3z" fill="#bfeadf"/><use href="#face" y="0"/></symbol>
+<symbol id="i-folder" viewBox="-16 -16 32 32"><path d="M-13-9h9l3 3h14v15a3 3 0 0 1-3 3h-20a3 3 0 0 1-3-3z" fill="#ffe7a3"/><use href="#face" y="3"/></symbol>
+<symbol id="i-run" viewBox="-16 -16 32 32"><circle r="12" fill="#ffd2e1"/><path d="M-9 6a10 10 0 0 1 18 0" stroke="#ff8fb0" stroke-width="2" fill="none" stroke-dasharray="3 3"/><use href="#face" y="-1"/></symbol>
+<symbol id="i-spark" viewBox="-16 -16 32 32"><path d="M0-14l3.5 9 9.5 3.5-9.5 3.5-3.5 9-3.5-9-9.5-3.5 9.5-3.5z" fill="#ffe08a"/><use href="#face" y="0" transform="scale(.75)"/></symbol>
+<symbol id="i-check" viewBox="-16 -16 32 32"><rect x="-12" y="-12" width="24" height="24" rx="7" fill="#bfeadf"/><path d="M-6 -1l4 4 8-8" stroke="#2f9a78" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-3)"/><use href="#face" y="6" transform="scale(.8)"/></symbol>
+<symbol id="i-sun" viewBox="-16 -16 32 32"><circle r="9" fill="#ffd36b"/><g stroke="#ffb84d" stroke-width="2" stroke-linecap="round"><path d="M0-15v3M0 12v3M-15 0h3M12 0h3M-10.6-10.6l2 2M8.6 8.6l2 2M-10.6 10.6l2-2M8.6-8.6l2-2"/></g><use href="#face" y="0" transform="scale(.7)"/></symbol>
+<symbol id="i-home" viewBox="-16 -16 32 32"><path d="M-12-1l12-11 12 11v12a2 2 0 0 1-2 2h-20a2 2 0 0 1-2-2z" fill="#ffd9c2"/><use href="#face" y="4"/></symbol>
+<symbol id="i-key" viewBox="-16 -16 32 32"><circle cx="-4" cy="-2" r="9" fill="#ffd9c2"/><path d="M4 2l9 9M9 7l3-3M11 9l2-2" stroke="#e99a73" stroke-width="2.4" stroke-linecap="round"/><use href="#face" x="-4" y="-2"/></symbol>
+<symbol id="i-chart" viewBox="-16 -16 32 32"><rect x="-13" y="-12" width="26" height="25" rx="6" fill="#d9f1ff"/><rect x="-8" y="-1" width="4" height="9" rx="1.5" fill="#7aa7d6"/><rect x="-2" y="-6" width="4" height="14" rx="1.5" fill="#ff8f8f"/><rect x="4" y="-3" width="4" height="11" rx="1.5" fill="#2f9a78"/></symbol>
+<symbol id="i-moon" viewBox="-16 -16 32 32"><path d="M4-13a12 12 0 1 0 9 17A10 10 0 0 1 4-13z" fill="#e4dcff"/><circle cx="10" cy="-9" r="1.4" fill="#ffd36b"/><use href="#face" x="-3" y="2" transform="scale(.85)"/></symbol>
+<symbol id="i-flag" viewBox="-16 -16 32 32"><path d="M-9-13v27" stroke="#e99a73" stroke-width="2.4" stroke-linecap="round"/><path d="M-8-12h19l-4 7 4 7h-19z" fill="#ffd2e1"/><use href="#face" x="1" y="-6" transform="scale(.75)"/></symbol>
+<symbol id="i-note" viewBox="-16 -16 32 32"><rect x="-11" y="-13" width="22" height="26" rx="5" fill="#fff3c4"/><path d="M-6-5h12M-6 0h12" stroke="#e0b84a" stroke-width="1.6" stroke-linecap="round"/><use href="#face" y="6" transform="scale(.8)"/></symbol>
+<symbol id="i-wait" viewBox="-16 -16 32 32"><path d="M-10-14h20v4c0 5-6 6-6 10s6 5 6 10v4h-20v-4c0-5 6-6 6-10s-6-5-6-10z" fill="#d9ecff"/><path d="M-6 10h12l-6-5z" fill="#ffd36b"/><use href="#face" y="-6" transform="scale(.7)"/></symbol>
+</defs></svg>
+
+<div class="bar">
+  <h1><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span>Dopa</span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
+  <div class="seg" id="modes"><button data-m="work" data-i18n="mode_work"></button><button data-m="home" data-i18n="mode_home"></button></div>
+  <button class="btn sm ghost" id="addbtn">+<span class="lbl" data-i18n="add_btn"></span></button>
+  <input class="search" id="q" data-i18n-ph="search_ph" autocomplete="off">
+  <button class="iconbtn" id="theme" aria-label="Theme"></button>
+  <span class="note" id="last"></span>
+  <button class="btn" id="sync"></button>
+</div>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main>
+    <div class="addwrap" id="addwrap">
+      <form class="add" id="add" autocomplete="off">
+        <input id="a-text" data-i18n-ph="add_ph" required>
+        <button class="btn ghost" type="button" id="parkbtn" data-i18n="park_btn"></button>
+        <button class="btn primary" type="submit" data-i18n="add"></button>
+      </form>
+      <div class="addpanel" id="addpanel">
+        <div class="addtop"><div class="preview" id="preview" aria-live="polite"></div>
+          <button type="button" class="chip" id="moreopt" data-i18n="more_opts" aria-expanded="false"></button></div>
+        <div class="addmore">
+        <div class="chips" id="duechips">
+          <span class="note" data-i18n="due"></span>
+          <span id="chipbtns" style="display:contents"></span>
+          <input type="date" id="a-date" class="chip" data-i18n-title="pick_date">
+          <span class="note" id="a-hint"></span>
+        </div>
+        <div class="opts">
+          <input id="a-due" class="opt" data-i18n-ph="due_ph" form="add">
+          <select id="a-area" class="opt"></select>
+          <select id="a-recur" class="opt"></select>
+          <select id="a-pri" class="opt"></select>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div id="srcwarn" class="srcwarn" hidden></div>
+    <div id="log" class="log" hidden></div>
+    <div id="focusbar" class="focusbar" hidden role="timer" aria-live="off"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-h"></aside>
+
+<script>
+// The URL holds a one-time nonce; trade it for the session token (kept in sessionStorage, not the URL).
+const hello = n => { const x = new XMLHttpRequest(); x.open("POST", "/api/hello", false); x.setRequestHeader("Content-Type", "application/json");
+  try { x.send(JSON.stringify({nonce: n})); } catch (e) { return null; } return x.status === 200 ? JSON.parse(x.responseText).token : null; };
+const N = (location.hash.match(/n=([\w-]+)/) || [])[1];
+const T = (N && hello(N)) || sessionStorage.getItem("wbt");
+const QUICK = /quick/.test(location.hash) || sessionStorage.getItem("wbq") === "1";
+if (T) { sessionStorage.setItem("wbt", T); if (QUICK) sessionStorage.setItem("wbq", "1"); history.replaceState(null, "", "/"); }
+if (QUICK) document.body.classList.add("quick");
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^(https?:|obsidian:)/i.test(u || "") ? u : null;
+const wl = s => String(s ?? "").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, (_, p) => "📎" + p.split("/").pop());
+const link = (text, url) => safeUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(wl(text))}</a>` : esc(wl(text));
+// UI strings. {0} {1} are filled by tx(key, a, b). Korean is the app's original wording.
+const I18N = {
+en: {
+  wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], failed: "Failed",
+  ago_m: "{0}m ago", ago_h: "{0}h ago", ago_d: "{0}d ago", min: "{0}m",
+  mode_work: "Work", mode_home: "Home", search_ph: "Search  /",
+  add_ph: "Add a task: tomorrow 3pm report{0} !high ~30m (Ctrl+K)", due_ph: "Due (blank: from the text)",
+  recur_none: "No repeat", r_day: "Every day", r_weekday: "Every weekday", r_week: "Every week", r_2w: "Every 2 weeks", r_month: "Every month",
+  pri: "Priority", p_high: "High", p_mid: "Medium", p_low: "Low", add: "Add", due: "Due",
+  chips: [["today", "Today"], ["tomorrow", "Tomorrow"], ["fri", "This Fri"], ["next mon", "Next Mon"], ["+7", "+1 week"]],
+  pick_date: "Pick a date",
+  nav_today: "Today", g_plan: "Plan", nav_plan: "Today's plan", nav_shutdown: "Wrap-up", nav_review: "Weekly review",
+  g_todo: "Tasks", nav_todo: "List", nav_kanban: "Kanban", nav_cal: "Calendar", g_inbox: "Incoming", nav_replies: "Replies",
+  nav_sugg: "Suggestions", g_work: "Activity", nav_running: "Running", nav_projects: "Projects", nav_stats: "Stats · OKR",
+  nav_settings: "Settings",
+  theme_sys: "Theme: follows the system", theme_light: "Theme: light", theme_dark: "Theme: dark", theme_click: " (click to change)",
+  tomorrow: "Tomorrow", day_after: "In 2 days", next_mon: "Next Mon", in_1w: "In 1 week",
+  sub_unfold: "Expand {0} subtasks", sub_fold: "Collapse {0} subtasks", done_x: "Done (x)", dbl_rename: " · double-click: rename",
+  rename_r: "Rename (r)", doing_off: "Stop in progress", doing_on: "Mark in progress", snooze_due_e: "Snooze · change due (e)",
+  someday_off: "Back from someday", someday_on: "Move to someday", to_todo_t: "Make it a task (t)", snooze_e: "Snooze (e)",
+  mail: "Mail", need_reply: "needs reply", unread: "unread", hide_tip: "Hide (shown again when a new message comes)",
+  ci_fail: "failing", ci_running: "running", ci_pass: "passed", approved: "👍 Approved", direct: "Asked directly",
+  urgency: "Urgency score", adopt: "Adopt", ignore: "Ignore", no_slot: "Didn't fit in free time", done_tag: "✓ Done",
+  week_of: "Week of {0}", no_record: "no record",
+  type_query: "Type something to search", search_n: "\"{0}\" {1} results · Esc to close", tasks_n: "Tasks {0}",
+  items_n: "Mail · Slack · PRs · Jira · projects {0}", events_n: "Events {0}", all_day: "All day", sugg_n: "Suggestions {0}",
+  recent_done_n: "Recently done {0}", no_results: "No results", loading: "Loading…",
+  this_pc: "This PC", autostart: "Open at login", autostart_sub: "Linux: ~/.config/autostart · Windows: Startup folder",
+  auto_local: "Sync free sources when the app opens",
+  auto_local_sub: "GitHub, project notes and running jobs only (no Claude connector cost). Work mode only",
+  hotkey: "Quick-add shortcut", hotkey_sub: "Opens a small input window from anywhere", register: "Register",
+  theme: "Theme", theme_sub: "The button at the top changes it too", t_sys: "System", t_light: "Light", t_dark: "Dark",
+  keyboard: "Keyboard", kbd_sub: "Press <kbd>?</kbd> for the shortcut list",
+  language: "Language", language_sub: "The app and the notes it writes", restart: "Restart Dopa to apply",
+  home_sec: "Home mode (personal)", h_folder: "Private folder",
+  h_folder_sub: "Made outside the work vault, with deny rules so the work Claude can't read it",
+  h_folder_ph: "Folder (default ~/dopa-private)", h_emails_ph: "Personal email addresses (comma separated)", create: "Create",
+  h_login: "Log in with your personal Claude account", logged_in: "Logged in", run_once: "Run once in a terminal:", copy: "Copy",
+  h_connect: "Connect personal Gmail · Google Calendar",
+  h_connect_sub: "With that account: claude.ai → Settings → Connectors (the app can't do it for you)", open: "Open",
+  h_switch: "Switch to home mode", h_switch_sub: "The 🏠 Home button at the top. Work items stay hidden", switch: "Switch",
+  review_banner: "Last week's review (from {0}) isn't written yet", see_review: "See review",
+  plan_banner: "No plan for today. I'll pick by urgency and fit them into your free time", make_plan: "Plan today",
+  start_here: "Start here", then: "Then", open_it: "Open", mark_done: "Done", sum_due: "{0} due", sum_meet: "{0} meetings", sum_reply: "{0} to answer", now_on: "now", holidays: "Public holidays", holidays_sub: "Shown in the calendar", hol_none: "None",
+  todays_plan: "Today's plan", do_now: "Do now", do_now_sub: "Next by urgency, across all sources", nothing_urgent: "Nothing urgent",
+  due_soon: "Due today · tomorrow", no_due_soon: "No tasks due soon", today_events: "Today's events", no_events: "No events",
+  replies5: "Replies (latest 5)", no_replies: "Nothing to reply to", sugg: "Suggestions",
+  yesterday_plan: "yesterday's plan", up: "Up", down: "Down", cur_plan: "Current plan", cur_plan_sub: "In the daily note's schedule block",
+  plan_sub: "Candidates by urgency · in the order chosen, they go into free time between {0} (skipping {1})",
+  no_cands: "No candidates", plan_confirm: "Confirm plan ({0} · {1})", save_no_time: "Save without time slots",
+  recalc: "Recompute candidates",
+  tab_today: "Today {0}", tab_upcoming: "Upcoming", tab_someday: "Someday {0}", tab_snoozed: "Snoozed {0}", tab_all: "All",
+  none_today: "Nothing for today. Tasks without a due date are under 'All'", no_upcoming: "No upcoming due dates",
+  someday_empty: "Someday list is empty (send tasks with the ☁️ button)", tasks: "Tasks", none: "None", collected: "Collected items",
+  until: "until {0}", show_again: "Show again", g_over: "Overdue", g_today: "Today", g_7: "Within 7 days", g_later: "Later",
+  g_nodue: "No due date", no_tasks: "No tasks",
+  kanban_note: "Dragging a card changes its checkbox in TODO.md: [ ] to do · [/] in progress · [x] done",
+  todo: "To do", doing: "In progress", done14: "Done (14 days)", shown_n: " (showing {0} by due date)", empty: "Empty",
+  week: "Week", month: "Month", this_week: "This week", this_month: "This month",
+  month_note: "Events are collected for this month and next · drag a task to change its date",
+  replies: "Replies", replies_note: "Hidden replies come back when a new message arrives · ⏭ hides until a chosen day",
+  review_req: "Review requests {0}", my_prs: "My PRs {0}", active_n: "In progress · due {0}", rest_n: "The rest {0}",
+  running: "Running", no_running: "Nothing running", proj_open: "Project open items", tick_hide: "Hide what you have handled",
+  sugg_note: "Adopting adds it to TODO.md", no_sugg: "No new suggestions",
+  keep: "Keep", to_tomorrow: "To tomorrow", due_md: "due {0}", wrapup: "Wrap-up", done_n: "Done {0}", auto: " · auto",
+  none_done: "Nothing finished today", plan_n: "Today's plan {0}", left_n: "Left {0}", left_sub: "Choose where each goes",
+  none_left: "Nothing left 🎉", shutdown_btn: "Move and write to the daily note", shutdown_where: "'Wrap-up' in {0}",
+  time_tip: "{0}: sessions {1}", job_tip: " · server jobs {0}", write_week: "Write to the weekly note", written: "✓ written {0} · {1}",
+  rv_done: "Done · tasks {0} · PRs, tickets, messages {1}", rv_slipped: "Slipped {0}", rv_snoozed: "Snoozed {0}",
+  rv_new: "New · tasks {0} · collected items {1}", rv_meet: "Meetings {0} · {1} h", time_proj: "Time per project",
+  time_sub: "Claude session activity + server jobs, estimate",
+  okr_tip: "{0}: {1}/{2} done", okr_left: "\nLeft: {0}", as_table: "Show as a table",
+  th: ["Week", "Tasks done", "Items handled", "Overdue tasks", "Median reply", "Replies"],
+  c_done: "Done per week", c_done_sub: "Tasks (✅) + handled PRs, tickets, messages, last 8 weeks",
+  c_over: "Overdue tasks (end of week)", c_over_sub: "Open tasks past their due date · recorded on sync",
+  c_reply: "Reply wait (median)", c_reply_sub: "Until mail · Slack leave the board, hours",
+  r_week_t: "This week", r_last: "Last week", r_30: "30 days", c_time_sub: " Claude sessions + server jobs, estimate",
+  no_record_sync: "No records yet (they build up as you sync)",
+  okr_note: "Tag tasks like #o1-kr2 to count them · names go in {0} as '- o1-kr2: description'", no_okr: "No tasks with OKR tags",
+  last_sync: "Last sync {0}", never_synced: "Not synced yet", syncing: "Syncing…", sync: "⟳ Sync", area_opt: "Area: #tag in the text",
+  sync_failed: "Sync failed: ", sync_done: "Sync finished", no_server: "Can't reach Dopa's local server. Close Dopa and open it again.",
+  read_as: "Read as:", no_text: "(no text)", from_md: "from {0}", someday: "☁️ someday",
+  home_toast: "Home mode (personal)", work_toast: "Work mode", added: "Added: {0}", undo: "Undo", undone: "Undone: {0}",
+  made_task: "Made a task → TODO.md", on: "On", off: "Off", registered: "Registered: ", copied: "Copied",
+  home_made: "Private folder created · {0} deny rules", plan_saved_n: "Plan saved · {0} didn't fit in free time",
+  plan_saved: "Plan saved · added to the daily note's schedule", week_written: "Written to the weekly note: ",
+  daily_written: "Written to the daily note: ", moved_no_daily: "Moved (no daily note folder)",
+  m_due_tom: "Due → tomorrow", m_due_mon: "Due → next Mon", m_due_7: "Due → in 1 week", m_due_clear: "Clear due date",
+  m_hide_tom: "⏭ Hide until tomorrow", m_hide_mon: "⏭ Hide until next Mon", snoozed_hidden: "Snoozed (hidden until then)",
+  due_changed: "Due date changed", snoozed_back: "Snoozed (back on that day)", shown: "Shown again", to_someday: "Sent to someday",
+  from_someday: "Back from someday", done_toast: "Done ✓ (TODO.md)", hidden: "Hidden", adopted: "Adopted → TODO.md", ignored: "Ignored",
+  src: {gmail: "Mail", slack: "Slack", github: "GitHub", jira: "Jira", projects: "Projects", calendar: "Calendar", running: "Running", suggest: "Suggestions"},
+  st: {open: "Open", done: "Done", dismissed: "Hidden"}, dd_today: "today", dd_in: "in {0}d", dd_late: "{0}d late",
+  older_items: "+{0} handled earlier (details are kept for a week; the count comes from daily records)", review_empty: "Nothing recorded for this week",
+  sd_btn: "Move {0} and write to the daily note", sd_btn0: "Write to the daily note", pick_on: "In the plan (x)", pick_off: "Add to the plan (x)",
+  more_cands: "Show {0} more", fewer_cands: "Show fewer", plan_keys: "Alt+↑ / Alt+↓ moves the selected row",
+  src_warn: "failed at the last sync. Their items stay as they were.", details: "Details", sources: "Sources",
+  sources_sub: "What each sync reads. Off takes effect at the next sync", src_off: "Off", src_ok: "{0} items · {1}", src_err: "Failed {0}: {1}",
+  urgency_why: "Urgency {0} = {1}", close: "Close", add_btn: " Task",
+  nav_waiting: "Waiting", w_tasks: "My tasks waiting on someone", w_prs: "My PRs waiting for review", w_msgs: "Questions I asked",
+  w_empty: "Nothing is waiting on anyone else", w_sub: "The ball is in someone else's court. If one sits too long, give a nudge.",
+  w_back: "It's back", w_for: "waiting {0}", w_on: "Waiting on someone", w_off: "Not waiting any more", w_to: "Moved to Waiting",
+  w_from: "Back in your tasks", w_reviewers: "review: {0}", w_old: "a while", dur_h: "{0}h", dur_d: "{0}d",
+  w_none_t: "Mark a task as waiting from its ⏭ menu or details", w_none: "None",
+  park_btn: "Park", park_hint: "Park a thought, no date (Alt+Enter)", parked: "Parked → TODO.md", tab_park: "Parked {0}",
+  park_empty: "Nothing parked. Alt+Enter in the add bar parks a thought.", park_title: "Parked thoughts {0}",
+  park_sub: "Make each a task, send it to someday, or let it go", park_task: "Make task", park_someday: "Someday", park_drop: "Let go",
+  park_to_task: "Now a task, due tomorrow", dropped: "Let go",
+  f_start: "▶ Start", f_start_t: "Start a focus timer (f)", f_left: "{0} left", f_done: "Done", f_stop: "Stop", f_more: "+10 min",
+  f_split: "Split", f_split_ph: "The next small step…", f_split_add: "Add step", f_up: "Time's up. How did it go?",
+  f_logged: "{0} min of focus logged", f_split_ok: "First step added under the task", f_busy: "A focus timer is already running",
+  focus_today: "{0} min of focus today",
+  cheers: ["Nice, one less thing.", "Done! That counts.", "Look at you go.", "Checked off. Take a breath.", "Good work. Next one, or a short break?"],
+  praise_many: "{0} things done today. That is a real day's work!", praise_some: "{0} done today. Each one moved something forward.",
+  praise_focus: "{0} minutes of focus today. That counts too.", praise_zero: "Some days are for getting through. You did.",
+  praise_extra: ["Starting is the hardest part, and you started.", "Be as kind to yourself as you would be to a friend.", "Wrapping up is a gift to tomorrow-you."],
+  reflect: "A few words for today", reflect_ph: "What went well, what got in the way, a note for tomorrow (optional)",
+  reflect_saved: "Saved to the daily note with the wrap-up",
+  keys2: [["f", "Focus timer on the selected task"], ["Alt+Enter", "Park the typed thought (no date)"]],
+  x_na: "x does nothing here: this closes in its source", err: "Didn't work: {0}",
+  down_t: "Dopa's local server isn't answering", down_s: "Close this window and open Dopa again. It keeps retrying every 10 seconds.",
+  k_area: "Area", k_start: "Starts", k_recur: "Repeat", k_est: "Estimate", k_score: "Urgency", task_kind: "Task", open_obs: "Open TODO.md in Obsidian ↗",
+  hint_todo: "x done · e snooze · r rename · Enter details", hint_item: "x hide · e snooze · t task · Enter details",
+  hint_ro: "e snooze · t task · Enter details", hint_kc: "x done · [ ] move column", hint_plan: "x pick · Alt+↑↓ move",
+  more_opts: "Options", nav_more: "More", plan_target: "→ the schedule block in {0}", week_target: "→ the 'Review' block in {0}",
+  m_due_g: "Change the due date", m_hide_g: "Hide until", badge_over: "{0} overdue",
+  no_results_sub: "Searched tasks, mail, Slack, PRs, Jira, events and suggestions. Try fewer words.", add_as_task: "Add \"{0}\" as a task",
+  day_closed: "Day closed", day_closed_sub: "Written to {0}. Press u to undo.", back_today: "Back to Today",
+  help_add: "Quick-add words", help_score: "Urgency (the hexagon)", help_kanban: "Kanban columns are the checkbox in TODO.md: [ ] to do · [/] in progress · [x] done",
+  add_words: [["tomorrow, fri, next mon, 12/24", "Due date"], ["3pm, 15:00", "Time"], ["#Area", "Area (a ### heading in TODO.md)"], ["!high  !mid  !low", "Priority"],
+    ["~30m, ~1h", "Estimate"], ["every day, every mon", "Repeat"], ["someday", "Someday list"]],
+  score_rules: ["Overdue: 12 + 0.5 a day (more than a week: 7)", "Due today 10 · tomorrow 8 · within 3 days 6 · within a week 3 · later 1",
+    "Priority high +6 · mid +3.9 · low +1.8 · in progress +4", "Review asked of you 6 (of your team 3), up to +3 while it waits",
+    "Reply waiting: 5, +1 a day up to +4, DM +1 · your PR's CI failing 7 · Jira: due date × 0.8, in progress +3"],
+  k_source: "Source", k_status: "Status", k_snoozed: " · snoozed until {0}", k_from: "From", k_channel: "Channel", k_author: "Author",
+  k_status_src: "Status (source)", k_review: "Review", k_comments: "Comments", k_due: "Due", k_time: "Time", k_project: "Project",
+  open_src: "Open original ↗", make_task: "📝 Make it a task", snooze: "⏭ Snooze", hide: "Hide", snoozed: "Snoozed",
+  renamed: "Renamed", due_to: "Due → {0}", done_ok: "Done ✓", to_todo: "Back to to-do", shortcuts: "⌨️ Shortcuts",
+  keys: [["j / k", "Select next / previous row"], ["x", "Done · hide"], ["e", "Snooze menu"], ["r", "Rename task"],
+    ["t", "Make the selected mail · PR · ticket a task"], ["Enter", "Detail panel / open link"], ["/", "Search"], ["Ctrl+K", "Add a task"],
+    ["u · Ctrl+Z", "Undo"], ["1–6", "Today · Plan · Tasks · Calendar · Replies · PRs"], ["Esc", "Close"], ["?", "This help"]],
+  quick: "Dopa · Quick add",
+},
+ko: {
+  wd: "일월화수목금토".split(""), failed: "실패",
+  ago_m: "{0}분 전", ago_h: "{0}시간 전", ago_d: "{0}일 전", min: "{0}분",
+  mode_work: "회사", mode_home: "집", search_ph: "검색  /",
+  add_ph: "할 일 추가: 내일 3시 보고서{0} !high ~30m (Ctrl+K)", due_ph: "마감 (비우면 글에서)",
+  recur_none: "반복 없음", r_day: "매일", r_weekday: "평일마다", r_week: "매주", r_2w: "격주", r_month: "매달",
+  pri: "우선순위", p_high: "높음", p_mid: "중간", p_low: "낮음", add: "추가", due: "마감",
+  chips: [["오늘", "오늘"], ["내일", "내일"], ["금", "이번 금"], ["다음주 월", "다음주 월"], ["+7", "+1주"]],
+  pick_date: "날짜 고르기",
+  nav_today: "오늘", g_plan: "계획", nav_plan: "오늘 계획", nav_shutdown: "하루 마무리", nav_review: "주간 리뷰",
+  g_todo: "할 일", nav_todo: "목록", nav_kanban: "칸반", nav_cal: "캘린더", g_inbox: "받은 일", nav_replies: "답장",
+  nav_sugg: "제안", g_work: "작업", nav_running: "진행 중", nav_projects: "프로젝트", nav_stats: "통계·OKR",
+  nav_settings: "설정",
+  theme_sys: "테마: 시스템 따라감", theme_light: "테마: 라이트", theme_dark: "테마: 다크", theme_click: " (눌러서 바꾸기)",
+  tomorrow: "내일", day_after: "모레", next_mon: "다음주 월", in_1w: "1주 뒤",
+  sub_unfold: "하위 {0}개 펼치기", sub_fold: "하위 {0}개 접기", done_x: "완료 (x)", dbl_rename: " · 더블클릭: 제목 고치기",
+  rename_r: "제목 고치기 (r)", doing_off: "진행 중 해제", doing_on: "진행 중으로", snooze_due_e: "미루기·마감 바꾸기 (e)",
+  someday_off: "언젠가 해제", someday_on: "언젠가로", to_todo_t: "할 일로 만들기 (t)", snooze_e: "미루기 (e)",
+  mail: "메일", need_reply: "답장 필요", unread: "안 읽음", hide_tip: "숨기기 (새 메시지가 오면 다시 표시)",
+  ci_fail: "실패", ci_running: "도는 중", ci_pass: "통과", approved: "👍 승인", direct: "직접 요청",
+  urgency: "긴급도 점수", adopt: "채택", ignore: "무시", no_slot: "빈 시간에 안 들어감", done_tag: "✓ 끝",
+  week_of: "{0} 주", no_record: "기록 없음",
+  type_query: "검색어를 입력하세요", search_n: "\"{0}\" {1}건 · Esc로 닫기", tasks_n: "할 일 {0}",
+  items_n: "메일·Slack·PR·Jira·프로젝트 {0}", events_n: "일정 {0}", all_day: "종일", sugg_n: "제안 {0}",
+  recent_done_n: "최근 완료 {0}", no_results: "결과 없음", loading: "불러오는 중…",
+  this_pc: "이 PC 설정", autostart: "로그인하면 자동으로 열기", autostart_sub: "Linux: ~/.config/autostart · Windows: 시작프로그램 폴더",
+  auto_local: "앱을 열 때 무료 소스 동기화",
+  auto_local_sub: "GitHub, 프로젝트 노트, 진행 중 작업만 (Claude 커넥터 비용 없음). 회사 모드에서만",
+  hotkey: "빠른 추가 단축키", hotkey_sub: "어디서든 작은 입력 창을 엽니다", register: "등록",
+  theme: "화면 테마", theme_sub: "상단 버튼으로도 바꿀 수 있어요", t_sys: "시스템", t_light: "라이트", t_dark: "다크",
+  keyboard: "키보드", kbd_sub: "<kbd>?</kbd> 를 누르면 단축키 목록",
+  language: "언어", language_sub: "앱 화면과 앱이 쓰는 노트", restart: "Dopa를 다시 시작하면 적용됩니다",
+  home_sec: "집 모드 (개인)", h_folder: "개인 폴더",
+  h_folder_sub: "회사 vault 밖에 만들고, 회사 Claude가 읽지 못하게 접근 금지 규칙을 넣습니다",
+  h_folder_ph: "폴더 (기본 ~/dopa-private)", h_emails_ph: "개인 메일 주소 (쉼표로 여러 개)", create: "만들기",
+  h_login: "개인 Claude 계정 로그인", logged_in: "로그인됨", run_once: "터미널에서 한 번 실행:", copy: "복사",
+  h_connect: "개인 Gmail·Google 캘린더 연결",
+  h_connect_sub: "그 계정으로 claude.ai → 설정 → 커넥터에서 연결 (앱이 대신할 수 없음)", open: "열기",
+  h_switch: "집 모드로 전환", h_switch_sub: "상단 🏠 집 버튼. 회사 항목은 보이지 않습니다", switch: "전환",
+  review_banner: "지난주({0}~) 주간 리뷰를 아직 안 썼습니다", see_review: "리뷰 보기",
+  plan_banner: "오늘 계획이 없습니다. 긴급도 순으로 골라 빈 시간에 넣어 드릴게요", make_plan: "오늘 계획 세우기",
+  start_here: "지금 이것부터", then: "그다음", open_it: "열기", mark_done: "완료", sum_due: "마감 {0}", sum_meet: "회의 {0}", sum_reply: "답장 {0}", now_on: "진행 중", holidays: "공휴일", holidays_sub: "캘린더에 표시", hol_none: "표시 안 함",
+  todays_plan: "오늘 계획", do_now: "지금 할 것", do_now_sub: "소스 전체에서 긴급도 순", nothing_urgent: "급한 것 없음",
+  due_soon: "오늘·내일까지 할 일", no_due_soon: "마감 임박한 할 일 없음", today_events: "오늘 일정", no_events: "일정 없음",
+  replies5: "답장 (최근 5)", no_replies: "답장할 것 없음", sugg: "제안",
+  yesterday_plan: "어제 계획", up: "위로", down: "아래로", cur_plan: "지금 계획", cur_plan_sub: "데일리 노트 일정 블록에 들어가 있음",
+  plan_sub: "긴급도 순 후보 · 고른 순서대로 {0} 사이 빈 시간에 들어갑니다 (점심 등 {1} 제외)",
+  no_cands: "후보 없음", plan_confirm: "계획 확정 ({0}건 · {1})", save_no_time: "시간 배치 없이 저장",
+  recalc: "후보 다시 계산",
+  tab_today: "오늘 {0}", tab_upcoming: "다가오는", tab_someday: "언젠가 {0}", tab_snoozed: "미룬 것 {0}", tab_all: "전체",
+  none_today: "오늘 할 일 없음. 마감 없는 일은 '전체'에 있습니다", no_upcoming: "다가오는 마감 없음",
+  someday_empty: "언젠가 목록이 비어 있음 (☁️ 버튼으로 보냄)", tasks: "할 일", none: "없음", collected: "수집 항목",
+  until: "{0}까지", show_again: "다시 보기", g_over: "지남", g_today: "오늘", g_7: "7일 안", g_later: "나중",
+  g_nodue: "마감 없음", no_tasks: "할 일이 없습니다",
+  kanban_note: "카드를 끌어 옮기면 TODO.md의 체크박스가 바뀝니다: [ ] 할 일 · [/] 진행 중 · [x] 완료",
+  todo: "할 일", doing: "진행 중", done14: "완료 (14일)", shown_n: " (마감순 {0}개 표시)", empty: "비어 있음",
+  week: "주간", month: "월간", this_week: "이번 주", this_month: "이번 달",
+  month_note: "일정은 이번 달과 다음 달까지 수집됩니다 · 할 일은 끌어서 날짜를 바꿀 수 있어요",
+  replies: "답장", replies_note: "숨긴 답장은 새 메시지가 오면 다시 나타납니다 · ⏭ 정한 날까지 숨김",
+  review_req: "리뷰 요청 {0}", my_prs: "내 PR {0}", active_n: "진행 중·마감 {0}", rest_n: "나머지 {0}",
+  running: "진행 중", no_running: "돌고 있는 작업 없음", proj_open: "프로젝트 남은 일", tick_hide: "처리한 것은 숨기기",
+  sugg_note: "채택하면 TODO.md로", no_sugg: "새 제안 없음",
+  keep: "그대로", to_tomorrow: "내일로", due_md: "마감 {0}", wrapup: "하루 마무리", done_n: "끝낸 것 {0}", auto: " · 자동",
+  none_done: "오늘 끝낸 것 없음", plan_n: "오늘 계획 {0}", left_n: "남은 것 {0}", left_sub: "어디로 옮길지 고르세요",
+  none_left: "남은 것 없음 🎉", shutdown_btn: "옮기고 데일리 노트에 기록", shutdown_where: "{0} 의 '하루 마무리'",
+  time_tip: "{0}: 세션 {1}", job_tip: " · 서버 job {0}", write_week: "주간 노트에 쓰기", written: "✓ {0} 씀 · {1}",
+  rv_done: "끝낸 것 · 할 일 {0} · PR·티켓·메시지 {1}", rv_slipped: "밀린 것 {0}", rv_snoozed: "미뤄 둔 것 {0}",
+  rv_new: "새로 생김 · 할 일 {0} · 수집 항목 {1}", rv_meet: "회의 {0}건 · {1}시간", time_proj: "프로젝트별 시간",
+  time_sub: "Claude 세션 활동 + 서버 job, 추정",
+  okr_tip: "{0}: {1}/{2} 완료", okr_left: "\n남은 것: {0}", as_table: "표로 보기",
+  th: ["주", "끝낸 할 일", "처리한 항목", "밀린 할 일", "답장 중앙값", "답장 수"],
+  c_done: "주당 끝낸 일", c_done_sub: "할 일(✅) + 처리한 PR·티켓·메시지, 최근 8주",
+  c_over: "밀린 할 일 (주말 기준)", c_over_sub: "마감이 지났는데 열려 있는 할 일 수 · 동기화 때 기록",
+  c_reply: "답장 대기 시간 (중앙값)", c_reply_sub: "메일·Slack이 보드에서 빠지기까지, 시간",
+  r_week_t: "이번 주", r_last: "지난주", r_30: "30일", c_time_sub: " Claude 세션 + 서버 job, 추정",
+  no_record_sync: "기록 없음 (동기화하면 쌓입니다)",
+  okr_note: "할 일에 #o1-kr2 같은 태그를 달면 집계 · 이름은 {0}에 '- o1-kr2: 설명'", no_okr: "OKR 태그가 달린 할 일 없음",
+  last_sync: "마지막 동기화 {0}", never_synced: "아직 동기화 안 함", syncing: "동기화 중…", sync: "⟳ 동기화", area_opt: "영역: 글에서 #태그",
+  sync_failed: "동기화 실패: ", sync_done: "동기화 끝", no_server: "Dopa 로컬 서버에 연결할 수 없습니다. Dopa를 닫았다가 다시 여세요.",
+  read_as: "읽은 값:", no_text: "(내용 없음)", from_md: "{0}부터", someday: "☁️ 언젠가",
+  home_toast: "집 모드 (개인)", work_toast: "회사 모드", added: "추가: {0}", undo: "되돌리기", undone: "되돌림: {0}",
+  made_task: "할 일로 만듦 → TODO.md", on: "켬", off: "끔", registered: "등록: ", copied: "복사함",
+  home_made: "개인 폴더 만듦 · 접근 금지 규칙 {0}개", plan_saved_n: "계획 저장 · 빈 시간에 안 들어간 것 {0}건",
+  plan_saved: "계획 저장 · 데일리 노트 일정에 넣음", week_written: "주간 노트에 씀: ",
+  daily_written: "데일리 노트에 기록: ", moved_no_daily: "옮김 (데일리 노트 폴더 없음)",
+  m_due_tom: "마감 → 내일", m_due_mon: "마감 → 다음주 월", m_due_7: "마감 → 1주 뒤", m_due_clear: "마감 지우기",
+  m_hide_tom: "⏭ 내일까지 숨기기", m_hide_mon: "⏭ 다음주 월까지 숨기기", snoozed_hidden: "미룸 (그날까지 숨김)",
+  due_changed: "마감 바꿈", snoozed_back: "미룸 (그날 다시 표시)", shown: "다시 표시", to_someday: "언젠가로 보냄",
+  from_someday: "언젠가 해제", done_toast: "완료 ✓ (TODO.md)", hidden: "숨김", adopted: "채택 → TODO.md", ignored: "무시",
+  src: {gmail: "메일", slack: "Slack", github: "GitHub", jira: "Jira", projects: "프로젝트", calendar: "캘린더", running: "진행 중", suggest: "제안"},
+  st: {open: "열림", done: "완료", dismissed: "숨김"},
+  older_items: "+{0}건은 그 전에 처리 (상세는 1주만 보관, 건수는 일일 기록 기준)", review_empty: "이번 주 기록이 없습니다",
+  sd_btn: "{0}개 옮기고 데일리 노트에 기록", sd_btn0: "데일리 노트에 기록", pick_on: "계획에 들어감 (x)", pick_off: "계획에 넣기 (x)",
+  more_cands: "{0}개 더 보기", fewer_cands: "접기", plan_keys: "Alt+↑ / Alt+↓ 로 선택한 줄 이동",
+  src_warn: "지난 동기화에서 실패했습니다. 해당 항목은 그대로 둡니다.", details: "자세히", sources: "소스",
+  sources_sub: "동기화가 읽는 곳. 끄면 다음 동기화부터 적용", src_off: "꺼짐", src_ok: "{0}개 · {1}", src_err: "실패 {0}: {1}",
+  urgency_why: "긴급도 {0} = {1}", close: "닫기", add_btn: " 할 일",
+  nav_waiting: "기다리는 중", w_tasks: "누군가를 기다리는 내 할 일", w_prs: "리뷰를 기다리는 내 PR", w_msgs: "내가 물어본 것",
+  w_empty: "남에게 넘어간 일이 없어요", w_sub: "공이 상대에게 있는 일들이에요. 너무 오래되면 한 번 찔러 보세요.",
+  w_back: "돌아왔어요", w_for: "{0}째", w_on: "기다리는 중으로", w_off: "기다림 끝", w_to: "기다리는 중으로 옮겼어요",
+  w_from: "할 일로 돌아왔어요", w_reviewers: "리뷰: {0}", w_old: "오래됨", dur_h: "{0}시간", dur_d: "{0}일",
+  w_none_t: "할 일의 ⏭ 메뉴나 상세에서 '기다리는 중으로'를 고르면 여기로 와요", w_none: "없음",
+  park_btn: "주차", park_hint: "날짜 없이 생각만 주차 (Alt+Enter)", parked: "주차했어요 → TODO.md", tab_park: "주차장 {0}",
+  park_empty: "주차된 생각이 없어요. 추가 칸에서 Alt+Enter로 주차할 수 있어요.", park_title: "생각 주차장 {0}",
+  park_sub: "할 일로 만들거나, 언젠가로 보내거나, 놓아주세요", park_task: "할 일로", park_someday: "언젠가", park_drop: "놓아주기",
+  park_to_task: "할 일이 됐어요 (마감 내일)", dropped: "놓아줬어요",
+  f_start: "▶ 시작", f_start_t: "집중 타이머 시작 (f)", f_left: "{0} 남음", f_done: "끝냈어요", f_stop: "그만", f_more: "+10분",
+  f_split: "쪼개기", f_split_ph: "다음 작은 한 걸음…", f_split_add: "넣기", f_up: "시간 됐어요. 어땠어요?",
+  f_logged: "집중 {0}분 기록했어요", f_split_ok: "첫 단계를 하위 할 일로 넣었어요", f_busy: "이미 집중 타이머가 돌고 있어요",
+  focus_today: "오늘 집중 {0}분",
+  cheers: ["하나 끝! 잘했어요.", "완료! 이것도 진짜 진척이에요.", "오, 해냈네요.", "체크! 숨 한 번 돌려요.", "좋아요. 다음 거 할까요, 잠깐 쉴까요?"],
+  praise_many: "오늘 {0}개나 끝냈어요. 정말 잘했어요!", praise_some: "오늘 {0}개 끝냈어요. 하나하나가 다 앞으로 간 거예요.",
+  praise_focus: "오늘 {0}분 집중했어요. 그것도 분명히 해낸 거예요.", praise_zero: "버텨낸 날도 잘한 날이에요. 오늘 수고했어요.",
+  praise_extra: ["시작하는 게 제일 어려운데, 해냈어요.", "친구에게 하듯 나에게도 다정하게.", "마무리까지 한 오늘의 나, 멋져요."],
+  reflect: "오늘 한 줄 회고", reflect_ph: "잘된 것, 걸린 것, 내일의 나에게 한마디 (선택)",
+  reflect_saved: "마무리할 때 데일리 노트에 같이 기록돼요",
+  keys2: [["f", "선택한 할 일 집중 타이머"], ["Alt+Enter", "입력한 생각을 날짜 없이 주차"]],
+  x_na: "여기서는 x가 없습니다. 원본에서 끝내면 사라집니다", err: "하지 못했습니다: {0}",
+  down_t: "Dopa 로컬 서버가 응답하지 않습니다", down_s: "이 창을 닫고 Dopa를 다시 여세요. 10초마다 다시 연결해 봅니다.",
+  k_area: "영역", k_start: "시작", k_recur: "반복", k_est: "예상", k_score: "긴급도", task_kind: "할 일", open_obs: "Obsidian에서 TODO.md 열기 ↗",
+  hint_todo: "x 완료 · e 미루기 · r 이름 · Enter 상세", hint_item: "x 숨기기 · e 미루기 · t 할 일로 · Enter 상세",
+  hint_ro: "e 미루기 · t 할 일로 · Enter 상세", hint_kc: "x 완료 · [ ] 칸 이동", hint_plan: "x 고르기 · Alt+↑↓ 이동",
+  more_opts: "옵션", nav_more: "더 보기", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
+  m_due_g: "마감 바꾸기", m_hide_g: "그날까지 숨기기", badge_over: "{0}개 밀림",
+  no_results_sub: "할 일·메일·Slack·PR·Jira·일정·제안에서 찾았습니다. 단어를 줄여 보세요.", add_as_task: "\"{0}\" 할 일로 추가",
+  day_closed: "하루를 닫았습니다", day_closed_sub: "{0} 에 기록했습니다. u로 되돌릴 수 있어요.", back_today: "오늘로",
+  help_add: "빠른 추가 단어", help_score: "긴급도 (육각형)", help_kanban: "칸반의 칸은 TODO.md의 체크박스입니다: [ ] 할 일 · [/] 진행 중 · [x] 완료",
+  add_words: [["내일, 금, 다음주 월, 12/24", "마감"], ["3시, 15:00", "시각"], ["#영역", "영역 (TODO.md의 ### 제목)"], ["!high  !mid  !low", "우선순위"],
+    ["~30m, ~1h", "예상 시간"], ["매일, 매주 월", "반복"], ["언젠가", "언젠가 목록"]],
+  score_rules: ["마감 지남: 12 + 하루에 0.5 (일주일 넘으면 7)", "오늘 마감 10 · 내일 8 · 3일 안 6 · 일주일 안 3 · 그 뒤 1",
+    "우선순위 높음 +6 · 중간 +3.9 · 낮음 +1.8 · 진행 중 +4", "나에게 온 리뷰 요청 6 (팀 요청 3), 기다린 만큼 최대 +3",
+    "답장 대기 5, 하루에 +1 (최대 +4), DM +1 · 내 PR CI 실패 7 · Jira: 마감 점수 × 0.8, 진행 중 +3"],
+  k_source: "출처", k_status: "상태", k_snoozed: " · {0}까지 미룸", k_from: "보낸 사람", k_channel: "채널", k_author: "작성자",
+  k_status_src: "상태(원본)", k_review: "리뷰", k_comments: "코멘트", k_due: "마감", k_time: "시각", k_project: "프로젝트",
+  open_src: "원본 열기 ↗", make_task: "📝 할 일로 만들기", snooze: "⏭ 미루기", hide: "숨기기", snoozed: "미룸",
+  renamed: "제목 바꿈", due_to: "마감 → {0}", done_ok: "완료 ✓", to_todo: "할 일로", shortcuts: "⌨️ 단축키",
+  keys: [["j / k", "아래 / 위 줄 선택"], ["x", "완료 · 숨기기"], ["e", "미루기 메뉴"], ["r", "할 일 제목 고치기"],
+    ["t", "선택한 메일·PR·티켓을 할 일로"], ["Enter", "상세 패널 / 링크 열기"], ["/", "검색"], ["Ctrl+K", "할 일 추가"],
+    ["u · Ctrl+Z", "되돌리기"], ["1~6", "오늘 · 계획 · 할 일 · 캘린더 · 답장 · PR"], ["Esc", "닫기"], ["?", "이 도움말"]],
+  quick: "Dopa · 빠른 추가",
+},
+};
+let LANG = "en", LOCALE = "en-US";
+function tx(k, ...a) {
+  const s = I18N[LANG][k] ?? I18N.en[k] ?? k;
+  return typeof s === "string" ? s.replace(/\{(\d)\}/g, (_, i) => a[i] ?? "") : s;
+}
+function setLang(l) {
+  LANG = I18N[l] ? l : "en"; LOCALE = LANG === "ko" ? "ko-KR" : "en-US"; document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = tx(e.dataset.i18n));
+  $("#addbtn").title = tx("add_btn").trim() + " (Ctrl+K)"; $("#addbtn").setAttribute("aria-label", tx("add_btn").trim());
+  document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = tx(e.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-title]").forEach(e => e.title = tx(e.dataset.i18nTitle));
+  $("#a-recur").innerHTML = [["", "recur_none"], ["every day", "r_day"], ["every weekday", "r_weekday"], ["every week", "r_week"],
+    ["every 2 weeks", "r_2w"], ["every month", "r_month"]].map(([v, k]) => `<option value="${v}">${tx(k)}</option>`).join("");
+  $("#a-pri").innerHTML = [["", "pri"], ["high", "p_high"], ["mid", "p_mid"], ["low", "p_low"]].map(([v, k]) => `<option value="${v}">${tx(k)}</option>`).join("");
+  $("#chipbtns").innerHTML = tx("chips").map(([v, l]) => `<button type="button" class="chip" data-d="${esc(v)}">${esc(l)}</button>`).join("");
+  document.body.classList.remove("loading");
+}
+// First run: nothing chosen yet. The choice is saved and the page reloads in that language.
+function langPicker() {
+  if ($("#firstrun")) return;
+  const d = document.createElement("div"); d.id = "firstrun"; d.className = "help";
+  d.innerHTML = `<div style="text-align:center;padding:28px 36px"><img src="/icon.svg" alt="" style="width:56px;height:56px">
+    <h2 style="font-size:18px;margin:10px 0 4px">Dopa</h2><p class="note" style="margin:0 0 16px">Choose a language · 언어를 고르세요</p>
+    <button class="btn" data-lang="en">English</button> <button class="btn" data-lang="ko">한국어</button></div>`;
+  d.onclick = async e => { const l = e.target.dataset.lang; if (!l) return;
+    try { await api("/api/settings", {lang: l, first: true}); location.reload(); } catch (err) { toastErr(err.message); } };
+  document.body.appendChild(d);
+}
+const WD = i => tx("wd")[i];  // 0 = Sunday, as Date.getDay()
+let V = null, page = "today", weekOff = 0, monthOff = 0, todoTab = "today", statRange = "time_week";
+let planDraft = null, SD = null, RV = null, ST = null, reviewWeek = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {headers: {"X-Token": T}} :
+    {method: "POST", headers: {"X-Token": T, "Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) throw new Error(j.error || r.statusText || tx("failed"));
+  return j;
+}
+function toast(m, action, buddy) {  // buddy: the mascot hops in, for a finished task
+  const t = $("#toast"); t.textContent = m; t.classList.remove("err"); t.setAttribute("role", "status");
+  t.classList.toggle("cheer", !!buddy);
+  if (buddy) { const i = document.createElement("img"); i.src = "/icon.svg"; i.alt = ""; i.className = "tb"; t.prepend(i); }
+  if (action) { const b = document.createElement("button"); b.textContent = action[0]; b.onclick = () => { t.classList.remove("on"); action[1](); }; t.appendChild(b); }
+  t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), action ? 6000 : 2600);
+}
+// errors stay until closed; the server's own text sits under Details when it is long
+function toastErr(m) {
+  const t = $("#toast"), msg = String(m || tx("failed")), first = msg.split("\n")[0], cut = first.length > 140;
+  t.innerHTML = `<span>${esc(tx("err", cut ? first.slice(0, 140) + "…" : first))}${msg.length > first.length || cut ? `<details><summary>${tx("details")}</summary><pre>${esc(msg)}</pre></details>` : ""}</span>` +
+    `<button class="x" aria-label="${tx("close")}">✕</button>`;
+  t.setAttribute("role", "alert"); t.classList.add("on", "err"); clearTimeout(t._h);
+  t.querySelector(".x").onclick = () => t.classList.remove("on", "err");
+}
+function showDown(on) {  // the local server stopped answering: say so once, instead of a toast every 10 s
+  let d = $("#down");
+  if (!on) { if (d) d.remove(); return; }
+  if (d) return;
+  d = document.createElement("div"); d.id = "down"; d.className = "help"; d.setAttribute("role", "alert");
+  d.innerHTML = `<div style="text-align:center;padding:26px 32px;max-width:440px"><h2 style="margin:0 0 8px">${tx("down_t")}</h2><p class="note" style="margin:0">${tx("down_s")}</p></div>`;
+  document.body.appendChild(d);
+}
+const d0 = s => new Date(s.slice(0, 10) + "T00:00:00");
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today = () => d0(V.today);
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const md = s => s ? `${+s.slice(5,7)}/${+s.slice(8,10)}` : "";
+function dday(due) { const n = Math.round((d0(due) - today()) / 864e5);
+  if (LANG === "ko") return n === 0 ? "D-day" : n > 0 ? `D-${n}` : `D+${-n}`;
+  return n === 0 ? tx("dd_today") : n > 0 ? tx("dd_in", n) : tx("dd_late", -n); }
+function ddTag(due) { if (!due) return ""; const n = Math.round((d0(due) - today()) / 864e5);
+  return `<span class="tag ${n < 0 ? "red" : n <= 1 ? "sun" : ""}">${dday(due)} · ${md(due)}</span>`; }
+function ago(ts) { if (!ts) return ""; const s = (Date.now() - new Date(ts)) / 1e3;
+  return s < 3600 ? tx("ago_m", Math.max(1, s/60|0)) : s < 86400 ? tx("ago_h", s/3600|0) : tx("ago_d", s/86400|0); }
+const hm = ts => ts && ts.length > 10 ? new Date(ts).toTimeString().slice(0, 5) : "";
+const snoozedIt = i => i.snoozed_until && i.snoozed_until > V.today;
+const open = src => V.items.filter(i => i.source === src && i.status === "open" && !snoozedIt(i) && !(i.meta || {}).waiting);
+const on = src => V.sources[src] !== false;
+const hiddenT = t => t.start && t.start > V.today;
+const visibleTodos = () => V.todos.filter(t => !hiddenT(t) && !t.park && !t.waiting);  // parked / waiting live on their own lists
+function waitingAll() {  // the ball is with someone else: my tasks marked #waiting, PRs waiting on reviewers, questions I asked
+  const tasks = V.todos.filter(t => t.waiting);
+  const prs = V.items.filter(i => { const m = i.meta || {}; return i.source === "github" && i.status === "open" && m.role === "mine" && !m.draft &&
+    (m.pending || []).length && m.ci !== "fail" && !["CHANGES_REQUESTED", "APPROVED"].includes(m.state); });
+  const msgs = V.items.filter(i => i.status === "open" && (i.meta || {}).waiting && !snoozedIt(i));
+  return {tasks, prs, msgs, n: tasks.length + prs.length + msgs.length};
+}
+const durOf = ts => { if (!ts) return ""; const h = (Date.now() - new Date(ts)) / 36e5; return h < 24 ? tx("dur_h", Math.max(1, h | 0)) : tx("dur_d", h / 24 | 0); };
+const oldTs = (ts, days = 3) => ts && (Date.now() - new Date(ts)) / 864e5 >= days;
+const cheerMsg = () => { const c = tx("cheers"); return c[Math.floor(Math.random() * c.length)]; };
+
+function eventsOn(day) {
+  const k = iso(day);
+  return V.items.filter(i => i.source === "calendar" && (i.all_day
+      ? i.start <= k && k < (i.end || i.start) || i.start === k
+      : iso(new Date(i.start)) === k)).sort((a, b) => (a.all_day ? "" : a.start).localeCompare(b.all_day ? "" : b.start));
+}
+function dayEntries(day) {
+  const k = iso(day);
+  return [
+    ...eventsOn(day).map(e => ({cls: e.status === "done" ? "done" : "", text: `${e.all_day ? "" : hm(e.start) + " "}${e.title}`, url: e.url})),
+    ...(k === V.today ? V.plan.filter(e => e.start && e.kind === "item").map(e => ({cls: "todo" + (e.done ? " done" : ""), text: `${e.start} 🎯 ${e.title}`, url: e.url})) : []),
+    ...V.todos.filter(t => t.due === k).map(t => ({cls: "todo" + (k < V.today ? " late" : ""), tid: t.id, text: `${t.time ? t.time + " " : ""}${wl(t.title)}`})),
+    ...open("jira").filter(i => (i.due || "").slice(0, 10) === k).map(i => ({cls: "jira", text: `🎫 ${i.meta.key} ${i.title}`, url: i.url})),
+  ];
+}
+
+const THEME_ICO = {  // monoline, follows the text color
+  "": '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>',
+  light: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M4.3 15.7l1.6-1.6M14.1 5.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  dark: '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'};
+const ADD_PAGES = new Set(["todo", "kanban"]);  // the add bar stays open only on the task pages; elsewhere + or Ctrl+K opens it
+let HOLX = {};  // holidays fetched for months outside the view's default range
+const hol = d => (V.holidays || {})[iso(d)] || HOLX[iso(d)] || "";
+const holSeen = new Set();
+function needHol(a, b) {  // calendar paged past the preloaded range: ask the server for that window once
+  const k = iso(a) + iso(b), keys = Object.keys(V.holidays || {});
+  if (holSeen.has(k) || !V.settings.holiday_country) return;
+  holSeen.add(k);
+  api(`/api/view?hol_from=${iso(a)}&hol_to=${iso(b)}`).then(v => { Object.assign(HOLX, v.holidays || {}); if (page === "cal") render(); }).catch(() => {});
+}
+const dayCls = d => [iso(d) === V.today ? "today" : "", hol(d) ? "red" : LANG !== "ko" ? (d.getDay() % 6 === 0 ? "wk" : "")
+  : d.getDay() === 0 ? "red" : d.getDay() === 6 ? "sat" : ""].join(" ");
+const NAV = [  // [key, label key, icon, shown?] or [group key, children]
+  ["today", "nav_today", "i-sun"],
+  ["g_plan", [["plan", "nav_plan", "i-flag"], ["shutdown", "nav_shutdown", "i-moon"], ["review", "nav_review", "i-note"]]],
+  ["g_todo", [["todo", "nav_todo", "i-check"], ["kanban", "nav_kanban", "i-week"]]],
+  ["cal", "nav_cal", "i-cal"],
+  ["g_inbox", [["replies", "nav_replies", "i-mail", () => on("gmail") || on("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
+             ["jira", "Jira", "i-ticket", () => on("jira")], ["sugg", "nav_sugg", "i-spark"]]],
+  ["g_work", [["running", "nav_running", "i-run", () => on("running")], ["projects", "nav_projects", "i-folder", () => on("projects")]]],
+  ["stats", "nav_stats", "i-chart"],
+  ["settings", "nav_settings", "i-key"],
+];
+const leaves = () => NAV.flatMap(n => Array.isArray(n[1]) ? n[1] : [n]).filter(n => !n[3] || n[3]());
+function counts() {
+  const due = visibleTodos().filter(t => t.due && d0(t.due) <= today()).length, od = overdueN();
+  return {today: od || due || "", plan: V.plan.length ? `${V.plan.filter(e => e.done).length}/${V.plan.length}` : "",
+          todo: visibleTodos().filter(t => !t.someday).length, kanban: V.todos.filter(t => t.status === "doing").length || "",
+          replies: open("gmail").length + open("slack").length, waiting: waitingAll().n || "", pr: open("github").length, jira: open("jira").length,
+          running: open("running").length, projects: open("projects").length, sugg: V.suggestions.length,
+          review: V.review_due ? "!" : ""};
+}
+const overdueN = () => visibleTodos().filter(t => t.due && d0(t.due) < today()).length;
+const UI = {theme: "", cal: "week", folded: []};
+const PRIM = new Set(["today", "plan", "todo", "cal", "replies"]);  // what a narrow window shows before "More"
+function renderNav() {
+  const c = counts();
+  const od = overdueN();
+  const leaf = ([k, label, ico_], child) => `<button data-p="${k}" class="${page === k ? "on" : ""}${child ? "" : " top"}${PRIM.has(k) || page === k ? " prim" : ""}">${ico(ico_)}${tx(label)}` +
+    (c[k] ? `<b class="${k === "today" && od ? "hot" : ""}"${k === "today" && od ? ` title="${tx("badge_over", od)}"` : ""}>${c[k]}</b>` : "") + "</button>";
+  $("#nav").innerHTML = NAV.map(n => {
+    if (!Array.isArray(n[1])) return (!n[3] || n[3]()) ? leaf(n) : "";
+    const kids = n[1].filter(k => !k[3] || k[3]());
+    if (!kids.length) return "";
+    // group names are quiet section labels, not buttons: every clickable entry carries an icon
+    return `<div class="grp" role="presentation">${tx(n[0])}</div><div class="kids" role="group" aria-label="${esc(tx(n[0]))}">${kids.map(k => leaf(k, true)).join("")}</div>`;
+  }).join("") + `<button class="navmore" data-more="1" aria-expanded="${document.body.classList.contains("navmore")}">${tx("nav_more")}</button>`;
+}
+function saveUI(patch) { Object.assign(UI, patch); api("/api/ui", patch).catch(() => {}); }
+function applyTheme() {
+  if (UI.theme) document.documentElement.dataset.theme = UI.theme; else delete document.documentElement.dataset.theme;
+  $("#theme").innerHTML = THEME_ICO[UI.theme || ""];
+  $("#theme").title = $("#theme").ariaLabel = tx({"": "theme_sys", light: "theme_light", dark: "theme_dark"}[UI.theme || ""]) + tx("theme_click");
+}
+
+// ---- rows ----
+const SNOOZE = () => [["tomorrow", tx("tomorrow")], ["+2", tx("day_after")], ["next mon", tx("next_mon")], ["+7", tx("in_1w")]];
+// priority as signal bars: high 3 coral, mid 2 honey, low 1 grey
+const priMark = p => p in {high: 1, mid: 1, low: 1} ? `<span class="pri ${p}" role="img" title="${tx("p_" + p)}" aria-label="${tx("pri")}: ${tx("p_" + p)}"><i></i><i></i><i></i></span>` : "";
+function todoRow(t, {plain = false, depth = 0, kids = 0} = {}) {
+  const pri = priMark(t.priority);
+  const tags = [t.recur ? `<span class="tag sky" title="${esc(t.recur)}">🔁</span>` : "",
+    t.start && hiddenT(t) ? `<span class="tag">🛫 ${md(t.start)}</span>` : "",
+    t.est ? `<span class="tag">⏱ ${tx("min", t.est)}</span>` : "",
+    ...(t.okr || []).map(o => `<span class="tag lav">#${esc(o)}</span>`),
+    t.area && !depth ? `<span class="tag lav">${esc(t.area)}</span>` : "", ddTag(t.due)].join("");
+  const folded = (UI.tfold || []).includes(t.id);
+  const fold = kids ? `<button class="fold" data-tfold="${esc(t.id)}" title="${tx(folded ? "sub_unfold" : "sub_fold", kids)}">${folded ? "▶" : "▼"}</button>` : `<span style="width:18px;display:inline-block"></span>`;
+  return `<div class="row ${t.status === "doing" ? "doing" : ""}" data-todo="${esc(t.id)}">${fold}<input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
+    <span class="t" title="${esc(wl(t.title))}${tx("dbl_rename")}" data-rename="${esc(t.id)}">${pri} ${t.time ? `<span class="slot">${t.time}</span> ` : ""}${esc(wl(t.title))}${folded && kids ? ` <span class="note">+${kids}</span>` : ""}</span>${tags}
+    ${plain ? "" : `<span class="acts"><button class="ib" data-edit="${esc(t.id)}" title="${tx("rename_r")}">✏️</button><button class="ib" data-doing="${esc(t.id)}" title="${tx(t.status === "doing" ? "doing_off" : "doing_on")}">${t.status === "doing" ? "⏸" : "▶"}</button>
+    <button class="ib" data-tmenu="${esc(t.id)}" title="${tx("snooze_due_e")}">⏭</button>
+    <button class="ib" data-someday="${esc(t.id)}" data-v="${t.someday ? "" : "1"}" title="${tx(t.someday ? "someday_off" : "someday_on")}">${t.someday ? "☀️" : "☁️"}</button></span>`}</div>`;
+}
+// Parents with their subtasks underneath (fold state kept per PC); a child whose parent is not listed stands alone.
+function todoTree(list, opts = {}) {
+  const ids = new Set(list.map(t => t.id)), out = [];
+  const childrenOf = id => V.todos.filter(c => c.parent === id);
+  const walk = (t, depth) => {
+    const kids = childrenOf(t.id);
+    out.push(todoRow(t, {...opts, depth, kids: kids.length}));
+    if (kids.length && !(UI.tfold || []).includes(t.id)) {
+      out.push(`<div class="kids-t">`); kids.forEach(k => walk(k, depth + 1)); out.push(`</div>`);
+    }
+  };
+  list.filter(t => !t.parent || !ids.has(t.parent)).forEach(t => walk(t, 0));
+  return out;
+}
+function snoozeBtn(i) { return `<span class="acts"><button class="ib" data-totodo="${esc(i.id)}" title="${tx("to_todo_t")}">📝</button><button class="ib" data-imenu="${esc(i.id)}" title="${tx("snooze_e")}">⏭</button></span>`; }
+function itemRow(i, {dismiss = false} = {}) {
+  const m = i.meta || {};
+  let meta = "";
+  if (i.source === "gmail") { meta = `${tx("mail")} · ${esc(m.from)} · ${tx(m.reply ? "need_reply" : "unread")} · ${ago(i.when)}`; }
+  else if (i.source === "slack") { meta = `${esc(m.from)} · ${m.dm ? "DM" : esc(m.channel)} · ${ago(i.when)}`; }
+  else if (i.source === "projects") { meta = esc(m.project); }
+  return `<div class="row" data-item="${esc(i.id)}"><span class="t" title="${esc(i.title)}">${link(i.title, i.url)}</span><span class="m">${meta}</span>
+    ${dismiss ? `<button class="btn sm ghost hidebtn" data-dismiss="${esc(i.id)}" title="${tx("hide_tip")}">${tx("hide")}</button>` : ""}${snoozeBtn(i)}</div>`;
+}
+function prRow(i) {
+  const m = i.meta, tags = [];
+  if (m.role === "mine") {
+    if (m.ci) tags.push(`<span class="tag ${m.ci === "fail" ? "red" : m.ci === "running" ? "sun" : ""}">CI ${({fail: tx("ci_fail"), running: tx("ci_running"), pass: tx("ci_pass")})[m.ci] || m.ci}</span>`);
+    if (m.threads_open) tags.push(`<span class="tag sun">💬 ${m.threads_open}</span>`);
+    if (m.state === "APPROVED") tags.push(`<span class="tag">${tx("approved")}</span>`);
+    if (m.draft) tags.push(`<span class="tag sky">draft</span>`);
+  } else {
+    tags.push(`<span class="m">@${esc(m.author)}</span>`);
+    tags.push(m.direct ? `<span class="tag sun">${tx("direct")}</span>` : m.teams && m.teams.length ? `<span class="tag lav">${esc(m.teams.join(", "))}</span>` : "");
+  }
+  return `<div class="row" data-item="${esc(i.id)}"><span class="t">${link("#" + m.number + " " + i.title, i.url)}</span>${tags.join("")}${snoozeBtn(i)}</div>`;
+}
+const hexScore = c => `<span class="hx ${c.score >= 12 ? "hot" : c.score >= 8 ? "warm" : ""}" data-why="1" title="${esc(tx("urgency_why", Math.round(c.score), (c.why || []).join(" + ") || "–"))}">${Math.round(c.score)}</span>`;
+function nowCard(c) {  // the one thing: the top of the urgency list, shown large; first stop for j/k
+  const td = c.kind === "todo" && V.todos.find(t => t.id === c.ref), it = c.kind === "item" && V.items.find(i => i.id === c.ref), id = esc(c.ref), b = [];
+  if (!FOC) b.push(`<button class="btn sm primary" data-focus="${id}" title="${tx("f_start_t")}">${tx("f_start")}</button>`);
+  if (td) b.push(`<button class="btn sm" data-done="${id}">${tx("mark_done")}</button>`, `<button class="btn sm ghost" data-tmenu="${id}">${tx("snooze")}</button>`);
+  if (it && ["gmail", "slack", "projects"].includes(it.source)) b.push(`<button class="btn sm" data-dismiss="${id}">${tx("hide")}</button>`);
+  if (it) b.push(`<button class="btn sm ghost" data-imenu="${id}">${tx("snooze")}</button>`);
+  if (safeUrl(c.url)) b.push(`<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${tx("open_it")}</a>`);
+  return `<div class="now"${td ? ` data-todo="${id}"` : it ? ` data-item="${id}"` : ""}>${hexScore(c)}<div class="nt"><div class="lbl">${tx("start_here")}</div><div class="tt">${esc(wl(c.title))}</div>
+    <div class="why">${esc(c.why.join(" · "))}</div></div><div class="na">${b.join("")}</div></div>`;
+}
+function topRow(c) {
+  const td = c.kind === "todo" && V.todos.find(t => t.id === c.ref), it = c.kind === "item" && V.items.find(i => i.id === c.ref);
+  const attr = td ? ` data-todo="${esc(c.ref)}"` : it ? ` data-item="${esc(c.ref)}"` : "";
+  const box = td ? `<input type="checkbox" data-done="${esc(c.ref)}" title="${tx("done_x")}">` : `<span class="cbsp"></span>`;
+  const acts = it ? snoozeBtn(it) : td ? `<span class="acts"><button class="ib" data-tmenu="${esc(c.ref)}" title="${tx("snooze_due_e")}">⏭</button></span>` : "";
+  return `<div class="row"${attr}>${box}${hexScore(c)}
+    <span class="t">${link(c.title, c.url)}</span>
+    <span class="m">${esc(c.why.join(" · "))}</span>${acts}</div>`;
+}
+const listOf = (rows, empty) => `<div class="list">${rows.length ? rows.join("") : `<div class="empty">${empty}</div>`}</div>`;
+const sec = (title, body) => `<section><h2>${title}</h2>${body}</section>`;
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#${n}"/></svg>`;
+function suggRow(s) {
+  return `<div class="row"><span class="t">${esc(s.text)} ${s.from ? `<span class="m">· ${link(s.from, s.url)}</span>` : ""}</span>
+    ${ddTag(s.due)}<button class="btn sm" data-adopt="${esc(s.id)}">${tx("adopt")}</button><button class="btn sm ghost" data-ignore="${esc(s.id)}">${tx("ignore")}</button></div>`;
+}
+function planRows(entries) {
+  return entries.map(e => `<div class="row ${e.done ? "done" : ""}">${e.start ? `<span class="slot">${e.start}–${e.end}</span>` : `<span class="slot" title="${tx("no_slot")}">—</span>`}
+    <span class="t">${link(e.title, e.url)}</span>${e.done ? `<span class="tag">${tx("done_tag")}</span>` : ""}</div>`);
+}
+
+const fmtKey = k => String(k || "").replace(/<(Primary|Control|Ctrl)>/gi, "Ctrl+").replace(/<Alt>/gi, "Alt+").replace(/<Shift>/gi, "Shift+")
+  .replace(/<(Super|Meta)>/gi, "Super+").replace(/(^|\+)([a-z])([a-z]*)$/, (m, p, a, b) => p + a.toUpperCase() + b);
+const shortErr = e => String(e || "").split("\n")[0].slice(0, 140);
+function sourceRows() {  // every configured source: off, never synced, last result or its error
+  const ss = (V.sync || {}).sources || {};
+  return Object.keys(V.sources).map(k => { const r = ss[k], onn = V.sources[k] !== false;
+    const st = !onn ? `<span class="st">${tx("src_off")}</span>` : !r ? `<span class="st">${tx("never_synced")}</span>`
+      : r.ok ? `<span class="st">${tx("src_ok", r.count ?? 0, ago(r.at))}</span>`
+      : `<span class="st bad" title="${esc(r.error)}">${esc(tx("src_err", ago(r.at), shortErr(r.error)))}</span>`;
+    return `<div class="row src"><span class="t"><b>${esc(SRC()[k] || k)}</b></span>${st}<input type="checkbox" class="sw" role="switch" data-src="${esc(k)}" aria-label="${esc(SRC()[k] || k)}" ${onn ? "checked" : ""}></div>`; });
+}
+function reviewBody(t) {  // sections with nothing in them are left out
+  const older = RV.done_items_count - RV.done_items.length;
+  const done = [...RV.done.map(x => `<div class="row done"><span class="t">${esc(wl(x))}</span></div>`),
+    ...RV.done_items.map(x => `<div class="row done"><span class="t">${esc(x)}</span></div>`),
+    ...(older > 0 ? [`<div class="row"><span class="t note">${tx("older_items", older)}</span></div>`] : [])];
+  const L = done.length ? sec(ico("i-check") + tx("rv_done", RV.done.length, RV.done_items_count), listOf(done, "")) : "";
+  const R = (RV.slipped.length ? sec(ico("i-run") + tx("rv_slipped", RV.slipped.length), listOf(RV.slipped.map(x => `<div class="row"><span class="t">${esc(wl(x.title))}</span>${ddTag(x.due)}</div>`), "")) : "") +
+    (RV.snoozed.length ? sec(ico("i-moon") + tx("rv_snoozed", RV.snoozed.length), listOf(RV.snoozed.map(x => `<div class="row"><span class="t">${esc(wl(x.title))}</span><span class="tag">🛫 ${md(x.start)}</span></div>`), "")) : "") +
+    (RV.new.length || RV.new_items ? sec(ico("i-spark") + tx("rv_new", RV.new.length, RV.new_items), RV.new.length ? listOf(RV.new.map(x => `<div class="row"><span class="t">${esc(wl(x))}</span></div>`), "") : "") : "") +
+    (RV.meetings ? sec(ico("i-cal") + tx("rv_meet", RV.meetings, RV.meeting_hours), "") : "") +
+    (t.length ? sec(`${ico("i-chart")}${tx("time_proj")} <span class="note">${tx("time_sub")}</span>`, `<div class="chart">${hbars(t.slice(0, 12), hrs)}</div>`) : "");
+  return L || R ? `${L}</div><div>${R}` : listOf([], tx("review_empty"));
+}
+function sdSummary() {  // the wrap-up button says what it will do before it does it
+  const b = $("#sdbtn"); if (!b || !SD) return;
+  const sel = [...document.querySelectorAll("[data-mv]")], cnt = {};
+  sel.forEach(x => { if (x.value) cnt[x.value] = (cnt[x.value] || 0) + 1; });
+  const n = Object.values(cnt).reduce((a, x) => a + x, 0), lab = {tomorrow: tx("to_tomorrow"), "next mon": tx("next_mon"), "+7": tx("in_1w")};
+  b.textContent = n ? tx("sd_btn", n) : tx("sd_btn0");
+  $("#sdsum").textContent = [...Object.entries(cnt).map(([k, v]) => `${lab[k]} ${v}`), sel.length > n ? `${tx("keep")} ${sel.length - n}` : ""]
+    .filter(Boolean).join(" · ") + (sel.length ? " → " : "") + tx("shutdown_where", `${dailyDir()}/${SD.day}.md`);
+}
+let planMore = false, planDraftDay = null;
+const SDN = day => "dopa-sdnote-" + day;  // the wrap-up reflection draft, kept on this PC until written
+function praise(doneN) {  // kind words for the day, from what actually happened
+  const fm = (V.focus_today || []).reduce((a, x) => a + (x.min || 0), 0), ex = tx("praise_extra");
+  const main = doneN >= 5 ? tx("praise_many", doneN) : doneN ? tx("praise_some", doneN) : fm ? tx("praise_focus", fm) : tx("praise_zero");
+  const k = [...V.today].reduce((a, c) => a + c.charCodeAt(0), 0) % ex.length;  // one line per day, not a new one per redraw
+  return `<div class="praise"><img src="/icon.svg" alt=""><div><b>${esc(main)}</b><div class="note">${esc(ex[k])}${fm && doneN ? " · " + esc(tx("focus_today", fm)) : ""}</div></div></div>`;
+}
+const parkRows = ts => ts.map(t => `<div class="row" data-todo="${esc(t.id)}"><span class="t">${esc(wl(t.title))}</span><span class="parkacts">
+  <button class="btn sm" data-unpark="${esc(t.id)}">${tx("park_task")}</button><button class="btn sm ghost" data-psome="${esc(t.id)}">${tx("park_someday")}</button>
+  <button class="btn sm ghost" data-pdrop="${esc(t.id)}">${tx("park_drop")}</button></span></div>`);
+function waitToggle(id) {
+  const t = V.todos.find(x => x.id === id); if (!t) return;
+  return act(() => api("/api/todo/update", {id, waiting: !t.waiting}), tx(t.waiting ? "w_from" : "w_to"));
+}
+// ---- focus timer: one task, a visible countdown, one gentle notice at the end; sessions go to the daily note
+let FOC = JSON.parse(localStorage.getItem("dopa-focus") || "null"), focT = null;
+const fmtMS = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const hhmm = ms => new Date(ms).toTimeString().slice(0, 5);
+const baseTitle = () => V ? `Dopa · ${V.title}` : "Dopa";
+function focusSave() { if (FOC) localStorage.setItem("dopa-focus", JSON.stringify(FOC)); else localStorage.removeItem("dopa-focus"); }
+function focusStartRef(ref) {
+  const t = V.todos.find(x => x.id === ref), i = !t && V.items.find(x => x.id === ref);
+  if (!t && !i) return;
+  if (FOC) return toast(tx("f_busy"));
+  FOC = {ref, kind: t ? "todo" : "item", title: t ? t.title : i.title, start: Date.now(), mins: Math.max(5, +(t && t.est) || 25), up: false};
+  focusSave(); focusDraw(); render();
+}
+function focusDraw(split) {
+  const bar = $("#focusbar"); bar.hidden = !FOC;
+  if (!FOC) { clearTimeout(focT); document.title = baseTitle(); return; }
+  bar.className = "focusbar" + (FOC.up ? " up" : "");
+  const btns = split ? `<input id="fsplit" placeholder="${esc(tx("f_split_ph"))}" aria-label="${esc(tx("f_split_ph"))}"><button class="btn sm primary" data-fsplitgo="1">${tx("f_split_add")}</button><button class="btn sm ghost" data-fback="1">✕</button>`
+    : FOC.up ? `<button class="btn sm primary" data-fend="done">${tx("f_done")}</button><button class="btn sm ghost" data-fmore="1">${tx("f_more")}</button>` +
+      (FOC.kind === "todo" ? `<button class="btn sm ghost" data-fsplit="1">${tx("f_split")}</button>` : "") + `<button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`
+    : `<button class="btn sm ghost" data-fend="done">${tx("f_done")}</button><button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`;
+  bar.innerHTML = `<img src="/icon.svg" alt="" class="fb-buddy"><div class="grow"><div class="fb-t">${FOC.up ? `<span class="fl">${esc(tx("f_up"))}</span>` : `<span class="fl"></span>`}${esc(wl(FOC.title))}</div>
+    <div class="fb-prog"><i></i></div></div><div class="fb-b">${btns}</div>`;
+  if (split) { const inp = $("#fsplit"); inp.focus(); inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("[data-fsplitgo]").click(); } }; }
+  focusTick();
+}
+function focusTick() {
+  clearTimeout(focT); if (!FOC) return;
+  const total = FOC.mins * 60e3, left = FOC.start + total - Date.now();
+  if (left <= 0 && !FOC.up) { FOC.up = true; focusSave(); api("/api/focus/end", {title: FOC.title}).catch(() => {}); return focusDraw(); }
+  const fl = $("#focusbar .fl"); if (fl && !FOC.up) fl.textContent = tx("f_left", fmtMS(left / 1e3));
+  const p = $("#focusbar .fb-prog i"); if (p) p.style.width = Math.min(100, (1 - Math.max(0, left) / total) * 100) + "%";
+  document.title = FOC.up ? `⏰ ${baseTitle()}` : `${fmtMS(Math.max(0, left) / 1e3)} · ${baseTitle()}`;
+  focT = setTimeout(focusTick, 1000);
+}
+async function focusEnd(result, step) {
+  const f = FOC; if (!f) return;
+  const now = Date.now(), min = Math.max(1, Math.round((now - f.start) / 60e3));
+  try {
+    if (result === "split") await api("/api/todo/child", {id: f.ref, text: step});
+    if (result === "done" && f.kind === "todo") await api("/api/todo/done", {id: f.ref});
+    await api("/api/focus", {title: f.title, start: hhmm(f.start), end: hhmm(now), min, result});
+    FOC = null; focusSave(); focusDraw();
+    if (result === "done") toast(`${cheerMsg()} · ${tx("f_logged", min)}`, null, true);
+    else toast(result === "split" ? tx("f_split_ok") : tx("f_logged", min));
+  } catch (e) { toastErr(e.message); }
+  refresh(true);
+}
+$("#focusbar").onclick = e => {
+  const b = e.target.closest("button"); if (!b || !FOC) return;
+  const d = b.dataset;
+  if (d.fend) return focusEnd(d.fend);
+  if (d.fmore) { FOC.mins = (Date.now() - FOC.start) / 60e3 + 10; FOC.up = false; focusSave(); return focusDraw(); }
+  if (d.fsplit) return focusDraw(true);
+  if (d.fback) return focusDraw();
+  if (d.fsplitgo) { const v = $("#fsplit").value.trim(); if (v) focusEnd("split", v); }
+};
+const SDM = {};  // wrap-up choices by ref: kept across redraws and syncs until written
+let SDdone = null;  // the last wrap-up write this session: {day, note}
+function isoWeek(s) {  // "2026-W49", as Python's isocalendar names the weekly note
+  const t = d0(s); t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7);
+  const w1 = new Date(t.getFullYear(), 0, 4), w = 1 + Math.round(((t - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7);
+  return `${t.getFullYear()}-W${String(w).padStart(2, "0")}`;
+}
+
+// ---- charts (one series each; values labelled; hover shows the exact number) ----
+function bars(rows, key, {fmt = v => v, sub = ""} = {}) {
+  const vals = rows.map(r => r[key] ?? 0), max = Math.max(1, ...vals);
+  return `<div class="bars">${rows.map(r => { const v = r[key];
+    return `<div class="b" data-tip="${esc(tx("week_of", r.label))}: ${v == null ? tx("no_record") : fmt(v)}"><span>${v == null ? "" : fmt(v)}</span><i style="height:${v == null ? 0 : Math.max(1, v / max * 100)}%"></i></div>`; }).join("")}</div>
+    <div class="xl">${rows.map(r => `<div>${esc(r.label)}</div>`).join("")}</div>${sub}`;
+}
+function hbars(entries, fmt) {
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  return entries.map(([k, v, tip]) => `<div class="hbar" data-tip="${esc(tip || k + ": " + fmt(v))}"><span class="k" title="${esc(k)}">${esc(k)}</span>
+    <span class="tr"><i style="width:${v / max * 100}%"></i></span><span class="v">${fmt(v)}</span></div>`).join("");
+}
+const hrs = m => m >= 60 ? `${(m / 60).toFixed(1)}h` : tx("min", Math.round(m));
+
+// ---- pages ----
+let QUERY = "", SET = null;
+function searchHits(q) {
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean), hit = txt => terms.every(w => (txt || "").toLowerCase().includes(w));
+  return {
+    todos: V.todos.filter(t => hit(t.text + " " + (t.area || ""))),
+    done: V.done_recent.filter(t => hit(t.text)),
+    items: V.items.filter(i => i.source !== "calendar" && hit([i.title, (i.meta || {}).key, (i.meta || {}).from, (i.meta || {}).snippet, (i.meta || {}).channel].join(" "))),
+    events: V.items.filter(i => i.source === "calendar" && hit(i.title)).sort((a, b) => (a.start || "").localeCompare(b.start || "")),
+    sugg: V.suggestions.filter(x => hit(x.text)),
+  };
+}
+const PAGES = {
+  search() {
+    if (!QUERY.trim()) return listOf([], tx("type_query"));
+    const h = searchHits(QUERY), n = Object.values(h).reduce((a, x) => a + x.length, 0);
+    const irow = i => i.source === "github" ? prRow(i) : ["gmail", "slack", "projects"].includes(i.source) ? itemRow(i, {dismiss: i.status === "open"}) :
+      `<div class="row" data-item="${esc(i.id)}"><span class="t">${link((i.meta && i.meta.key ? i.meta.key + " " : "") + i.title, i.url)}</span><span class="m">${esc(SRC()[i.source] || i.source)} · ${esc(tx("st")[i.status] || i.status)}</span>${ddTag(i.due)}</div>`;
+    return `<p class="note">${esc(tx("search_n", QUERY, n))}</p>` +
+      (h.todos.length ? sec(tx("tasks_n", h.todos.length), listOf(todoTree(h.todos), "")) : "") +
+      (h.items.length ? sec(tx("items_n", h.items.length), listOf(h.items.slice(0, 80).map(irow), "")) : "") +
+      (h.events.length ? sec(tx("events_n", h.events.length), listOf(h.events.map(e => `<div class="row"><span class="m">${md(e.start)} ${e.all_day ? tx("all_day") : hm(e.start)}</span><span class="t">${link(e.title, e.url)}</span></div>`), "")) : "") +
+      (h.sugg.length ? sec(tx("sugg_n", h.sugg.length), listOf(h.sugg.map(suggRow), "")) : "") +
+      (h.done.length ? sec(tx("recent_done_n", h.done.length), listOf(h.done.map(t => `<div class="row done"><span class="t">${esc(wl(t.title))}</span><span class="m">✅ ${md(t.done_at)}</span></div>`), "")) : "") +
+      (n ? "" : `<div class="list"><div class="empty">${tx("no_results")}<br><span class="note">${tx("no_results_sub")}</span><br>
+        <button class="btn sm" style="margin-top:8px" data-addq="1">${esc(tx("add_as_task", QUERY.trim()))}</button></div></div>`);
+  },
+  settings() {
+    if (!SET) { api("/api/settings").then(r => { SET = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return `<p class="note">${tx("loading")}</p>`; }
+    const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
+    const saved = SET.lang_saved || LANG;
+    return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
+      `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
+        <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
+      tog("autostart", SET.autostart, tx("autostart"), tx("autostart_sub")),
+      tog("auto_local", UI.auto_local !== false, tx("auto_local"), tx("auto_local_sub")),
+      `<div class="row"><span class="t"><b>${tx("hotkey")}</b> <kbd>${esc(fmtKey(SET.hotkey))}</kbd><br><span class="note">${tx("hotkey_sub")}</span></span><button class="btn sm" data-sethotkey="1">${tx("register")}</button></div>`,
+      `<div class="row"><span class="t"><b>${tx("holidays")}</b><br><span class="note">${tx("holidays_sub")}</span></span>
+        <select class="est" data-sethol="1">${[["", tx("hol_none")], ["KR", "대한민국"], ["US", "United States"], ["JP", "日本"], ["GB", "United Kingdom"], ["DE", "Deutschland"], ["FR", "France"], ["CA", "Canada"], ["AU", "Australia"], ["SG", "Singapore"], ["TW", "台灣"], ["CN", "中国"], ["IN", "India"]].map(([k, l]) => `<option value="${k}" ${(V.settings.holiday_country || "") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`,
+      `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${["", "light", "dark"].map(k => `<button class="chip ${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</div>`,
+      `<div class="row"><span class="t"><b>${tx("keyboard")}</b><br><span class="note">${tx("kbd_sub")}</span></span></div>`,
+    ], "")) + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
+    sec(ico("i-home") + tx("home_sec"), listOf([
+      `<div class="row"><span class="t">${H.ready ? "✅" : "1️⃣"} <b>${tx("h_folder")}</b> ${H.ready ? `<span class="note">${esc(H.vault)}</span>` : `<span class="note">${tx("h_folder_sub")}</span>`}</span></div>`,
+      H.ready ? "" : `<div class="row"><span class="t"><input type="text" id="h-folder" placeholder="${tx("h_folder_ph")}"><br><input type="text" id="h-emails" placeholder="${tx("h_emails_ph")}" style="margin-top:6px"></span><button class="btn primary sm" data-homesetup="1">${tx("create")}</button></div>`,
+      `<div class="row"><span class="t">${H.logged_in ? "✅" : "2️⃣"} <b>${tx("h_login")}</b><br><span class="note">${tx(H.logged_in ? "logged_in" : "run_once")}</span>${H.login_cmd && !H.logged_in ? `<br><code>${esc(H.login_cmd)}</code>` : ""}</span>${H.login_cmd && !H.logged_in ? `<button class="btn sm ghost" data-copy="${esc(H.login_cmd)}">${tx("copy")}</button>` : ""}</div>`,
+      `<div class="row"><span class="t">3️⃣ <b>${tx("h_connect")}</b><br><span class="note">${tx("h_connect_sub")}</span></span><a class="btn sm ghost" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">${tx("open")}</a></div>`,
+      `<div class="row"><span class="t">4️⃣ <b>${tx("h_switch")}</b><br><span class="note">${tx("h_switch_sub")}</span></span><button class="btn sm" data-gohome="1" ${H.ready ? "" : "disabled"}>${tx("switch")}</button></div>`,
+    ], "")) + `</div>`;
+  },
+  today() {
+    const t0 = today(), ev = eventsOn(t0);
+    const top = V.top.slice(0, 5), shown = new Set(top.map(c => c.ref));
+    const dueSoon = visibleTodos().filter(t => t.due && d0(t.due) <= addDays(t0, 1)).sort((a, b) => a.due.localeCompare(b.due));
+    const dueRest = dueSoon.filter(t => !shown.has(t.id));  // the urgency list already shows the rest
+    const replies = [...open("gmail"), ...open("slack")].sort((a, b) => (b.when || "").localeCompare(a.when || "")).slice(0, 5);
+    // one prompt at a time: the day's plan first, then last week's review
+    const banner = !V.plan.length ? `<div class="banner"><span class="grow">${tx("plan_banner")}</span><button class="btn sm" data-go="plan">${tx("make_plan")}</button></div>`
+      : V.review_due ? `<div class="banner"><span class="grow">${tx("review_banner", md(V.review_due))}</span><button class="btn sm" data-go="review">${tx("see_review")}</button></div>` : "";
+    const nDue = dueSoon.filter(t => d0(t.due) <= t0).length;
+    const sum = [[nDue, tx("sum_due", nDue), "todo"], [on("calendar") && ev.length, tx("sum_meet", ev.length), "cal"],
+      [replies.length, tx("sum_reply", open("gmail").length + open("slack").length), "replies"]].filter(x => x[0]);
+    const hero = `<div class="hero"><h1>${t0.toLocaleDateString(LOCALE, {month: "long", day: "numeric", weekday: "long"})}</h1>` +
+      (hol(t0) ? `<span class="hol">${esc(hol(t0))}</span>` : "") + `<span class="sum">${sum.map(([, l, p]) => `<button data-go="${p}">${esc(l)}</button>`).join("<i></i>")}</span></div>`;
+    return hero + (top.length ? nowCard(top[0]) : "") + banner + `<div class="grid2"><div>` +
+      (V.plan.length ? sec(`${tx("todays_plan")} <span class="note">${V.plan.filter(e => e.done).length}/${V.plan.length}</span>`, listOf(planRows(V.plan), "")) : "") +
+      (top.length > 1 ? sec(`${tx("then")} <span class="note">${tx("do_now_sub", top.length)}</span>`, listOf(top.slice(1).map(topRow), "")) : top.length ? "" : sec(tx("do_now"), listOf([], tx("nothing_urgent")))) +
+      (dueRest.length ? sec(tx("due_soon"), listOf(todoTree(dueRest), "")) : "") +
+      `</div><div>` +
+      (on("calendar") ? sec(tx("today_events"), `<div class="tl">${ev.map(e => {
+        const nowOn = !e.all_day && new Date(e.start) <= new Date() && new Date() < new Date(e.end);
+        return `<div class="te ${e.status === "done" ? "past" : ""} ${nowOn ? "on" : ""}"><span class="tm">${e.all_day ? tx("all_day") : hm(e.start) + "–" + hm(e.end)}</span><span class="dot"></span><span class="t">${link(e.title, e.url)}${nowOn ? ` <span class="tag sun">${tx("now_on")}</span>` : ""}</span></div>`; }).join("") || `<div class="empty">${tx("no_events")}</div>`}</div>`) : "") +
+      ((on("gmail") || on("slack")) ? sec(tx("replies5"), listOf(replies.map(i => itemRow(i, {dismiss: true})), tx("no_replies"))) : "") +
+      `</div></div>`;
+  },
+  plan() {
+    const S = V.settings;
+    if (planDraft && planDraftDay !== V.today) planDraft = null;  // a draft from yesterday is stale
+    if (!planDraft) { planDraftDay = V.today;
+      const chosen = new Set(V.plan.map(e => e.ref));
+      const cands = [...V.plan.filter(e => !V.top.some(c => c.ref === e.ref)).map(e => ({...e, score: 0, why: [tx("yesterday_plan")], source: e.source || e.kind})), ...V.top];
+      planDraft = cands.map((c, k) => ({...c, on: V.plan.length ? chosen.has(c.ref) : k < S.plan_size, est: c.est || (V.plan.find(e => e.ref === c.ref) || {}).est || S.default_est_min}));
+    }
+    const ests = [15, 30, 45, 60, 90, 120];
+    const lim = Math.max(S.plan_size + 3, ...planDraft.map((c, k) => c.on ? k + 1 : 0));
+    const rows = (planMore ? planDraft : planDraft.slice(0, lim)).map((c, k) => `<div class="row" data-pidx="${k}"><button class="pick" data-pon="${k}" aria-pressed="${!!c.on}" title="${tx(c.on ? "pick_on" : "pick_off")}">✓</button>
+      <span class="score">${c.score ? Math.round(c.score) : ""}</span>
+      <span class="t">${c.time ? `<span class="slot">${c.time}</span> ` : ""}${link(c.title, c.url)} <span class="m">${esc((c.why || []).join(" · "))}</span></span>
+      <select class="est" data-pest="${k}">${ests.map(m => `<option value="${m}" ${+c.est === m ? "selected" : ""}>${tx("min", m)}</option>`).join("")}</select>
+      <button class="ib" data-pup="${k}" title="${tx("up")}">↑</button><button class="ib" data-pdn="${k}" title="${tx("down")}">↓</button></div>`);
+    const n = planDraft.filter(c => c.on).length, mins = planDraft.filter(c => c.on).reduce((a, c) => a + +c.est, 0);
+    return (V.plan.length ? sec(`${ico("i-spark")}${tx("cur_plan")} <span class="note">${tx("cur_plan_sub")}</span>`, listOf(planRows(V.plan), "")) : "") +
+      sec(`${ico("i-flag")}${tx("make_plan")} <span class="note">${esc(tx("plan_sub", S.work_hours.join("–"), S.breaks.map(b => b.join("–")).join(", ")))}</span>`,
+        listOf(rows, tx("no_cands")) +
+        (planDraft.length > lim ? `<button class="btn ghost sm" style="margin-top:8px" data-pmore="1">${planMore ? tx("fewer_cands") : tx("more_cands", planDraft.length - lim)}</button>` : "") +
+        `<div class="planbar"><button class="btn primary" data-plansave="1">${tx("plan_confirm", n, hrs(mins))}</button>
+         <button class="btn ghost sm" data-plansave="0">${tx("save_no_time")}</button><button class="btn ghost sm" data-preset="1">${tx("recalc")}</button>
+         <span class="note">${esc(tx("plan_target", `${dailyDir()}/${V.today}.md`))} · ${tx("plan_keys")}</span></div>`);
+  },
+  todo() {
+    const t0 = today(), k = V.today, vis = visibleTodos();
+    const tabs = [["today", tx("tab_today", vis.filter(t => (t.due && t.due <= k) || V.plan.some(e => e.ref === t.id)).length)],
+      ["upcoming", tx("tab_upcoming")], ["someday", tx("tab_someday", V.todos.filter(t => t.someday).length)], ["park", tx("tab_park", V.todos.filter(t => t.park).length)],
+      ["snoozed", tx("tab_snoozed", V.todos.filter(hiddenT).length + V.items.filter(i => i.status === "open" && snoozedIt(i)).length)], ["all", tx("tab_all")]];
+    let body = "";
+    if (todoTab === "today") {
+      const ts = vis.filter(t => !t.someday && ((t.due && t.due <= k) || V.plan.some(e => e.ref === t.id) || t.status === "doing"))
+        .sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+      body = listOf(todoTree(ts), tx("none_today"));
+    } else if (todoTab === "upcoming") {
+      const ts = vis.filter(t => t.due && t.due > k && !t.someday).sort((a, b) => a.due.localeCompare(b.due));
+      const by = {}; ts.forEach(t => (by[t.due] = by[t.due] || []).push(t));
+      body = Object.keys(by).map(d => sec(`${md(d)} (${WD(d0(d).getDay())}) <span class="note">${dday(d)}</span>`, listOf(todoTree(by[d]), ""))).join("") || listOf([], tx("no_upcoming"));
+    } else if (todoTab === "someday") {
+      body = listOf(todoTree(V.todos.filter(t => t.someday)), tx("someday_empty"));
+    } else if (todoTab === "park") {
+      body = listOf(parkRows(V.todos.filter(t => t.park)), tx("park_empty"));
+    } else if (todoTab === "snoozed") {
+      const its = V.items.filter(i => i.status === "open" && snoozedIt(i));
+      body = sec(ico("i-check") + tx("tasks"), listOf(V.todos.filter(hiddenT).map(t => todoRow(t)), tx("none"))) +
+        sec(ico("i-mail") + tx("collected"), listOf(its.map(i => `<div class="row"><span class="t">${link(i.title, i.url)}</span><span class="m">${esc(SRC()[i.source] || i.source)}</span><span class="tag">⏭ ${tx("until", md(i.snoozed_until))}</span><button class="btn sm ghost" data-unsnooze="${esc(i.id)}">${tx("show_again")}</button></div>`), tx("none")));
+    } else {
+      const groups = [[tx("g_over"), t => t.due && d0(t.due) < t0], [tx("g_today"), t => t.due && t.due === k],
+        [tx("g_7"), t => t.due && d0(t.due) > t0 && d0(t.due) <= addDays(t0, 7)], [tx("g_later"), t => t.due && d0(t.due) > addDays(t0, 7)],
+        [tx("g_nodue"), t => !t.due]];
+      body = groups.map(([name, f]) => { const ts = vis.filter(t => !t.someday && f(t)).sort((a, b) => (a.due || "").localeCompare(b.due || ""));
+        return ts.length ? sec(`${name} <span class="note">${ts.length}</span>`, listOf(todoTree(ts), "")) : ""; }).join("") || listOf([], tx("no_tasks"));
+    }
+    return `<div class="tabs">${tabs.map(([key, l]) => `<button class="chip ${todoTab === key ? "on" : ""}" data-ttab="${key}">${l}</button>`).join("")}</div>` + body;
+  },
+  kanban() {
+    const vis = visibleTodos().filter(t => !t.someday);
+    const card = t => `<div class="kc" draggable="true" data-kid="${esc(t.id)}">${priMark(t.priority)}${esc(wl(t.title))}
+      <div class="m">${t.area ? `<span>${esc(t.area)}</span>` : ""}${t.due ? `<span>${dday(t.due)}</span>` : ""}${t.done_at ? `<span>✅ ${md(t.done_at)}</span>` : ""}</div></div>`;
+    const todoCol = vis.filter(t => t.status === "todo").sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+    const cols = [["todo", tx("todo"), todoCol.slice(0, 60), todoCol.length], ["doing", tx("doing"), vis.filter(t => t.status === "doing"), null],
+      ["done", tx("done14"), [...V.done_recent].sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")), null]];
+    return `<div class="kanban">${cols.map(([k, name, ts, total]) =>
+      `<div class="col" data-col="${k}"><h3>${name} <span class="note">${total ?? ts.length}${total > ts.length ? tx("shown_n", ts.length) : ""}</span></h3>${ts.map(card).join("") || `<div class="note">${tx("empty")}</div>`}</div>`).join("")}</div>`;
+  },
+  cal() {
+    const seg = `<div class="seg" style="margin-bottom:10px">${[["week", tx("week")], ["month", tx("month")]].map(([k, l]) =>
+      `<button data-cal="${k}" class="${UI.cal === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    return seg + (UI.cal === "month" ? PAGES.month() : PAGES.week());
+  },
+  week() {
+    const t0 = today(), mon = addDays(t0, -((t0.getDay() + 6) % 7) + 7 * weekOff), sun = addDays(mon, 6);
+    const days = [...Array(7)].map((_, k) => addDays(mon, k));
+    if (Math.abs(weekOff) > 3) needHol(mon, sun);
+    return `<div class="navrow"><button class="btn ghost sm" data-wk="-1">‹</button><h2>${mon.getMonth()+1}/${mon.getDate()} – ${sun.getMonth()+1}/${sun.getDate()}</h2>
+      <button class="btn ghost sm" data-wk="1">›</button><button class="btn ghost sm" data-wk="0">${tx("this_week")}</button></div>
+      <div class="week">${days.map(d => { const h = hol(d);
+        return `<div class="day ${dayCls(d)}" data-date="${iso(d)}"><h3><span class="dw">${WD(d.getDay())}</span><span class="dn">${d.getMonth()+1}/${d.getDate()}</span></h3>` +
+        (h ? `<div class="hol">${esc(h)}</div>` : "") +
+        dayEntries(d).map(e => `<div class="ev ${e.cls}" title="${esc(e.text)}"${e.tid ? ` draggable="true" data-tid="${esc(e.tid)}"` : ""}>${link(e.text, e.url)}</div>`).join("") + `</div>`; }).join("")}</div>`;
+  },
+  month() {
+    const t0 = today(), first = new Date(t0.getFullYear(), t0.getMonth() + monthOff, 1);
+    const start = addDays(first, -((first.getDay() + 6) % 7));
+    const cells = [...Array(42)].map((_, k) => addDays(start, k));
+    if (Math.abs(monthOff) > 1) needHol(start, cells[41]);
+    return `<div class="navrow"><button class="btn ghost sm" data-mo="-1">‹</button><h2>${first.toLocaleDateString(LOCALE, {year: "numeric", month: "long"})}</h2>
+      <button class="btn ghost sm" data-mo="1">›</button><button class="btn ghost sm" data-mo="0">${tx("this_month")}</button>
+      <span class="note">${tx("month_note")}</span></div>
+      <div class="month">${[1, 2, 3, 4, 5, 6, 0].map(WD).map(w => `<div class="hd">${w}</div>`).join("")}${cells.map(d => {
+        const es = dayEntries(d);
+        const h = hol(d);
+        return `<div class="cell ${d.getMonth() !== first.getMonth() ? "out" : ""} ${dayCls(d)}" data-date="${iso(d)}"><div class="n"><span>${d.getDate()}</span>${h ? `<span class="hol">${esc(h)}</span>` : ""}</div>` +
+          es.slice(0, 4).map(e => `<div class="ev ${e.cls}" title="${esc(e.text)}"${e.tid ? ` draggable="true" data-tid="${esc(e.tid)}"` : ""}>${link(e.text, e.url)}</div>`).join("") +
+          (es.length > 4 ? `<div class="note">+${es.length - 4}</div>` : "") + "</div>"; }).join("")}</div>`;
+  },
+  replies() {
+    const r = [...open("gmail"), ...open("slack")].sort((a, b) => (b.when || "").localeCompare(a.when || ""));
+    return sec(`${ico("i-mail")}${tx("replies")} <span class="note">${tx("replies_note")}</span>`, listOf(r.map(i => itemRow(i, {dismiss: true})), tx("no_replies")));
+  },
+  pr() {
+    const p = open("github"), rev = p.filter(i => i.meta.role === "review"), mine = p.filter(i => i.meta.role === "mine");
+    const by = (a, b) => (b.meta.updated || "").localeCompare(a.meta.updated || "");
+    return sec(`${ico("i-pr")}${tx("review_req", rev.length)}`, listOf(rev.sort(by).map(prRow), tx("none"))) +
+           sec(`${ico("i-pr")}${tx("my_prs", mine.length)}`, listOf(mine.sort(by).map(prRow), tx("none")));
+  },
+  jira() {
+    const j = open("jira"), act = j.filter(i => i.due || i.meta.category === "indeterminate"), rest = j.filter(i => !act.includes(i));
+    const row = i => `<div class="row" data-item="${esc(i.id)}"><span class="t">${link(i.meta.key + " " + i.title, i.url)}</span><span class="tag ${i.meta.category === "indeterminate" ? "sun" : ""}">${esc(i.meta.status)}</span>${ddTag(i.due)}${snoozeBtn(i)}</div>`;
+    return sec(`${ico("i-ticket")}${tx("active_n", act.length)}`, listOf(act.sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).map(row), tx("none"))) +
+           sec(ico("i-ticket") + tx("rest_n", rest.length), listOf(rest.sort((a, b) => (b.meta.updated || "").localeCompare(a.meta.updated || "")).map(row), tx("none")));
+  },
+  running() {
+    return sec(`${ico("i-run")}${tx("running")}`, listOf(open("running").map(i => `<div class="row"><span class="t">${i.meta.kind === "job" ? "🖥️" : "🤖"} ${esc(i.title)}</span>
+      <span class="m">${i.meta.kind === "job" ? esc(i.meta.host) + (i.meta.progress ? " · " + esc(i.meta.progress) : "") : ago(i.when) + (i.meta.cwd ? " · " + esc(i.meta.cwd) : "")}</span></div>`), tx("no_running")));
+  },
+  projects() {
+    return sec(`${ico("i-folder")}${tx("proj_open")} <span class="note">${tx("tick_hide")}</span>`, listOf(open("projects").sort((a, b) => a.meta.project.localeCompare(b.meta.project)).map(i => itemRow(i, {dismiss: true})), tx("none")));
+  },
+  sugg() {
+    return sec(`${ico("i-spark")}${tx("sugg")} <span class="note">${tx("sugg_note")}</span>`, listOf(V.suggestions.map(suggRow), tx("no_sugg")));
+  },
+  shutdown() {
+    if (!SD) { loadSD(); return `<p class="note">${tx("loading")}</p>`; }
+    const moveSel = (e, kind) => { const ref = e.ref || e.id, v = SDM[ref] ?? (e.why ? "" : "tomorrow");
+      return `<select class="est" data-mv="${esc(ref)}" data-kind="${kind}" data-title="${esc(e.title)}" aria-label="${esc(e.title)}">` +
+        [["", "keep"], ["tomorrow", "to_tomorrow"], ["next mon", "next_mon"], ["+7", "in_1w"]].map(([o, l]) => `<option value="${o}" ${v === o ? "selected" : ""}>${tx(l)}</option>`).join("") + `</select>`; };
+    const left = [...SD.left.map(e => ({...e, k: e.kind})), ...SD.overdue.map(t => ({...t, ref: t.id, k: "todo", why: tx("due_md", md(t.due))}))];
+    const doneN = SD.done_todos.length + SD.done_items.length;
+    // what is left comes first: it is the part that needs a decision
+    const closed = SDdone && SDdone.day === SD.day ? `<div class="closed"><img src="/icon.svg" alt=""><div class="grow"><b>${tx("day_closed")}</b>
+      <div class="note">${esc(tx("day_closed_sub", SDdone.note || dailyDir()))}</div></div><button class="btn sm ghost" data-go="today">${tx("back_today")}</button></div>` : "";
+    const parked = V.todos.filter(t => t.park);
+    return sec(`${ico("i-moon")}${tx("wrapup")} <span class="note">${md(SD.day)}</span>`, (closed || praise(doneN)) +
+      `<div class="grid2"><div>` +
+      sec(`${tx("left_n", left.length)} <span class="note">${tx("left_sub")}</span>`, listOf(left.map(e => `<div class="row"><span class="t">${esc(wl(e.title))} ${e.why ? `<span class="m">· ${esc(e.why)}</span>` : ""}</span>${moveSel(e, e.k)}</div>`), tx("none_left"))) +
+      (parked.length ? sec(`${tx("park_title", parked.length)} <span class="note">${tx("park_sub")}</span>`, listOf(parkRows(parked), "")) : "") +
+      `<div class="reflect"><label for="sdnote"><b>${tx("reflect")}</b> <span class="note">${tx("reflect_saved")}</span></label>
+        <textarea id="sdnote" rows="3" placeholder="${esc(tx("reflect_ph"))}">${esc(localStorage.getItem(SDN(SD.day)) || "")}</textarea></div>` +
+      `<div class="planbar"><button class="btn primary" data-shutdown="1" id="sdbtn">${tx("shutdown_btn")}</button><span class="note" id="sdsum"></span></div>` +
+      `</div><div>` +
+      sec(tx("done_n", doneN), listOf([...SD.done_todos.map(t => `<div class="row done"><span class="t">${esc(wl(t.title))}</span></div>`),
+        ...SD.done_items.map(i => `<div class="row done"><span class="t">${link(i.title, i.url)}</span><span class="m">${esc(SRC()[i.source] || i.source)}${i.by === "auto" ? tx("auto") : ""}</span></div>`)], tx("none_done"))) +
+      (SD.plan.length ? sec(tx("plan_n", `${SD.plan.filter(e => e.done).length}/${SD.plan.length}`), listOf(planRows(SD.plan), "")) : "") +
+      `</div></div>`);
+  },
+  waiting() {
+    const w = waitingAll(), age = ts => ts ? `<span class="tag ${oldTs(ts) ? "sun" : ""}">${esc(tx("w_for", durOf(ts)))}</span>` : "";
+    if (!w.n) return sec(`${ico("i-wait")}${tx("nav_waiting")}`, `<div class="list"><div class="empty">${tx("w_empty")}<br><span class="note">${tx("w_none_t")}</span></div></div>`);
+    return sec(`${ico("i-wait")}${tx("nav_waiting")} <span class="note">${tx("w_sub")}</span>`,
+      (w.tasks.length ? sec(tx("w_tasks"), listOf(w.tasks.map(t => `<div class="row" data-todo="${esc(t.id)}"><input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
+        <span class="t">${esc(wl(t.title))}</span>${t.area ? `<span class="tag lav">${esc(t.area)}</span>` : ""}${ddTag(t.due)}
+        <button class="btn sm ghost" data-unwait="${esc(t.id)}">${tx("w_back")}</button></div>`), "")) : "") +
+      (w.prs.length ? sec(tx("w_prs"), listOf(w.prs.map(i => `<div class="row" data-item="${esc(i.id)}"><span class="t">${link(`#${i.meta.number} ${i.title}`, i.url)}</span>
+        <span class="m">${esc(tx("w_reviewers", i.meta.pending.join(", ")))}</span>${age(i.meta.created || i.when)}</div>`), "")) : "") +
+      (w.msgs.length ? sec(tx("w_msgs"), listOf(w.msgs.map(i => `<div class="row" data-item="${esc(i.id)}"><span class="t">${link(i.title, i.url)}</span>
+        <span class="m">${esc(i.meta.from || "")} · ${esc(SRC()[i.source] || i.source)}</span>${age(i.when)}
+        <button class="btn sm ghost" data-dismiss="${esc(i.id)}">${tx("hide")}</button></div>`), "")) : ""));
+  },
+  review() {
+    if (!RV) { loadRV(); return `<p class="note">${tx("loading")}</p>`; }
+    const t = Object.entries(RV.time || {}).map(([p, v]) => [p, v.session + v.job, tx("time_tip", p, hrs(v.session)) + (v.job ? tx("job_tip", hrs(v.job)) : "")]);
+    return `<div class="navrow"><button class="btn ghost sm" data-rw="-7">‹</button><h2>${md(RV.start)} – ${md(RV.end)}</h2><button class="btn ghost sm" data-rw="7">›</button></div>
+      <div class="grid2"><div>` + reviewBody(t) + `</div></div>
+      <div class="planbar"><button class="btn primary" data-rwrite="1">${tx("write_week")}</button>
+      <span class="note">${esc(tx("week_target", `${V.weekly_dir}/${isoWeek(RV.start)}.md`))}${RV.written ? " · " + esc(tx("written", ago(RV.written.at), RV.written.note)) : ""}</span></div>`;
+  },
+  stats() {
+    if (!ST) { loadST(); return `<p class="note">${tx("loading")}</p>`; }
+    const W = ST.weeks.map(w => ({...w, done: w.done_todos + w.done_items}));
+    const t = Object.entries(ST[statRange] || {}).map(([p, v]) => [p, v.session + v.job, tx("time_tip", p, hrs(v.session)) + (v.job ? tx("job_tip", hrs(v.job)) : "")]);
+    const okr = ST.okr.map(o => `<div class="hbar" data-tip="${esc(tx("okr_tip", o.key, o.done, o.total) + (o.open.length ? tx("okr_left", o.open.join(", ")) : ""))}" style="${o.kr ? "padding-left:16px" : "font-weight:700"}">
+      <span class="k">#${esc(o.key)} ${esc(o.label)}</span><span class="tr"><i style="width:${o.total ? o.done / o.total * 100 : 0}%"></i></span><span class="v">${o.done}/${o.total}</span></div>`).join("");
+    const table = `<details><summary class="note">${tx("as_table")}</summary><table class="tv"><tr>${tx("th").map(h => `<th>${h}</th>`).join("")}</tr>${ST.weeks.map(w =>
+      `<tr><td>${esc(w.label)}</td><td>${w.done_todos}</td><td>${w.done_items}</td><td>${w.overdue ?? "–"}</td><td>${w.reply_median_h ?? "–"}</td><td>${w.replies}</td></tr>`).join("")}</table></details>`;
+    return `<div class="grid2">
+      <div class="chart"><h3>${tx("c_done")}</h3><div class="sub">${tx("c_done_sub")}</div>${bars(W, "done")}</div>
+      <div class="chart"><h3>${tx("c_over")}</h3><div class="sub">${tx("c_over_sub")}</div>${bars(W, "overdue")}</div>
+      <div class="chart"><h3>${tx("c_reply")}</h3><div class="sub">${tx("c_reply_sub")}</div>${bars(W, "reply_median_h", {fmt: v => v + "h"})}</div>
+      <div class="chart"><h3>${tx("time_proj")}</h3><div class="sub"><span class="tabs" style="display:inline-flex;margin:0">${[["time_week", tx("r_week_t")], ["time_last", tx("r_last")], ["time_30", tx("r_30")]].map(([k, l]) =>
+        `<button class="chip ${statRange === k ? "on" : ""}" data-srange="${k}">${l}</button>`).join("")}</span>${tx("c_time_sub")}</div>${t.length ? hbars(t.slice(0, 10), hrs) : `<p class="note">${tx("no_record_sync")}</p>`}</div>
+      </div>${table}
+      ${sec(`OKR <span class="note">${esc(tx("okr_note", ST.okr_note || "OKR.md"))}</span>`, ST.okr.length ? `<div class="chart">${okr}</div>` : listOf([], tx("no_okr")))}`;
+  },
+};
+// configured daily_dir; the fallbacks are the work / home defaults
+const dailyDir = () => (V.settings || {}).daily_dir || (V.mode === "work" ? "Journal/Daily" : "Daily");
+async function loadSD() { try { SD = await api("/api/shutdown"); } catch (e) { toastErr(e.message); SD = null; return; } if (page === "shutdown") render(); }
+async function loadRV() { try { RV = await api("/api/review" + (reviewWeek ? "?week=" + reviewWeek : "")); reviewWeek = RV.start; } catch (e) { toastErr(e.message); return; } if (page === "review") render(); }
+async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toastErr(e.message); return; } if (page === "stats") render(); }
+
+function render() {
+  if (!V) return;
+  if (!FOC) document.title = baseTitle(); $("#title").textContent = V.title;
+  document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === V.mode));
+  const s = V.sync || {};
+  $("#last").textContent = s.last_run ? tx("last_sync", ago(s.last_run)) + (s.last_run_by ? " · " + s.last_run_by : "") : tx("never_synced");
+  const run = V.job && V.job.running;
+  $("#sync").disabled = !!run; $("#sync").innerHTML = run ? `<span class="spin">⟳</span> ${tx("syncing")}` : tx("sync");
+  const lg = $("#log"); lg.hidden = !((run && (V.job.log || []).length) || (V.job && V.job.error)); lg.textContent = (V.job.log || []).join("\n") + (V.job.error ? "\n⚠️ " + V.job.error : "");
+  const area = $("#a-area"), keep = area.value;
+  area.innerHTML = `<option value="">${tx("area_opt")}</option>` + V.areas.map(a => `<option>${esc(a)}</option>`).join("");
+  area.value = keep;
+  renderNav();
+  if (!leaves().some(n => n[0] === page) && page !== "search") page = "today";
+  document.body.classList.toggle("noadd", !ADD_PAGES.has(page));
+  $("#a-text").placeholder = tx("add_ph", V.areas.length ? " #" + V.areas[0] : "");
+  const bad = Object.entries(s.sources || {}).filter(([k, r]) => r && r.ok === false && V.sources[k] !== false).map(([k]) => SRC()[k] || k);
+  const sw = $("#srcwarn"); sw.hidden = !bad.length || page === "settings" || QUICK;
+  sw.innerHTML = bad.length ? `<span><b>${esc(bad.join(" · "))}</b> ${tx("src_warn")}</span><button data-gosrc="1">${tx("details")}</button>` : "";
+  if (!QUICK) { $("#view").innerHTML = PAGES[page](); const rows = selectable(); if (selIdx >= 0 && rows[selIdx]) markSel(rows[selIdx], false); }
+  document.querySelectorAll("#view button[title]:not([aria-label]), #view input[title]:not([aria-label])").forEach(b => b.setAttribute("aria-label", b.title));
+  if (page === "shutdown") sdSummary();
+}
+
+let lastJson = "";
+async function refresh(force) {
+  try {
+    const v = await api("/api/view"), j = JSON.stringify(v);
+    showDown(false);
+    if (!v.lang) return langPicker();
+    if (!V) setLang(v.lang);
+    const wasRunning = V && V.job && V.job.running;
+    if (force || j !== lastJson) {
+      if (!V && v.ui) { Object.assign(UI, v.ui); if (v.ui.page) page = v.ui.page; applyTheme(); }
+      lastJson = j; V = v;
+      if (FOC && $("#focusbar").hidden) focusDraw();  // a timer started before a reload keeps running
+      if (force) { SD = RV = ST = null; }
+      // never redraw under an open menu, a focused select or a title being renamed
+      const ae = document.activeElement;
+      if (!document.querySelector(".menu") && !(ae && ae.closest && ae.closest("#view select, #view input.edit, #view textarea"))) render();
+    }
+    if (wasRunning && !v.job.running) { if (v.job.error) toastErr(tx("sync_failed") + v.job.error); else toast(tx("sync_done")); SD = RV = ST = null; render(); }
+  } catch (e) { document.body.classList.remove("loading"); showDown(true); }
+}
+(function loop() { refresh().finally(() => setTimeout(loop, V && V.job && V.job.running ? 1500 : 10000)); })();
+
+// ---- quick-add preview (3) ----
+let qTimer;
+async function preview() {
+  const v = $("#a-text").value.trim();
+  if (!v) { $("#preview").innerHTML = ""; return; }
+  try {
+    const q = await api("/api/quick", {text: v}), chips = [];
+    if (q.due) chips.push(`📅 ${md(q.due)} (${dday(q.due)})`);
+    if (q.time) chips.push(`🕒 ${q.time}`);
+    if (q.recur) chips.push(`🔁 ${q.recur}`);
+    if (q.area) chips.push(`📂 ${q.area}`);
+    if (q.priority) chips.push(tx({high: "p_high", mid: "p_mid", low: "p_low"}[q.priority]));
+    if (q.est) chips.push(`⏱ ${tx("min", q.est)}`);
+    if (q.start) chips.push(`🛫 ${tx("from_md", md(q.start))}`);
+    if (q.someday) chips.push(tx("someday"));
+    $("#preview").innerHTML = chips.length ? `<span class="note">${tx("read_as")}</span> <span class="tag">${esc(q.text || tx("no_text"))}</span>` + chips.map(c => `<span class="tag sky">${esc(c)}</span>`).join("") : "";
+  } catch (e) { $("#preview").innerHTML = ""; }
+}
+const addBox = () => $("#addwrap").contains(document.activeElement);
+$("#addwrap").addEventListener("focusin", () => document.body.classList.add("adding"));
+$("#duechips").addEventListener("mousedown", e => { if (e.target.dataset.d !== undefined) e.preventDefault(); });  // keep focus in the input
+document.addEventListener("focusout", () => setTimeout(() => { if (!addBox() && !$("#a-text").value.trim()) document.body.classList.remove("adding", "addopts"); if (!$("#a-text").value.trim() && !addBox()) document.body.classList.toggle("noadd", !ADD_PAGES.has(page)); }, 120));
+const openAdd = () => { document.body.classList.remove("noadd"); $("#a-text").focus(); };
+$("#addbtn").addEventListener("mousedown", e => e.preventDefault());
+$("#addbtn").onclick = openAdd;
+$("#moreopt").addEventListener("mousedown", e => e.preventDefault());
+$("#moreopt").onclick = () => { const on = document.body.classList.toggle("addopts"); $("#moreopt").setAttribute("aria-expanded", on); };
+$("#a-text").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(preview, 200); };
+
+// ---- menus (snooze / due) ----
+function closeMenu() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
+function menu(anchor, items, onPick) {
+  closeMenu();
+  const m = document.createElement("div"); m.className = "menu";
+  // ["#", label] is a group heading; ["@prefix", label] a date picker whose value is sent as prefix + date
+  m.innerHTML = items.map(([v, l]) => v === "#" ? `<div class="mh">${esc(l)}</div>` : v.startsWith("@")
+    ? `<input type="date" data-pre="${esc(v.slice(1))}" title="${esc(l)}" aria-label="${esc(l)}">` : `<button data-v="${esc(v)}">${esc(l)}</button>`).join("");
+  const r = anchor.getBoundingClientRect();
+  m.style.top = `${r.bottom + 4}px`; m.style.left = `${Math.min(r.left - 120, innerWidth - 180)}px`; m.style.position = "fixed";
+  m.onclick = e => { const v = e.target.dataset.v; if (v !== undefined) { closeMenu(); onPick(v); } };
+  m.querySelectorAll("input").forEach(inp => { inp.onchange = e => { closeMenu(); onPick(e.target.dataset.pre + e.target.value); }; });
+  document.body.appendChild(m);
+  const b = m.querySelector("button"); if (b) b.focus();
+}
+const taskMenu = (anchor, id) => menu(anchor, [["#", tx("m_due_g")], ["d:tomorrow", tx("m_due_tom")], ["d:next mon", tx("m_due_mon")], ["d:+7", tx("m_due_7")],
+  ["@d:", tx("pick_date")], ["d:", tx("m_due_clear")], ["#", tx("m_hide_g")], ["s:tomorrow", tx("m_hide_tom")], ["s:next mon", tx("m_hide_mon")], ["@s:", tx("pick_date")],
+  ["#", tx("nav_waiting")], ["w:", tx((V.todos.find(t => t.id === id) || {}).waiting ? "w_off" : "w_on")]], v => {
+  if (v === "w:") return waitToggle(id);
+  const kind = v.startsWith("s:") ? "start" : "due", val = v.slice(2);
+  act(() => api("/api/todo/update", kind === "start" ? {id, start: val} : {id, due: val}), tx(kind === "start" ? "snoozed_hidden" : "due_changed")); });
+document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.target.closest("[data-tmenu],[data-imenu]")) closeMenu(); });
+
+// ---- events ----
+$("#sync").onclick = async () => { try { await api("/api/sync", {}); refresh(true); } catch (e) { toastErr(e.message); } };
+$("#modes").onclick = async e => { const m = e.target.dataset.m; if (!m || m === V.mode) return;
+  await api("/api/mode", {mode: m, default: true}); page = "today"; planDraft = null; refresh(true); toast(tx(m === "home" ? "home_toast" : "work_toast")); };
+$("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.more) { document.body.classList.toggle("navmore"); return renderNav(); }
+  document.body.classList.remove("navmore");
+  page = b.dataset.p; selIdx = -1; if (page === "settings") SET = null;
+  if (QUERY) { QUERY = ""; $("#q").value = ""; } saveUI({page}); render(); };
+$("#theme").onclick = () => { const order = ["", "light", "dark"]; saveUI({theme: order[(order.indexOf(UI.theme || "") + 1) % 3]}); applyTheme(); };
+let dueTimer;
+$("#a-due").oninput = () => { clearTimeout(dueTimer); const v = $("#a-due").value.trim();
+  document.querySelectorAll("#duechips .chip").forEach(c => c.classList.toggle("on", c.dataset.d === v));
+  if (!v) { $("#a-hint").textContent = ""; return; }
+  dueTimer = setTimeout(async () => { try { const r = await api("/api/due", {due: v}); $("#a-hint").textContent = `→ ${r.due} (${dday(r.due)})`; }
+    catch (e) { $("#a-hint").textContent = "⚠️ " + e.message; } }, 250); };
+$("#duechips").onclick = e => { const d = e.target.dataset.d; if (d === undefined) return; $("#a-due").value = d; $("#a-due").oninput(); };
+$("#a-date").onchange = e => { $("#a-due").value = e.target.value; $("#a-due").oninput(); };
+let parkNext = false;  // the Park button / Alt+Enter: the same form, saved as a parked thought
+$("#parkbtn").addEventListener("mousedown", e => e.preventDefault());
+$("#parkbtn").onclick = () => { if (!$("#a-text").value.trim()) return $("#a-text").focus(); parkNext = true; $("#add").requestSubmit(); };
+$("#a-text").addEventListener("keydown", e => { if (e.key === "Enter" && e.altKey && !e.isComposing) { e.preventDefault(); $("#parkbtn").click(); } });
+$("#add").onsubmit = async e => { e.preventDefault();
+  const park = parkNext; parkNext = false;
+  const body = park ? {text: $("#a-text").value, park: true}
+    : {text: $("#a-text").value, due: $("#a-due").value.trim(), area: $("#a-area").value, priority: $("#a-pri").value, recur: $("#a-recur").value};
+  try { const r = await api("/api/todo/add", body);
+    toast(park ? tx("parked") : `${tx("added", r.text)}${r.due ? " · " + dday(r.due) : ""}${r.recur ? " · 🔁" : ""} → ${r.where}`, QUICK ? null : [tx("undo"), doUndo]);
+    if (QUICK) { setTimeout(() => window.close(), 600); return; }
+    document.body.classList.remove("addopts"); $("#a-text").value = ""; $("#a-due").value = ""; $("#a-recur").value = ""; $("#a-hint").textContent = ""; $("#preview").innerHTML = ""; $("#a-due").oninput(); refresh(true); }
+  catch (err) { toastErr(err.message); } };
+
+async function doUndo() { try { const r = await api("/api/undo", {}); toast(tx("undone", r.label)); } catch (e) { toastErr(e.message); } refresh(true); }
+async function act(fn, msg, cheer) {
+  if (cheer) msg = cheerMsg();
+  try { const r = await fn(); if (r && r.undo) toast(msg || r.undo, [tx("undo"), doUndo], cheer); else if (msg) toast(msg, null, cheer); }
+  catch (err) { toastErr(err.message); }
+  refresh(true);
+}
+$("#view").onclick = async e => {
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop]") || e.target;
+  const d = t.dataset;
+  if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
+  if (d.edit) return startRename(d.edit);
+  if (d.totodo) return act(() => api("/api/item/todo", {id: d.totodo}), tx("made_task"));
+  if (d.set) { const on = t.checked; if (d.set === "auto_local") { saveUI({auto_local: on}); return; }
+    return act(() => api("/api/settings", {[d.set]: on}), tx(on ? "on" : "off")).then(() => { SET = null; render(); }); }
+  if (d.sethotkey) return act(() => api("/api/settings", {hotkey: true}).then(r => (toast(tx("registered") + r.hotkey), null)), null);
+  if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
+  if (d.copy) { navigator.clipboard.writeText(d.copy).then(() => toast(tx("copied"))); return; }
+  if (d.gohome) { await api("/api/mode", {mode: "home", default: true}); page = "today"; return refresh(true); }
+  if (d.homesetup) return act(() => api("/api/settings", {home_setup: {folder: $("#h-folder").value, emails: $("#h-emails").value}}).then(r => (toast(tx("home_made", r.home.added.length)), null)), null).then(() => { SET = null; render(); });
+  if (d.wk !== undefined) { weekOff = d.wk === "0" ? 0 : weekOff + +d.wk; return render(); }
+  if (d.mo !== undefined) { monthOff = d.mo === "0" ? 0 : monthOff + +d.mo; return render(); }
+  if (d.go) { page = d.go; if (d.go === "todo") todoTab = "today"; selIdx = -1; saveUI({page}); return render(); }
+  if (d.focus) return focusStartRef(d.focus);
+  if (d.unwait) return waitToggle(d.unwait);
+  if (d.unpark) return act(() => api("/api/todo/update", {id: d.unpark, park: false, due: "tomorrow"}), tx("park_to_task"));
+  if (d.psome) return act(() => api("/api/todo/update", {id: d.psome, park: false, someday: true}), tx("to_someday"));
+  if (d.pdrop) return act(() => api("/api/todo/update", {id: d.pdrop, status: "cancelled"}), tx("dropped"));
+  if (d.src) return act(() => api("/api/settings", {source: {name: d.src, on: t.checked}}), tx(t.checked ? "on" : "off"));
+  if (d.addq) { const q = QUERY.trim(); $("#q").value = ""; QUERY = ""; page = prevPage === "search" ? "today" : prevPage; render();
+    document.body.classList.remove("noadd"); $("#a-text").value = q; $("#a-text").focus(); return preview(); }
+  if (d.ttab) { todoTab = d.ttab; return render(); }
+  if (d.srange) { statRange = d.srange; return render(); }
+  if (d.cal) { saveUI({cal: d.cal}); return render(); }
+  if (d.pon !== undefined) { planDraft[+d.pon].on = !planDraft[+d.pon].on; return render(); }
+  if (d.pmore) { planMore = !planMore; return render(); }
+  if (d.pup !== undefined || d.pdn !== undefined) { const k = +(d.pup ?? d.pdn), j = d.pup !== undefined ? k - 1 : k + 1;
+    if (j >= 0 && j < planDraft.length) [planDraft[k], planDraft[j]] = [planDraft[j], planDraft[k]]; return render(); }
+  if (d.preset) { planDraft = null; return render(); }
+  if (d.plansave !== undefined) { const entries = planDraft.filter(c => c.on);
+    try { const r = await api("/api/plan", {entries, timebox: d.plansave === "1"}); planDraft = null;
+      toast(r.unplaced.length ? tx("plan_saved_n", r.unplaced.length) : tx("plan_saved"), r.undo ? [tx("undo"), doUndo] : null); page = "today"; } catch (err) { toastErr(err.message); }
+    return refresh(true); }
+  if (d.rw) { reviewWeek = iso(addDays(d0(reviewWeek), +d.rw)); RV = null; return render(); }
+  if (d.rwrite) return act(async () => { const r = await api("/api/review", {week: reviewWeek}); const m = tx("week_written") + r.note;
+    if (r.undo) r.undo = m; else toast(m); return r; }, null).then(() => { RV = null; });
+  if (d.shutdown) { const moves = [...document.querySelectorAll("[data-mv]")].filter(s => s.value).map(s => ({ref: s.dataset.mv, kind: s.dataset.kind, title: s.dataset.title, to: s.value}));
+    const reflection = ($("#sdnote") || {}).value || "", day = SD.day;
+    return act(async () => { const r = await api("/api/shutdown", {moves, reflection}); const m = r.note ? tx("daily_written") + r.note : tx("moved_no_daily");
+      SDdone = {day, note: r.note}; Object.keys(SDM).forEach(k => delete SDM[k]); localStorage.removeItem(SDN(day));
+      if (r.undo) r.undo = m; else toast(m); return r; }, null); }
+  if (d.tmenu) return taskMenu(t, d.tmenu);
+  if (d.imenu) return menu(t, [...SNOOZE(), ["@", tx("pick_date")]], v => act(() => api("/api/item/snooze", {id: d.imenu, until: v}), tx("snoozed_back")));
+  if (d.unsnooze) return act(() => api("/api/item/snooze", {id: d.unsnooze, until: ""}), tx("shown"));
+  if (d.doing) { const t0 = V.todos.find(x => x.id === d.doing); return act(() => api("/api/todo/update", {id: d.doing, status: t0 && t0.status === "doing" ? "todo" : "doing"}), null); }
+  if (d.someday !== undefined) return act(() => api("/api/todo/update", {id: d.someday, someday: !!d.v}), tx(d.v ? "to_someday" : "from_someday"));
+  if (d.done) return act(() => api("/api/todo/done", {id: d.done}), null, true);
+  if (d.dismiss) return act(() => api("/api/item", {id: d.dismiss, action: "dismiss"}), tx("hidden"));
+  if (d.adopt) return act(() => api("/api/suggestion", {id: d.adopt, action: "adopt"}), tx("adopted"));
+  if (d.ignore) return act(() => api("/api/suggestion", {id: d.ignore, action: "ignore"}), tx("ignored"));
+};
+$("#view").addEventListener("input", e => { if (e.target.id === "sdnote" && SD) localStorage.setItem(SDN(SD.day), e.target.value); });
+$("#view").onchange = async e => { const d = e.target.dataset; if (d.pest !== undefined) { planDraft[+d.pest].est = +e.target.value; render(); }
+  if (d.mv !== undefined) { SDM[d.mv] = e.target.value; sdSummary(); }
+  if (d.sethol) { try { await api("/api/settings", {holiday_country: e.target.value}); HOLX = {}; await refresh(true); } catch (err) { toastErr(err.message); } }
+  if (d.setlang) { try { await api("/api/settings", {lang: e.target.value}); SET = null; render(); } catch (err) { toastErr(err.message); } } };
+
+$("#srcwarn").onclick = e => { if (!e.target.dataset.gosrc) return; page = "settings"; SET = null; saveUI({page}); render();
+  setTimeout(() => { const x = $("#sources"); if (x) x.scrollIntoView({block: "start"}); }, 400); };
+// ---- detail drawer (5, 6) ----
+const SRC = () => tx("src");
+function openDrawer(id) {
+  const i = V.items.find(x => x.id === id); if (!i) return;
+  const m = i.meta || {}, kv = [];
+  const add = (k, v) => { if (v !== undefined && v !== null && v !== "") kv.push(`<span>${k}</span><span>${esc(v)}</span>`); };
+  add(tx("k_source"), SRC()[i.source] || i.source); if (i.snoozed_until) add(tx("k_status"), tx("snoozed") + tx("k_snoozed", md(i.snoozed_until)));
+  add(tx("k_from"), m.from); add(tx("k_channel"), m.dm ? "DM" : m.channel); add(tx("k_author"), m.author ? "@" + m.author : null);
+  add(tx("k_status_src"), m.status); add("CI", m.ci); add(tx("k_review"), m.state); add(tx("k_comments"), m.threads_open);
+  add(tx("k_due"), i.due ? `${md(i.due)} (${dday(i.due)})` : null); add(tx("k_time"), i.when ? new Date(i.when).toLocaleString(LOCALE, {dateStyle: "medium", timeStyle: "short"}) : null);
+  add(tx("k_project"), m.project);
+  const url = safeUrl(i.url), mainTask = !url && !["github", "jira"].includes(i.source);  // PRs and tickets are already tracked
+  drawerShow(`<div class="note">${esc(SRC()[i.source] || i.source)}</div>
+    <h2 id="drawer-h">${esc((m.key ? m.key + " " : m.number ? "#" + m.number + " " : "") + i.title)}</h2>
+    <div class="kv">${kv.join("")}</div>${m.snippet ? `<div class="snip">${esc(m.snippet)}</div>` : ""}
+    <div class="btns">${url ? `<a class="btn sm primary" href="${esc(i.url)}" target="_blank" rel="noopener">${tx("open_src")}</a>` : ""}
+    <button class="btn sm ${mainTask ? "primary" : "ghost"}" data-totodo="${esc(i.id)}">${tx("make_task")}</button>
+    <button class="btn sm ghost" data-imenu="${esc(i.id)}">${tx("snooze")}</button>
+    ${["gmail", "slack", "projects"].includes(i.source) && i.status === "open" ? `<button class="btn sm ghost" data-dismiss="${esc(i.id)}">${tx("hide")}</button>` : ""}</div>`, id);
+}
+function drawerShow(html, id) {
+  const dr = $("#drawer");
+  dr.innerHTML = `<button class="ib" style="float:right" data-dclose="1" aria-label="${tx("close")}" title="${tx("close")}">✕</button>` + html;
+  if (!dr.classList.contains("on")) drawerBack = document.activeElement;
+  dr.classList.add("on"); dr.dataset.id = id; dr.querySelector("[data-dclose]").focus();
+}
+function openTask(id) {  // a task's details: what the TODO.md line says, plus how its urgency adds up
+  const t = V.todos.find(x => x.id === id); if (!t) return;
+  const c = V.top.find(x => x.ref === id), kv = [];
+  const add = (k, v) => { if (v !== undefined && v !== null && v !== "") kv.push(`<span>${k}</span><span>${esc(v)}</span>`); };
+  add(tx("k_status"), tx(t.status === "doing" ? "doing" : "todo")); add(tx("k_area"), t.area);
+  add(tx("k_due"), t.due ? `${md(t.due)} (${dday(t.due)})${t.time ? " " + t.time : ""}` : null); add(tx("k_start"), t.start ? md(t.start) : null);
+  add(tx("k_recur"), t.recur); add(tx("k_est"), t.est ? tx("min", t.est) : null); add(tx("pri"), t.priority ? tx("p_" + t.priority) : null);
+  add(tx("k_score"), c ? `${Math.round(c.score)} = ${(c.why || []).join(" + ") || "–"}` : null);
+  const obs = V.vault && V.todo_note ? `obsidian://open?path=${encodeURIComponent(V.vault.replace(/[\\/]$/, "") + "/" + V.todo_note)}` : null;
+  drawerShow(`<div class="note">${tx("task_kind")}</div><h2 id="drawer-h">${esc(wl(t.title))}</h2><div class="kv">${kv.join("")}</div>
+    <div class="btns"><button class="btn sm primary" data-focus="${esc(id)}">${tx("f_start")}</button><button class="btn sm" data-done="${esc(id)}">${tx("mark_done")}</button><button class="btn sm ghost" data-tmenu="${esc(id)}">${tx("snooze")}</button>
+    <button class="btn sm ghost" data-wait="${esc(id)}">${tx(t.waiting ? "w_off" : "w_on")}</button>
+    <button class="btn sm ghost" data-edit="${esc(id)}">${tx("rename_r")}</button>${obs ? `<a class="btn sm ghost" href="${esc(obs)}">${tx("open_obs")}</a>` : ""}</div>`, id);
+}
+let drawerBack = null;
+function closeDrawer() { const dr = $("#drawer"); if (!dr.classList.contains("on")) return; dr.classList.remove("on");
+  if (drawerBack && drawerBack.isConnected) drawerBack.focus(); drawerBack = null; }
+$("#drawer").onclick = e => { const d = (e.target.closest("button") || e.target).dataset;
+  if (d.dclose) return closeDrawer();
+  if (d.totodo) { closeDrawer(); return act(() => api("/api/item/todo", {id: d.totodo}), tx("made_task")); }
+  if (d.dismiss) { closeDrawer(); return act(() => api("/api/item", {id: d.dismiss, action: "dismiss"}), tx("hidden")); }
+  if (d.imenu) return menu(e.target, [...SNOOZE(), ["@", tx("pick_date")]], v => { closeDrawer(); act(() => api("/api/item/snooze", {id: d.imenu, until: v}), tx("snoozed")); });
+  if (d.done) { closeDrawer(); return act(() => api("/api/todo/done", {id: d.done}), null, true); }
+  if (d.tmenu) return taskMenu(e.target, d.tmenu);
+  if (d.edit) { closeDrawer(); return startRename(d.edit); }
+  if (d.focus) { closeDrawer(); return focusStartRef(d.focus); }
+  if (d.wait) { closeDrawer(); return waitToggle(d.wait); } };
+$("#drawer").addEventListener("keydown", e => {  // keep Tab inside the open panel
+  if (e.key !== "Tab") return;
+  const f = [...$("#drawer").querySelectorAll("a[href],button:not([disabled]),input,select")]; if (!f.length) return;
+  const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+});
+$("#view").addEventListener("click", e => {
+  const row = e.target.closest(".row[data-item],.now[data-item],.row[data-todo],.now[data-todo],.ev[data-tid]");
+  if (!row || e.target.closest("a,button,input,select")) return;
+  if (row.dataset.item) openDrawer(row.dataset.item); else openTask(row.dataset.todo || row.dataset.tid);
+});
+// ---- rename (3) ----
+function startRename(id) {
+  const span = document.querySelector(`[data-rename="${CSS.escape(id)}"]`), t = V.todos.find(x => x.id === id);
+  if (!span || !t) return;
+  span.innerHTML = `<input class="edit" value="${esc(t.title)}" aria-label="${tx("rename_r")}">`;
+  const inp = span.querySelector("input"); inp.focus(); inp.select();
+  let done = false;
+  const finish = async ok => { if (done) return; done = true;
+    if (ok && inp.value.trim() && inp.value.trim() !== t.title) await act(() => api("/api/todo/update", {id, text: inp.value.trim()}), tx("renamed"));
+    else render(); };
+  inp.onkeydown = e => { if (e.key === "Enter") finish(true); if (e.key === "Escape") { e.stopPropagation(); finish(false); } };
+  inp.onblur = () => finish(true);
+}
+$("#view").addEventListener("dblclick", e => { const r = e.target.closest("[data-rename]"); if (r) startRename(r.dataset.rename); });
+// ---- search (1) ----
+let prevPage = "today";
+$("#q").oninput = () => { QUERY = $("#q").value; if (QUERY && page !== "search") { prevPage = page; page = "search"; } if (!QUERY && page === "search") page = prevPage; render(); };
+$("#q").onkeydown = e => { if (e.key === "Escape") { $("#q").value = ""; $("#q").oninput(); $("#q").blur(); } if (e.key === "Enter" || e.key === "ArrowDown") { $("#q").blur(); moveSel(1); } };
+// ---- keyboard (2) ----
+let selIdx = -1;
+const selectable = () => [...document.querySelectorAll("#view .now, #view .row, #view .kc, #view .ev[data-tid]")].filter(r => r.offsetParent && !r.classList.contains("empty"));
+const hintOf = r => r.dataset.pidx !== undefined ? "hint_plan" : r.classList.contains("kc") ? "hint_kc" : r.dataset.tid ? "" :
+  r.dataset.todo ? "hint_todo" : r.dataset.item ? (r.querySelector("[data-dismiss]") ? "hint_item" : "hint_ro") : "";
+function markSel(el, focus) {  // the selected row: outlined, focused for screen readers, with its keys spelled out
+  document.querySelectorAll("#view .sel").forEach(r => { r.classList.remove("sel"); r.removeAttribute("aria-current"); });
+  if (!el) return;
+  el.classList.add("sel"); el.setAttribute("aria-current", "true"); el.tabIndex = -1;
+  const h = hintOf(el); if (h) el.dataset.hint = tx(h);
+  if (focus) { el.focus({preventScroll: true}); el.scrollIntoView({block: "nearest"}); }
+}
+function moveSel(dir) {
+  const rows = selectable(); if (!rows.length) return;
+  selIdx = Math.max(0, Math.min(rows.length - 1, selIdx + dir));
+  markSel(rows[selIdx], true);
+}
+const selRow = () => document.querySelector("#view .sel");
+function showHelp() {
+  const h = document.createElement("div"); h.className = "help";
+  h.innerHTML = `<div class="helpbox"><button class="ib" style="float:right" aria-label="${tx("close")}" title="${tx("close")}">✕</button>
+    <h2>${tx("shortcuts")}</h2><table>${[...tx("keys"), ...tx("keys2")].map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join("")}</table>
+    <h2>${tx("help_add")}</h2><table>${tx("add_words").map(([k, v]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(v)}</td></tr>`).join("")}</table>
+    <h2>${tx("help_score")}</h2><ul>${tx("score_rules").map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="note">${esc(tx("help_kanban"))}</p></div>`;
+  h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.setAttribute("aria-label", tx("shortcuts")); h.tabIndex = -1;
+  h.onclick = e => { if (e.target === h || e.target.closest(".ib")) h.remove(); }; document.body.appendChild(h); h.querySelector(".ib").focus();
+}
+// the physical key, so shortcuts work while the Korean input method is on (e.key is then ㅓ, ㅏ, ...)
+const KEY = e => { if (e.key === "?") return "?"; const c = e.code || "";
+  if (/^Key[A-Z]$/.test(c)) return c.slice(3).toLowerCase(); if (/^Digit\d$/.test(c)) return c.slice(5);
+  return {Slash: e.shiftKey ? "?" : "/", BracketLeft: "[", BracketRight: "]"}[c] || e.key; };
+document.addEventListener("keydown", e => {
+  const typing = e.target.closest && e.target.closest("input,select,textarea"), K = KEY(e);
+  if (e.key === "Escape") { document.querySelectorAll(".help:not(#firstrun):not(#down)").forEach(h => h.remove()); closeDrawer(); }
+  if ((e.ctrlKey || e.metaKey) && K === "z" && !typing) { e.preventDefault(); return doUndo(); }
+  if (e.altKey && !typing && page === "plan" && planDraft && (e.key === "ArrowUp" || e.key === "ArrowDown")) {  // reorder the plan
+    const r = selRow(); if (!r || r.dataset.pidx === undefined) return;
+    e.preventDefault(); const k = +r.dataset.pidx, j = k + (e.key === "ArrowUp" ? -1 : 1);
+    if (j >= 0 && j < planDraft.length) { [planDraft[k], planDraft[j]] = [planDraft[j], planDraft[k]]; selIdx += j - k; render(); }
+    return;
+  }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || QUICK) return;
+  const r = selRow(), click = sel => { const b = r && r.querySelector(sel); if (b) { b.click(); return true; } };
+  const go = p => { page = p; saveUI({page}); selIdx = -1; render(); };
+  const kcMove = dir => { const order = ["todo", "doing", "done"], j = order.indexOf(r.closest(".col").dataset.col) + dir, col = order[j], id = r.dataset.kid;
+    if (col) act(() => col === "done" ? api("/api/todo/done", {id}) : api("/api/todo/update", {id, status: col}), tx(col === "doing" ? "doing" : "to_todo"), col === "done"); };
+  switch (K) {
+    case "j": case "ArrowDown": if (K === "j" || selIdx >= 0) { e.preventDefault(); moveSel(1); } break;
+    case "k": case "ArrowUp": if (K === "k" || selIdx >= 0) { e.preventDefault(); moveSel(-1); } break;
+    case "x": if (!r) break;
+      if (r.classList.contains("kc")) { act(() => api("/api/todo/done", {id: r.dataset.kid}), null, true); break; }
+      if (!click("[data-done],[data-dismiss],[data-pon],[data-adopt]")) toast(tx("x_na")); break;
+    case "[": case "]": if (r && r.classList.contains("kc")) kcMove(K === "]" ? 1 : -1); break;
+    case "e": if (r && r.dataset.tid) taskMenu(r, r.dataset.tid); else click("[data-tmenu],[data-imenu]"); break;
+    case "r": if (r && r.dataset.todo) { e.preventDefault(); startRename(r.dataset.todo); } break;
+    case "t": click("[data-totodo]"); break;
+    case "f": if (r && (r.dataset.todo || r.dataset.item)) focusStartRef(r.dataset.todo || r.dataset.item); break;
+    case "Enter": if (r) { if (r.dataset.item) openDrawer(r.dataset.item); else if (r.dataset.todo || r.dataset.tid) openTask(r.dataset.todo || r.dataset.tid);
+      else { const a = r.querySelector("a"); if (a) a.click(); } } break;
+    case "/": e.preventDefault(); $("#q").focus(); break;
+    case "u": doUndo(); break;
+    case "?": showHelp(); break;
+    default: { const p = {1: "today", 2: "plan", 3: "todo", 4: "cal", 5: "replies", 6: "pr"}[K]; if (p) go(p); }
+  }
+});
+// calendar: drag a 📝 task to another day (8)
+$("#view").addEventListener("dragstart", e => { const ev = e.target.closest && e.target.closest(".ev[data-tid]"); if (ev) e.dataTransfer.setData("text/tid", ev.dataset.tid); });
+$("#view").addEventListener("dragover", e => { const c = e.target.closest(".day[data-date],.cell[data-date]"); if (c && e.dataTransfer.types.includes("text/tid")) { e.preventDefault(); c.classList.add("over"); } });
+$("#view").addEventListener("dragleave", e => { const c = e.target.closest(".day,.cell"); if (c) c.classList.remove("over"); });
+$("#view").addEventListener("drop", e => { const c = e.target.closest(".day[data-date],.cell[data-date]"), id = e.dataTransfer.getData("text/tid");
+  if (!c || !id) return; e.preventDefault(); c.classList.remove("over");
+  act(() => api("/api/todo/update", {id, due: c.dataset.date}), tx("due_to", md(c.dataset.date))); });
+
+// kanban drag & drop (9)
+$("#view").addEventListener("dragstart", e => { const c = e.target.closest(".kc"); if (c) e.dataTransfer.setData("text/plain", c.dataset.kid); });
+$("#view").addEventListener("dragover", e => { const c = e.target.closest(".col"); if (c) { e.preventDefault(); c.classList.add("over"); } });
+$("#view").addEventListener("dragleave", e => { const c = e.target.closest(".col"); if (c) c.classList.remove("over"); });
+$("#view").addEventListener("drop", e => { const c = e.target.closest(".col"); if (!c) return; e.preventDefault(); c.classList.remove("over");
+  const id = e.dataTransfer.getData("text/plain"), col = c.dataset.col;
+  act(() => col === "done" ? api("/api/todo/done", {id}) : api("/api/todo/update", {id, status: col}), tx(col === "doing" ? "doing" : "to_todo"), col === "done"); });
+
+// chart hover
+document.addEventListener("mousemove", e => { const h = e.target.closest("[data-tip]"), tip = $("#tip");
+  if (!h) { tip.style.opacity = 0; return; }
+  tip.textContent = h.dataset.tip; tip.style.opacity = .95; tip.style.left = `${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px`; tip.style.top = `${e.clientY + 14}px`; });
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && KEY(e) === "k") { e.preventDefault(); openAdd(); }
+  if (e.key === "Escape") { closeMenu(); if (QUICK) window.close(); else if (addBox()) { document.activeElement.blur(); document.body.classList.remove("adding", "addopts"); } }
+});
+if (QUICK) { $("#a-text").focus(); document.title = tx("quick"); }
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<p align="center"><img src="packaging/logo.svg" width="360" alt="dopa"></p>
+
+<p align="center"><b>A work board for people who lose track: everything waiting on you, in one list, ranked.</b></p>
+
+<p align="center">
+  <a href="https://github.com/chaereepark/dopa/releases/tag/dev"><img src="https://img.shields.io/badge/build-dev-f2b632" alt="dev build"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-5cc98a" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-4a5468" alt="Linux | Windows">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-4a5468" alt="Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/data-your%20Obsidian%20vault-ff8fab" alt="data in your Obsidian vault">
+</p>
+
+<p align="center"><a href="#install">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#limitations">Limitations</a> · <a href="#faq">FAQ</a></p>
+
+<p align="center"><img src="docs/demo.gif" alt="Dopa: the Today page, quick add, the day plan and the calendar" width="100%"></p>
+
+## Why
+
+Work arrives in six places: review requests on GitHub, tickets in Jira, mail, Slack threads, meetings,
+and your own notes. Task apps want you to copy it all in by hand; inbox tools stop at mail. Dopa pulls
+what is waiting on **you** from each place into one ranked list, writes it into your Obsidian vault as
+plain Markdown, and stays out of the way until you press sync.
+
+## Highlights
+
+- 🔥 **One urgency list** across your tasks, PRs, tickets, mail and Slack (Taskwarrior-style score), so
+  "what now?" has one answer.
+- 🎯 **Day plan in free time**: pick five things; Dopa slots them between your meetings and writes the
+  schedule into today's daily note.
+- ⚡ **Quick add from anywhere**: `tomorrow 3pm report #Work !high ~45m every mon` on a global hotkey.
+- 🌙 **Evening wrap-up and weekly review**: what got done, what slipped, where the time went, written
+  to your notes.
+- 📝 **Plain Markdown you own**: tasks use [Obsidian Tasks](https://publish.obsidian.md/tasks/) syntax;
+  two PCs can share one git-synced vault (Dopa resolves its own merge conflicts).
+- 🔒 **Read-only by design**: never sends mail or Slack, never changes PRs or tickets, no telemetry.
+
+## Compared with
+
+| | Dopa | Todoist / TickTick | Sunsama / Akiflow | Obsidian Tasks plugin |
+|---|---|---|---|---|
+| Pulls PRs, tickets, mail, Slack in | ✅ (read-only) | ❌ (manual or Zapier) | ✅ | ❌ |
+| One ranked list across them | ✅ | ❌ | partly | ❌ |
+| Data as Markdown in your vault | ✅ | ❌ | ❌ | ✅ |
+| Works offline / local only | ✅ (sync needs network) | ❌ | ❌ | ✅ |
+| Mobile app | ❌ | ✅ | ✅ | via Obsidian |
+| Team sharing | ❌ | ✅ | ✅ | ❌ |
+| Setup effort | medium (CLI + Claude login) | low | low | low |
+| Price | free | free / paid | paid | free |
+
+Dopa is a personal tool: one person, one or two desktops. If you need mobile, sharing or no setup,
+the others fit better.
+
+## Install
+
+**Linux:** download `Dopa-x86_64.AppImage` from the [dev build](https://github.com/chaereepark/dopa/releases/tag/dev),
+`chmod +x` it and run it.<br>
+**Windows:** download `dopa-app.exe` (window) or `dopa.exe` (console) from the same page.<br>
+**From source** (any OS with Python 3.10+):
+
+```sh
+uv tool install git+https://github.com/chaereepark/dopa
+```
+
+Optional, per source: [`gh`](https://cli.github.com) logged in for GitHub; the
+[Claude Code CLI](https://docs.claude.com/en/docs/claude-code) logged in to a claude.ai account with the
+Gmail, Google Calendar, Slack and Atlassian connectors enabled for those sources. Chrome or Edge for the
+app window.
+
+## Quick start
+
+```sh
+dopa setup --vault ~/vault --email you@example.com      # writes the config
+dopa doctor                                               # checks vault, gh and claude logins
+dopa                                                      # opens the app; pick English or 한국어
+dopa hotkey install                                       # quick add on Ctrl+Alt+Space
+```
+
+Then press **Sync** in the app. Optional flags for `setup`: `--slack-user-id U123`,
+`--jira-cloud example.atlassian.net`.
+
+## Usage
+
+<p align="center"><img src="docs/today.png" alt="The Today page: urgency list, today's events, replies and suggestions" width="100%"></p>
+
+| Page | What it is for |
+|---|---|
+| Today | Urgency top 5, today's tasks, events, replies, suggestions |
+| Plan · Wrap-up · Weekly review | Morning plan into free time; evening wrap-up with parked thoughts, a short reflection and a kind word; weekly review into your notes |
+| Focus | ▶ Start on the top task (or `f`): a countdown, one notice at the end, then done / +10 min / split into a first step; sessions go to the daily note |
+| Tasks · Kanban | Today / upcoming / someday / parked / deferred tabs; drag between todo, doing, done. Alt+Enter parks a thought without a date |
+| Calendar | Week and month; drag a task to another day to move its due date |
+| Inbox | Replies (mail, Slack), Waiting (questions you asked with no answer, your PRs waiting for review, tasks marked waiting), PRs, Jira, suggestions |
+| Running · Projects | Running jobs and Claude Code sessions; open items from project STATUS notes |
+| Stats · OKR | Done per week, overdue trend, reply wait, time per project, OKR progress |
+
+Keyboard: `j`/`k` select, `x` done, `e` defer, `r` rename, `t` make a task, `u` undo, `/` search,
+`1`–`6` pages, `?` help.
+
+| Command | What it does |
+|---|---|
+| `dopa` | Open the app (reuses a running one) |
+| `dopa sync` | Fetch every source and write the vault (`--local`: free sources only) |
+| `dopa quick` | Small quick-add window |
+| `dopa todo add <text>` | Add a task with the quick-add syntax |
+| `dopa plan` | Print the urgency list |
+| `dopa --mode home` | A separate private board (personal mail and calendar only) |
+| `dopa doctor` | Check tools, logins and config |
+
+Quick-add syntax (English and Korean words both work): `today`, `tomorrow`, `fri`, `next mon`,
+`3pm` / `15:00`, `#Area`, `!high` / `!mid` / `!low`, `~45m`, `every day` / `every mon`, `someday`.
+
+Config: `~/.config/dopa/config.json` (Windows `%APPDATA%\dopa\config.json`). Useful keys: `lang`,
+`work_hours`, `breaks`, `default_est_min`, `plan_size`, `daily_dir`, `weekly_dir`, `okr_note`, `hotkey`.
+`holiday_country`: public holidays on the calendar (`"KR"`, `"US"`, ... or `null`; default KR for Korean, none for English).
+
+## How it works
+
+<p align="center"><img src="docs/architecture.svg" alt="Sources → sync → Obsidian vault → app" width="100%"></p>
+
+- **Sources are read, never written.** GitHub through `gh`; Jira, Gmail, Calendar and Slack through
+  claude.ai connectors in a headless `claude -p` run that may call only read tools. Dopa keeps the raw
+  tool results and decides every rule in Python; a failed source is skipped and never closes its items.
+- **The vault is the source of truth.** The board note, `TODO.md`, blocks in daily and weekly notes, and
+  `.workboard/state.json` (item history). What you tick in the app or in Obsidian is read back at the next
+  sync.
+- **The app is a local page.** A server on `127.0.0.1` with a token per launch, shown in a Chrome / Edge
+  app window; it stops when the window closes.
+
+## Limitations
+
+- Sources other than GitHub need a claude.ai account with connectors and the Claude Code CLI; each sync
+  costs a few cents of model usage.
+- Desktop only (Linux, Windows). macOS should run from source but is untested; there is no mobile app.
+- The global hotkey is set up automatically only on GNOME and Windows.
+- Time per project is an estimate from Claude Code session logs: parallel sessions count twice.
+- The vault format keeps the app's earlier name (`.workboard/`, `%% workboard %%` blocks).
+- No version numbers yet: the `dev` build changes with every push.
+
+## FAQ
+
+**Does Dopa send anything on my behalf?** No. It never sends mail or Slack messages and never changes
+PRs, tickets or calendars. Suggestions become tasks only when you adopt them.
+
+**Where is my data?** In your vault (Markdown and one JSON file) and in a small local state folder.
+Nothing goes to a Dopa server; there is none.
+
+**Do I need Obsidian?** No, the vault is plain Markdown, but Obsidian with the Tasks plugin shows it best.
+
+**Can I use only GitHub and my own tasks?** Yes. Turn the other sources and `suggest` off in the config
+(`sources`); no Claude login is needed then.
+
+**Why does sync not run on a timer?** On purpose: you decide when new work comes in. The app can sync
+the free local sources once when it opens (Settings).
+
+**Two computers?** Sync the vault with git. The first sync adds a merge driver to the vault, so Dopa's own files merge
+without conflicts.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). `uv sync --extra dev && uv run pytest -q`; screenshots come from
+`tools/demo_data.py` (fictional data). Builds: `.github/workflows/build.yml` tests on Ubuntu and Windows,
+then publishes the AppImage and the Windows executables to the `dev` pre-release.
+
+## License
+
+[Apache-2.0](LICENSE). The mascot shares a family with [serverclaim](https://github.com/chaereepark/serverclaim).
+Titles use the [Jua](https://fonts.google.com/specimen/Jua) font (SIL Open Font License, `src/dopa/web/Jua-OFL.txt`).
+
+If Dopa helps you keep track, a ⭐ helps others find it.

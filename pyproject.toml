@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dopa"
+version = "0.0.0.dev0"
+description = "Dopa: an ADHD-friendly work board. Collects work from GitHub, Jira, Gmail, Calendar, Slack and local projects into an Obsidian vault"
+requires-python = ">=3.10"
+dependencies = [
+    "holidays>=0.107",
+]
+
+[project.optional-dependencies]
+app = ["pywebview>=5"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+dopa = "dopa.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dopa"]
+artifacts = ["src/dopa/_build.py"]  # gitignored build stamp written by CI
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

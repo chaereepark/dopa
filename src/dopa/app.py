@@ -1,0 +1,747 @@
+"""The desktop app: a local server on 127.0.0.1 plus a Chrome / Edge window in app mode (no browser chrome).
+
+Every request carries a per-launch token, so other local programs and web pages cannot drive the API.
+The window URL carries only a one-time nonce (Chrome's argv is readable by other local users); the page
+trades it for the token once via /api/hello.
+The server exits shortly after the window closes (the page sends a heartbeat).
+"""
+import datetime as dt
+import json
+import os
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from . import config, holidays, merge, notify, obsidian, planner, review, store, sync, todo, util
+from .i18n import t as _t
+
+WEB = Path(__file__).with_name("web")
+
+
+# state outside items / suggestions that undoable actions change (the day plan, weekly review marks)
+UNDO_KEYS = ("plan", "reviews")
+
+class App:
+    def __init__(self, mode: str | None = None):
+        self.mode = mode or config.load()["mode"]
+        self.lang = config.load()["lang"]  # fixed for this run: a change in Settings applies on the next start
+        self.token = secrets.token_urlsafe(24)
+        self.job = {"running": False, "log": [], "error": None, "finished": None}
+        self.last_beat = time.time()
+        self.lock = threading.Lock()
+        self.undo_rec = None
+        self.started = False
+        self.ui_lock = threading.Lock()
+        self.nonces: dict[str, float] = {}  # one-time window nonce -> expiry
+        self.nonce_lock = threading.Lock()
+
+    # ---- window nonces ----
+    NONCE_TTL = 300
+
+    def new_nonce(self) -> str:
+        n = secrets.token_urlsafe(18)
+        with self.nonce_lock:
+            now = time.time()
+            self.nonces = {k: v for k, v in self.nonces.items() if v > now}
+            self.nonces[n] = now + self.NONCE_TTL
+        return n
+
+    def hello(self, b: dict) -> dict | None:
+        """A window's nonce, once, for the session token."""
+        with self.nonce_lock:
+            exp = self.nonces.pop(str(b.get("nonce") or ""), 0)
+        return {"ok": True, "token": self.token} if exp > time.time() else None
+
+    # ---- undo: TODO.md text and the state entries one action changed ----
+    def snap(self):
+        cfg = self.cfg()
+        paths = sync.vault_paths(cfg)
+        st = store.load(cfg=cfg)
+        f = paths["todo"] if paths else None
+        return {"todo": f, "text": f.read_text(encoding="utf-8") if f and f.exists() else None,
+                "items": json.loads(json.dumps(st["items"])), "sugg": json.loads(json.dumps(st["suggestions"])),
+                "extra": json.loads(json.dumps({k: st.get(k) for k in UNDO_KEYS}))}
+
+    def record(self, before: dict, label: str, files: list | None = None):
+        """files: (path, text before, text after) of notes the action wrote; restored only if unchanged since."""
+        after = self.snap()
+        diff = lambda a, b: {k: a.get(k) for k in set(a) | set(b) if a.get(k) != b.get(k)}  # noqa: E731
+        self.undo_rec = {"label": label, "todo": before["todo"], "text": before["text"], "text_after": after["text"],
+                         "items": diff(before["items"], after["items"]), "items_after": diff(after["items"], before["items"]),
+                         "sugg": diff(before["sugg"], after["sugg"]), "sugg_after": diff(after["sugg"], before["sugg"]),
+                         "extra": before["extra"], "extra_after": after["extra"], "files": files or []}
+
+    def undo(self, b: dict) -> dict:
+        r = self.undo_rec
+        if not r:
+            return {"ok": False, "error": _t("nothing_undo")}
+        cfg = self.cfg()
+        f = r["todo"]
+        with store.edit_lock():
+            if r["text"] != r["text_after"]:
+                if not f or f.read_text(encoding="utf-8") != r["text_after"]:
+                    return {"ok": False, "error": _t("todo_changed")}
+                util.write_atomic(f, r["text"])
+            st = store.load(cfg=cfg)
+            for key, cur in (("items", st["items"]), ("sugg", st["suggestions"])):
+                for k, v in r[key].items():
+                    if cur.get(k) != r[key + "_after"].get(k):
+                        continue  # a sync changed it since: keep the newer entry
+                    if v is None:
+                        cur.pop(k, None)
+                    else:
+                        cur[k] = v
+            for k in UNDO_KEYS:
+                if st.get(k) == r["extra_after"].get(k) and r["extra"].get(k) != r["extra_after"].get(k):
+                    st[k] = r["extra"][k]
+            store.save(st, cfg=cfg)
+            for path, before_t, after_t in r.get("files", []):
+                p = Path(path)
+                if p.exists() and p.read_text(encoding="utf-8") == after_t:
+                    if before_t is None:
+                        p.unlink()
+                    else:
+                        util.write_atomic(p, before_t)
+        self.undo_rec = None
+        self._rewrite(cfg)
+        return {"ok": True, "label": r["label"]}
+
+    # ---- helpers ----
+    def cfg(self) -> dict:
+        return config.load(mode=self.mode, lang_=self.lang)
+
+    def _rewrite(self, cfg):
+        """After a change made in the app: rewrite the board note from state (no fetching).
+        Best effort: the change is saved already, and a running sync renders the board again when it ends."""
+        try:
+            sync.run(cfg, only=[], quiet=True, log=lambda *_: None)
+        except util.Busy:
+            pass
+
+    # ---- views ----
+    def view(self, q: dict | None = None) -> dict:
+        cfg = self.cfg()
+        st = store.load(cfg=cfg)
+        paths = sync.vault_paths(cfg)
+
+        tasks_all = todo.tasks(paths["todo"]) if paths else []
+        now = util.now()
+        today = now.date()
+        items = [{k: it.get(k) for k in ("id", "source", "title", "url", "when", "due", "status", "start", "end",
+                                          "all_day", "meta", "completed_at", "snoozed_until")}
+                 for it in st["items"].values() if it["status"] == "open" or it["source"] == "calendar"
+                 or (it["status"] == "done" and it.get("completed_at"))]
+        return {"mode": cfg["active_mode"], "lang": self.lang, "title": cfg["title"], "vault": cfg.get("vault"), "todo_note": cfg.get("todo_note"),
+                "sources": cfg["sources"], "sync": st["sync"], "job": self.job,
+                "today": today.isoformat(), "items": items,
+                "todos": [t for t in tasks_all if not t["done"]],
+                "done_recent": [t for t in tasks_all if t["status"] == "done" and (t.get("done_at") or "") >=
+                                (today - dt.timedelta(days=14)).isoformat()],
+                "top": planner.candidates(st, [t for t in tasks_all if not t["done"]], now)[:int(cfg["plan_size"]) * 3],
+                "plan": planner.mark_done([dict(e) for e in planner.get_plan(st, today)], st, tasks_all, today),
+                "review_due": self._review_due(st, today),
+                "ui": util.read_json(self._ui_path(), {}),
+                "settings": {k: cfg[k] for k in ("work_hours", "breaks", "default_est_min", "plan_size", "hotkey", "daily_dir",
+                                                 "holiday_country")},
+                "weekly_dir": cfg.get("weekly_dir") or "Weekly",
+                "holidays": self._holidays(cfg, today, q or {}),
+                "areas": sync.todo_areas(paths["todo"]) if paths else [],
+                "focus_today": (st.get("focus") or {}).get(today.isoformat(), []),
+                "suggestions": [s for s in st["suggestions"].values() if s["status"] == "new"]}
+
+    def _holidays(self, cfg, today: dt.date, q: dict) -> dict:
+        """7 days before last month's 1st .. end of next month; ?hol_from=&hol_to= (ISO) widen it, up to ~2 years."""
+        first = today.replace(day=1)
+        start = (first - dt.timedelta(days=1)).replace(day=1) - dt.timedelta(days=7)
+        end = (first + dt.timedelta(days=62)).replace(day=1) - dt.timedelta(days=1)
+        try:
+            start = min(start, dt.date.fromisoformat(q["hol_from"])) if q.get("hol_from") else start
+            end = max(end, dt.date.fromisoformat(q["hol_to"])) if q.get("hol_to") else end
+        except ValueError:
+            pass
+        start, end = max(start, today - dt.timedelta(days=750)), min(end, today + dt.timedelta(days=750))
+        return holidays.between(cfg.get("holiday_country"), start, end, self.lang)
+
+    @staticmethod
+    def _review_due(st: dict, today: dt.date) -> str | None:
+        """Monday-ish nudge: last week's review not written yet."""
+        last_mon = review.week_bounds(today)[0] - dt.timedelta(days=7)
+        return None if last_mon.isoformat() in (st.get("reviews") or {}) or today.weekday() > 2 else last_mon.isoformat()
+
+    def _tasks(self, cfg):
+        paths = sync.vault_paths(cfg)
+        return paths, (todo.tasks(paths["todo"]) if paths else [])
+
+    def _need_vault(self, cfg):
+        paths = sync.vault_paths(cfg)
+        if not paths:
+            raise ValueError(_t("no_vault"))
+        return paths
+
+    # ---- reads ----
+    def shutdown_view(self, q: dict) -> dict:
+        cfg = self.cfg()
+        paths, tasks_all = self._tasks(cfg)
+        day = dt.date.fromisoformat(q.get("day") or util.now().date().isoformat())
+        return {"ok": True, **review.day_summary(store.load(cfg=cfg), tasks_all, day)}
+
+    def review_view(self, q: dict) -> dict:
+        cfg = self.cfg()
+        _, tasks_all = self._tasks(cfg)
+        start = dt.date.fromisoformat(q["week"]) if q.get("week") else \
+            review.week_bounds(util.now().date())[0] - dt.timedelta(days=7)
+        start, end = review.week_bounds(start)
+        st = store.load(cfg=cfg)
+        return {"ok": True, **review.weekly(st, tasks_all, start, end), "written": (st.get("reviews") or {}).get(start.isoformat())}
+
+    def stats_view(self, q: dict) -> dict:
+        cfg = self.cfg()
+        paths, tasks_all = self._tasks(cfg)
+        st = store.load(cfg=cfg)
+        today = util.now().date()
+        okr_p = Path(cfg["vault"]) / cfg["okr_note"] if cfg.get("vault") and cfg.get("okr_note") else None
+        mon = review.week_bounds(today)[0]
+        return {"ok": True, **review.trends(st, tasks_all, today),
+                "okr": review.okr_progress(tasks_all, review.okr_labels(okr_p)),
+                "okr_note": cfg.get("okr_note"),
+                "time_week": review.timelog.totals(st, mon, today),
+                "time_last": review.timelog.totals(st, mon - dt.timedelta(days=7), mon - dt.timedelta(days=1)),
+                "time_30": review.timelog.totals(st, today - dt.timedelta(days=29), today)}
+
+    def quick(self, b: dict) -> dict:
+        cfg = self.cfg()
+        paths = sync.vault_paths(cfg)
+        return {"ok": True, **todo.parse_quick(b.get("text", ""), sync.todo_areas(paths["todo"]) if paths else [])}
+
+    # ---- actions ----
+    def start_sync(self, local: bool = False) -> dict:
+        with self.lock:
+            if self.job["running"]:
+                return {"ok": False, "error": _t("sync_running")}
+            self.job = {"running": True, "log": [], "error": None, "finished": None}
+        cfg = self.cfg()
+
+        def work():
+            try:
+                sync.run(cfg, only=list(sync.LOCAL) if local else None, log=self.job["log"].append)
+            except util.Busy:
+                self.job["error"] = _t("other_sync")
+            except Exception as e:  # noqa: BLE001
+                self.job["error"] = f"{type(e).__name__}: {e}"
+            finally:
+                self.job.update(running=False, finished=util.iso())
+        threading.Thread(target=work, daemon=True).start()
+        return {"ok": True}
+
+    def todo_add(self, b: dict) -> dict:
+        """Fields from the form; anything left blank is read from the text itself ("tomorrow 3pm report #Work !high")."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        q = todo.parse_quick(b.get("text", ""), sync.todo_areas(paths["todo"]))
+        due = todo.parse_due(b["due"]) if b.get("due") else q["due"]
+        recur = todo.normalize_recur(b["recur"]) if b.get("recur") else q["recur"]
+        if b.get("recur") and not recur:
+            raise ValueError(_t("bad_recur", t=b["recur"]))
+        start = todo.parse_due(b["start"]) if b.get("start") else q["start"]
+        with store.edit_lock():  # TODO.md: the sync writes it too (board checkboxes)
+            where = todo.add(paths["todo"], q["text"] or b.get("text", ""), due, b.get("area") or q["area"],
+                             b.get("url") or None, b.get("priority") or q["priority"], inbox=cfg["todo_inbox_heading"],
+                             tag=cfg.get("todo_tag"), recur=recur, start=start,
+                             est=int(b["est"]) if b.get("est") else q["est"], time=q["time"], someday=q["someday"],
+                             park=bool(b.get("park")))
+        self._rewrite(cfg)
+        return {"ok": True, "where": where, "due": due, "text": q["text"], "recur": recur}
+
+    def todo_update(self, b: dict) -> dict:
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        kw = {}
+        for k in ("due", "start"):
+            if k in b:
+                kw[k] = todo.parse_due(b[k]) if b[k] else None
+        if "priority" in b:
+            kw["priority"] = b["priority"] or None
+        for k in ("someday", "park", "waiting"):
+            if k in b:
+                kw[k] = bool(b[k])
+        if b.get("text"):
+            kw["text"] = b["text"]
+        with store.edit_lock():
+            new = todo.update(paths["todo"], b["id"], status=b.get("status"), **kw)
+        self._rewrite(cfg)
+        return {"ok": new is not None, "id": new}
+
+    def todo_child(self, b: dict) -> dict:
+        """Split: a first small step under the task."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        with store.edit_lock():
+            new = todo.add_child(paths["todo"], b["id"], b.get("text", ""))
+        self._rewrite(cfg)
+        return {"ok": new is not None, "id": new}
+
+    def focus_log(self, b: dict) -> dict:
+        """One focus session (start / end as HH:MM today), kept 14 days and listed in the daily note."""
+        cfg = self.cfg()
+        today = util.now().date()
+        e = {"title": str(b.get("title") or "")[:200], "start": str(b.get("start") or "")[:5], "end": str(b.get("end") or "")[:5],
+             "min": max(0, int(b.get("min") or 0)), "result": b.get("result") if b.get("result") in ("done", "split", "stop") else "stop"}
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            log = st.setdefault("focus", {})
+            log.setdefault(today.isoformat(), []).append(e)
+            for d in [d for d in log if d < (today - dt.timedelta(days=14)).isoformat()]:
+                del log[d]
+            day_log = log[today.isoformat()]
+            store.save(st, cfg=cfg)
+        paths = sync.vault_paths(cfg)
+        if paths and paths.get("daily"):
+            mark = {"done": " ✅", "split": " ✂️", "stop": ""}
+            lines = [f"- {x['start']}–{x['end']} · {_t('min_n', n=x['min'])} · {x['title']}{mark[x['result']]}" for x in day_log]
+            obsidian.write_block(paths["daily"] / f"{today}.md", today, lines, _t("focus_heading"), key="focus", at_end=True)
+        return {"ok": True, "today_min": sum(x["min"] for x in day_log)}
+
+    def focus_end(self, b: dict) -> dict:
+        """The timer the person started ran out: one desktop notice, in case the window is hidden."""
+        notify.send(_t("focus_end_t"), _t("focus_end_b", t=str(b.get("title") or "")[:80]))
+        return {"ok": True}
+
+    def snooze(self, b: dict) -> dict:
+        cfg = self.cfg()
+        until = todo.parse_due(b["until"]) if b.get("until") else None
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            ok = merge.snooze(st["items"], b["id"], until)
+            store.save(st, cfg=cfg)
+        self._rewrite(cfg)
+        return {"ok": ok, "until": until}
+
+    def plan_save(self, b: dict) -> dict:
+        """Today's plan: entries in the order given, fitted into free time, written to the daily note."""
+        cfg = self.cfg()
+        now = util.now()
+        entries = [{"ref": e["ref"], "kind": e["kind"], "title": e["title"], "url": e.get("url"),
+                    "source": e.get("source"), "est": int(e.get("est") or cfg["default_est_min"]),
+                    "time": e.get("time")} for e in b.get("entries", [])]
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            entries = planner.timebox(entries, obsidian.events_on(st["items"], now.date()),
+                                      work_hours=cfg["work_hours"], breaks=cfg["breaks"], now=now,
+                                      default_est=int(cfg["default_est_min"])) if b.get("timebox", True) else entries
+            planner.set_plan(st, now.date(), entries)
+            store.save(st, cfg=cfg)
+        self._rewrite(cfg)
+        return {"ok": True, "entries": entries, "unplaced": [e["title"] for e in entries if not e.get("start")]}
+
+    def shutdown_write(self, b: dict) -> dict:
+        """Evening wrap-up: move what is left to the chosen day, then write the summary into the daily note."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        today = util.now().date()
+        moved = []
+        for m in b.get("moves", []):
+            to = todo.parse_due(m.get("to") or "tomorrow")
+            if m["kind"] == "todo":
+                with store.edit_lock():
+                    ok = todo.update(paths["todo"], m["ref"], due=to)
+                if ok:
+                    moved.append(f"{m['title']} → {to}")
+            else:
+                with store.edit_lock():
+                    st = store.load(cfg=cfg)
+                    if merge.snooze(st["items"], m["ref"], to):
+                        moved.append(f"{m['title']} → {to}")
+                    store.save(st, cfg=cfg)
+        tasks_all = todo.tasks(paths["todo"])
+        s = review.day_summary(store.load(cfg=cfg), tasks_all, today)
+        lines = review.shutdown_lines(s, moved)
+        if (note := str(b.get("reflection") or "").strip()):
+            lines += [_t("sd_reflect")] + [f"\t- {x.strip()}" for x in note.splitlines() if x.strip()][:20]
+        files = []
+        if paths.get("daily"):
+            daily = paths["daily"] / f"{today}.md"
+            before_t = daily.read_text(encoding="utf-8") if daily.exists() else None
+            obsidian.write_block(daily, today, lines, _t("shutdown_heading"), key="shutdown", at_end=True)
+            files = [(str(daily), before_t, daily.read_text(encoding="utf-8"))]
+        self._rewrite(cfg)
+        return {"ok": True, "lines": lines, "note": f"{cfg.get('daily_dir')}/{today}.md" if paths.get("daily") else None,
+                "_files": files}
+
+    def review_write(self, b: dict) -> dict:
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        start, end = review.week_bounds(dt.date.fromisoformat(b["week"]))
+        _, tasks_all = self._tasks(cfg)
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            w = review.weekly(st, tasks_all, start, end)
+            y, wk, _ = start.isocalendar()
+            note = Path(cfg["vault"]) / (cfg.get("weekly_dir") or "Weekly") / f"{y}-W{wk:02d}.md"
+            before_t = note.read_text(encoding="utf-8") if note.exists() else None
+            if not note.exists():
+                util.write_atomic(note, f"# {y}-W{wk:02d}\n")
+            obsidian.write_block(note, start, review.weekly_lines(w), _t("review_heading"), key="review", at_end=True)
+            files = [(str(note), before_t, note.read_text(encoding="utf-8"))]
+            st.setdefault("reviews", {})[start.isoformat()] = {"at": util.iso(), "note": str(note.relative_to(cfg["vault"]))}
+            store.save(st, cfg=cfg)
+        return {"ok": True, "note": str(note.relative_to(cfg["vault"])), "_files": files}
+
+    def todo_done(self, b: dict) -> dict:
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        with store.edit_lock():
+            ok = todo.complete(paths["todo"], b["id"])
+        self._rewrite(cfg)
+        return {"ok": ok}
+
+    def item(self, b: dict) -> dict:
+        cfg = self.cfg()
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            ok = merge.dismiss(st["items"], b["id"]) if b.get("action") == "dismiss" else \
+                merge.undismiss(st["items"], b["id"])
+            store.save(st, cfg=cfg)
+        self._rewrite(cfg)
+        return {"ok": ok}
+
+    def suggestion(self, b: dict) -> dict:
+        cfg = self.cfg()
+        paths = self._need_vault(cfg) if b.get("action") == "adopt" else None
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            s = st["suggestions"].get(b["id"])
+            if not s or s["status"] != "new":
+                return {"ok": False}
+            if paths:
+                todo.add(paths["todo"], b.get("text") or s["text"],
+                         todo.parse_due(b["due"]) if b.get("due") else s.get("due"), s.get("area"), s.get("url"),
+                         inbox=cfg["todo_inbox_heading"], tag=cfg.get("todo_tag"))
+                s.update(status="adopted", decided_at=util.iso())
+            else:
+                s.update(status="ignored", decided_at=util.iso())
+            store.save(st, cfg=cfg)
+        self._rewrite(cfg)
+        return {"ok": True}
+
+    @staticmethod
+    def _ui_path() -> Path:
+        return config.state_dir() / "ui.json"
+
+    def ui(self, b: dict) -> dict:
+        """Window preferences (theme, calendar view, folded nav groups), kept on this PC."""
+        with self.ui_lock:  # handler threads run in parallel
+            cur = util.read_json(self._ui_path(), {})
+            cur.update({k: v for k, v in b.items() if k in ("theme", "cal", "folded", "page", "tfold", "auto_local")})
+            util.write_json(self._ui_path(), cur)
+        return {"ok": True, "ui": cur}
+
+    def to_todo(self, b: dict) -> dict:
+        """A mail / PR / ticket / project line becomes my own task (with its link and due date)."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        st = store.load(cfg=cfg)
+        it = st["items"].get(b["id"])
+        if not it:
+            return {"ok": False, "error": _t("no_item")}
+        title = b.get("text") or review.label(it)
+        due = todo.parse_due(b["due"]) if b.get("due") else (it.get("due") or "")[:10] or None
+        with store.edit_lock():
+            where = todo.add(paths["todo"], title, due, b.get("area") or None, it.get("url"), None,
+                             inbox=cfg["todo_inbox_heading"], tag=cfg.get("todo_tag"))
+        self._rewrite(cfg)
+        return {"ok": True, "where": where, "due": due}
+
+    def settings_view(self, q: dict) -> dict:
+        from . import autostart  # noqa: PLC0415
+        work, home = config.load(mode="work", lang_=self.lang), config.load(mode="home", lang_=self.lang)
+        hv = home.get("vault")
+        cd = Path(home["claude_config_dir"]) if home.get("claude_config_dir") else None
+        return {"ok": True, "autostart": autostart.enabled(), "hotkey": self.cfg()["hotkey"], "lang": self.lang,
+                "lang_saved": config.lang(config.load_raw()),
+                "home": {"ready": bool(hv and Path(hv).is_dir() and hv != work.get("vault")), "vault": hv,
+                         "claude_dir": str(cd) if cd else None,
+                         "logged_in": bool(cd and ((cd / ".credentials.json").exists() or (cd / ".claude.json").exists())),
+                         "emails": home.get("my_emails") or [],
+                         "login_cmd": f"CLAUDE_CONFIG_DIR={cd} claude auth login" if cd else None}}
+
+    def settings_save(self, b: dict) -> dict:
+        from . import autostart, hotkey, private  # noqa: PLC0415
+        out = {"ok": True}
+        if "autostart" in b:
+            out["autostart"] = autostart.set(bool(b["autostart"]))
+        if b.get("hotkey"):
+            out["hotkey"] = hotkey.install(self.cfg()["hotkey"])
+        if b.get("home_setup"):
+            h = b["home_setup"]
+            r = private.setup(Path(h.get("folder") or private.default_dir()).expanduser(),
+                              [e.strip() for e in (h.get("emails") or "").split(",") if e.strip()] or None,
+                              Path(h["claude_dir"]).expanduser() if h.get("claude_dir") else None)
+            out["home"] = {"folder": str(r["folder"]), "added": r["added"]}
+        if "auto_local" in b:
+            self.ui({"auto_local": bool(b["auto_local"])})
+        if isinstance(b.get("source"), dict):  # Settings > Sources switch
+            name, on = str(b["source"].get("name", "")), bool(b["source"].get("on"))
+            if name not in self.cfg()["sources"]:
+                raise ValueError(f"unknown source {name!r}")
+            raw = config.load_raw()
+            raw.setdefault("sources", {})[name] = on
+            util.write_atomic(config.config_path(), json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
+            out["source"] = {name: on}
+        if "holiday_country" in b:
+            out["holiday_country"] = self._save_holiday_country(b["holiday_country"])
+        if b.get("lang"):
+            config.set_lang(b["lang"])
+            if b.get("first") and not self.lang:  # first-run choice applies now; later changes on restart
+                self.lang = b["lang"]
+            out["restart"] = b["lang"] != self.lang
+        return out
+
+    def _save_holiday_country(self, v) -> str | None:
+        """'' / None = none, 'auto' = follow the language, else a country code the holidays package knows."""
+        v = (v or "").strip().upper()
+        if v and v != "AUTO" and (len(v) != 2 or v not in holidays.supported()):
+            raise ValueError(f"unknown holiday country {v!r}")
+        raw = config.load_raw()
+        if v == "AUTO":
+            raw.pop("holiday_country", None)
+        else:
+            raw["holiday_country"] = v or None
+        util.write_atomic(config.config_path(), json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
+        return config.holiday_auto(self.lang) if v == "AUTO" else (v or None)
+
+    def on_open(self):
+        """First page load: free sources once (GitHub, projects, running), unless turned off."""
+        if self.started:
+            return
+        self.started = True
+        if util.read_json(self._ui_path(), {}).get("auto_local", True) and self.cfg()["active_mode"] == "work":
+            self.start_sync(local=True)
+
+    def set_mode(self, b: dict) -> dict:
+        if b.get("mode") not in config.MODES:
+            return {"ok": False}
+        self.mode = b["mode"]
+        if b.get("default"):
+            raw = config.load_raw()
+            raw["mode"] = self.mode
+            config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
+        return {"ok": True}
+
+    def parse_due(self, b: dict) -> dict:
+        try:
+            return {"ok": True, "due": todo.parse_due(b.get("due"))}
+        except ValueError as e:
+            return {"ok": False, "error": str(e)}
+
+
+def handler(app: App):
+    routes = {"/api/sync": lambda b: app.start_sync(bool(b.get("local"))), "/api/todo/add": app.todo_add,
+              "/api/todo/done": app.todo_done, "/api/todo/update": app.todo_update, "/api/item": app.item,
+              "/api/item/snooze": app.snooze, "/api/suggestion": app.suggestion, "/api/mode": app.set_mode,
+              "/api/due": app.parse_due, "/api/quick": app.quick, "/api/plan": app.plan_save,
+              "/api/shutdown": app.shutdown_write, "/api/review": app.review_write, "/api/ui": app.ui,
+              "/api/undo": app.undo, "/api/item/todo": app.to_todo, "/api/settings": app.settings_save,
+              "/api/todo/child": app.todo_child, "/api/focus": app.focus_log, "/api/focus/end": app.focus_end,
+              "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}}
+    undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
+                "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
+                "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child"}
+    gets = {"/api/view": app.view, "/api/shutdown": app.shutdown_view, "/api/review": app.review_view,
+            "/api/stats": app.stats_view, "/api/ping": lambda q: {"ok": True, "mode": app.mode},
+            "/api/settings": app.settings_view}
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, body, ctype="application/json; charset=utf-8"):
+            data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _authed(self) -> bool:
+            return secrets.compare_digest(self.headers.get("X-Token", ""), app.token)
+
+        def _host_ok(self) -> bool:
+            """DNS rebinding: a page on evil.example resolved to 127.0.0.1 still sends its own Host."""
+            port = self.server.server_address[1]
+            return self.headers.get("Host", "") in (f"127.0.0.1:{port}", f"localhost:{port}", f"{WINDOW_HOST}:{port}")
+
+        def _fail(self, e: Exception):
+            if isinstance(e, util.Busy):
+                return self._send(409, {"ok": False, "error": _t("busy")})
+            if isinstance(e, (ValueError, KeyError, OSError, RuntimeError)):
+                return self._send(400, {"ok": False, "error": str(e)})
+            return self._send(500, {"ok": False, "error": f"{type(e).__name__}: {e}"[:300]})
+
+        def do_GET(self):
+            from urllib.parse import parse_qsl, urlsplit  # noqa: PLC0415
+            if not self._host_ok():
+                return self._send(403, {"error": "host"})
+            u = urlsplit(self.path)
+            if u.path == "/" or u.path == "/index.html":
+                return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path in ("/icon.svg", "/favicon.ico"):
+                return self._send(200, (WEB / "icon.svg").read_bytes(), "image/svg+xml")
+            if u.path == "/jua.woff2":  # title font (SIL OFL, see web/Jua-OFL.txt)
+                return self._send(200, (WEB / "jua.woff2").read_bytes(), "font/woff2")
+            if not self._authed():
+                return self._send(403, {"error": "token"})
+            app.last_beat = time.time()
+            if u.path == "/api/view":
+                app.on_open()
+            fn = gets.get(u.path)
+            if not fn:
+                return self._send(404, {"error": "not found"})
+            try:
+                return self._send(200, fn(dict(parse_qsl(u.query))))
+            except Exception as e:  # noqa: BLE001 - always answer in JSON, never drop the connection
+                return self._fail(e)
+
+        def do_POST(self):
+            if not self._host_ok():
+                return self._send(403, {"error": "host"})
+            n = int(self.headers.get("Content-Length") or 0)
+            if self.path == "/api/hello":
+                try:
+                    res = app.hello(json.loads(self.rfile.read(n) or b"{}"))
+                except (ValueError, AttributeError):  # not JSON / not an object
+                    res = None
+                return self._send(200, res) if res else self._send(403, {"error": "nonce"})
+            if not self._authed():
+                return self._send(403, {"error": "token"})
+            app.last_beat = time.time()
+            fn = routes.get(self.path)
+            if not fn:
+                return self._send(404, {"error": "not found"})
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}")
+                before = app.snap() if self.path in undoable else None
+                res = fn(body)
+                files = res.pop("_files", None) if isinstance(res, dict) else None
+                if before is not None and res.get("ok", True):
+                    app.record(before, _t(undoable[self.path]), files)
+                    res["undo"] = _t(undoable[self.path])
+                return self._send(200, res)
+            except Exception as e:  # noqa: BLE001 - always answer in JSON, never drop the connection
+                return self._fail(e)
+    return H
+
+
+def browser() -> list[str] | None:
+    cands = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge"]
+    if sys.platform == "win32":
+        import os  # noqa: PLC0415
+        for base in (os.environ.get("PROGRAMFILES(X86)"), os.environ.get("PROGRAMFILES"), os.environ.get("LOCALAPPDATA")):
+            for rel in ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe"):
+                if base and Path(base, rel).exists():
+                    return [str(Path(base, rel))]
+    for c in cands:
+        if (p := shutil.which(c)):
+            return [p]
+    return None
+
+
+def _discovery(mode: str) -> Path:
+    return config.state_dir() / f"app-{mode}.json"
+
+
+# Chrome names an --app window after the URL's host (WM_CLASS "127.0.0.1") and ignores --class, so GNOME
+# could not tie the window to dopa.desktop. *.localhost always resolves to loopback in Chrome / Edge.
+WINDOW_HOST = "dopa.localhost"
+
+
+def _takes_window_host(port: int) -> bool:
+    """A server from an older build answers 403 to the dopa.localhost Host; open that one by IP."""
+    import urllib.error  # noqa: PLC0415
+    import urllib.request  # noqa: PLC0415
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/icon.svg", headers={"Host": f"{WINDOW_HOST}:{port}"})
+    try:
+        with urllib.request.urlopen(req, timeout=1.5):  # noqa: S310 - loopback only
+            return True
+    except (OSError, ValueError):
+        return False
+
+
+def _window(url: str, size: str = "1280,860", by_name: bool = True):
+    if sys.platform.startswith("linux") and by_name:
+        url = url.replace("http://127.0.0.1:", f"http://{WINDOW_HOST}:", 1)
+    b = browser()
+    if not b:
+        webbrowser.open(url)
+        return
+    profile = config.state_dir() / "app-window"
+    subprocess.Popen([*b, f"--app={url}", f"--user-data-dir={profile}", f"--window-size={size}",
+                      "--no-first-run", "--no-default-browser-check"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _post(d: dict, path: str, body: dict | None = None) -> dict:
+    import urllib.request  # noqa: PLC0415
+    req = urllib.request.Request(f"http://127.0.0.1:{d['port']}{path}", data=json.dumps(body or {}).encode(),
+                                 headers={"X-Token": d["token"], "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=1.5) as r:  # noqa: S310 - loopback only
+        return json.loads(r.read())
+
+
+def _remote_nonce(d: dict) -> str | None:
+    """A fresh window nonce from the app already running (its token is in the 0600 discovery file)."""
+    try:
+        return _post(d, "/api/nonce").get("nonce")
+    except (OSError, ValueError):
+        return None
+
+
+def running(mode: str) -> dict | None:
+    """The app already serving this mode on this PC, if it answers."""
+    import urllib.request  # noqa: PLC0415
+    d = util.read_json(_discovery(mode), None)
+    if not d:
+        return None
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{d['port']}/api/ping", headers={"X-Token": d["token"]})
+        with urllib.request.urlopen(req, timeout=1.5) as r:  # noqa: S310 - loopback only
+            return d if json.loads(r.read()).get("ok") else None
+    except (OSError, ValueError):
+        return None
+
+
+QUICK_SIZE = "620,250"
+
+
+def run(mode: str | None = None, open_window: bool = True, port: int = 0, quick: bool = False):
+    mode = mode or config.load()["mode"]
+    if open_window and (d := running(mode)) and (n := _remote_nonce(d)):  # one server per mode: another window
+        _window(f"http://127.0.0.1:{d['port']}/#n={n}" + ("&quick" if quick else ""),
+                QUICK_SIZE if quick else "1280,860", by_name=_takes_window_host(d["port"]))
+        return
+    app = App(mode)
+    srv = ThreadingHTTPServer(("127.0.0.1", port), handler(app))
+    url = f"http://127.0.0.1:{srv.server_address[1]}/"
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    disc = _discovery(mode)
+    util.write_json(disc, {"port": srv.server_address[1], "token": app.token, "pid": os.getpid()}, mode=0o600)
+    if open_window:
+        _window(f"{url}#n={app.new_nonce()}" + ("&quick" if quick else ""), QUICK_SIZE if quick else "1280,860")
+        print(f"Dopa: {url}", flush=True)
+    else:  # no window: the one-time link goes to this terminal only
+        print(f"Dopa: {url}#n={app.new_nonce()}", flush=True)
+    try:
+        while time.time() - app.last_beat < 90 or app.job["running"]:  # window closed: no heartbeat
+            time.sleep(2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if (util.read_json(disc, {}) or {}).get("pid") == os.getpid():
+            disc.unlink(missing_ok=True)
+    srv.shutdown()

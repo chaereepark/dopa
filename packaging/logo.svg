@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140" width="400" height="140" role="img" aria-label="dopa">
+  <!-- a small dopamine ring with a face, holding up its reward star -->
+  <g transform="translate(18 10)">
+<defs><clipPath id="top"><rect x="-10" y="0" width="130" height="70"/></clipPath></defs>
+    <!-- reward star on a stick, held up by the right arm -->
+    <rect x="106" y="22" width="5" height="56" rx="2.5" fill="#8a94a8"/>
+    <path d="M108.5 2l5.5 11 12 2-8.7 8.4 2 12-10.8-5.6-10.8 5.6 2-12L91 15l12-2z" fill="#98e2a0"/>
+    <path d="M103.5 18.5l4 4 7-7.5" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- feet -->
+    <rect x="24" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
+    <rect x="60" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
+    <!-- arms -->
+    <path d="M6 76 Q-6 84 0 96" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M96 66 Q104 60 107 52" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <!-- antenna: the amine chain -->
+    <rect x="50" y="16" width="4" height="18" rx="2" fill="#4a5468"/>
+    <circle cx="52" cy="14" r="6" fill="#ff8fab"/>
+    <!-- body: the dopamine ring, lighter on top -->
+    <path d="M10 74L31 36H73L94 74L73 112H31Z" fill="#f2b632" stroke="#f2b632" stroke-width="14" stroke-linejoin="round"/>
+    <g clip-path="url(#top)"><path d="M10 74L31 36H73L94 74L73 112H31Z" fill="#ffcf55" stroke="#ffcf55" stroke-width="14" stroke-linejoin="round"/></g>
+    <!-- belly: today's checkboxes -->
+    <rect x="24" y="94" width="56" height="12" rx="6" fill="#d99a1e"/>
+    <rect x="30" y="97" width="6" height="6" rx="1.5" fill="#98e2a0"/>
+    <rect x="41" y="97" width="6" height="6" rx="1.5" fill="#98e2a0"/>
+    <rect x="52" y="97" width="6" height="6" rx="1.5" fill="#fff3cf"/>
+    <!-- face -->
+    <ellipse cx="36" cy="60" rx="7" ry="9" fill="#1f2430"/>
+    <ellipse cx="68" cy="60" rx="7" ry="9" fill="#1f2430"/>
+    <circle cx="38.5" cy="56.5" r="2.6" fill="#ffffff"/>
+    <circle cx="70.5" cy="56.5" r="2.6" fill="#ffffff"/>
+    <ellipse cx="23" cy="76" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
+    <ellipse cx="81" cy="76" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
+    <path d="M45 74 Q52 82 59 74" stroke="#1f2430" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  </g>
+  <text x="172" y="88" font-family="ui-rounded, 'Nunito', 'Varela Round', ui-monospace, 'DejaVu Sans Mono', Menlo, monospace"
+        font-size="50" font-weight="800" fill="#e0a21c">do<tspan fill="#5cc98a">pa</tspan></text>
+</svg>

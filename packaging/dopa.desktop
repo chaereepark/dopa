@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Dopa
+Comment=ADHD-friendly work board: what to do now, plan, calendar, reviews
+Exec=dopa
+Icon=dopa
+Terminal=false
+StartupWMClass=dopa.localhost
+Categories=Office;Utility;
+Actions=quick;sync;
+
+[Desktop Action quick]
+Name=빠른 추가
+Exec=dopa quick
+
+[Desktop Action sync]
+Name=동기화
+Exec=dopa sync

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.AppImage
+src/dopa/_build.py
