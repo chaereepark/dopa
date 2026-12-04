@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
-  <!-- phone / store icon: the buddy from icon.svg without the arms and star, centred for launcher masks (Android adaptive icon foreground, 108 canvas, 66 safe zone) -->
-  <g transform="translate(54 57) scale(0.72) translate(-52 -70)">
+  <!-- phone / store icon: the buddy from icon.svg, body centred and larger, star pulled in so launcher masks keep it
+       (Android adaptive icon foreground: 108 canvas, about 72 visible) -->
+  <g transform="translate(54 57) scale(0.66) translate(-52 -67)">
 <defs><clipPath id="top"><rect x="-10" y="0" width="130" height="70"/></clipPath></defs>
+    <!-- reward star on a stick, held up by the right arm -->
+    <rect x="94" y="30" width="5" height="40" rx="2.5" fill="#8a94a8" transform="rotate(12 96 60)"/>
+    <g transform="translate(90 28) scale(0.78) translate(-108.5 -19)"><path d="M108.5 2l5.5 11 12 2-8.7 8.4 2 12-10.8-5.6-10.8 5.6 2-12L91 15l12-2z" fill="#98e2a0"/><path d="M103.5 18.5l4 4 7-7.5" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
     <!-- feet -->
     <rect x="24" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
     <rect x="60" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
+    <!-- arms -->
+    <path d="M10 78 Q2 86 6 96" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M94 70 Q100 66 101 58" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
     <!-- antenna: the amine chain -->
     <rect x="50" y="16" width="4" height="18" rx="2" fill="#4a5468"/>
     <circle cx="52" cy="14" r="6" fill="#ff8fab"/>
@@ -24,4 +31,5 @@
     <ellipse cx="23" cy="76" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
     <ellipse cx="81" cy="76" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
     <path d="M45 74 Q52 82 59 74" stroke="#1f2430" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-  </g></svg>
+  </g>
+</svg>
