@@ -15,6 +15,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 - Top bar: the theme button is gone (Settings → Theme); the Dopa logo opens Settings. On narrow screens "More" reads "Less" while open.
 - Phone: the page list is a drawer opened from the logo (☰), instead of the sliding tab row.
 - Mail and Slack pages: open rows by kind, Later (snoozed) and Handled (last two weeks) with Undo.
+- Calendar on the phone: each task shows once (the first sync no longer re-adds tasks the vault already has), a day lists all-day items then by time, late tasks get a thin outline instead of a side stripe, 44 px buttons, month bars readable in dark mode, out-of-month days muted, "tap a day" hint instead of "drag", an empty-week note, and the year beside a week outside this year.
 - Focus page: Pomodoro rounds (25/50 min) with automatic breaks (every 4th long), today's sessions and the last 7 days.
 - Calendar month view: the title and note no longer squeeze the grid; holiday names no longer break the day number;
   on a phone, events are colour bars and a tap opens that week.
