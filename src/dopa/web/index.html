@@ -395,6 +395,7 @@ main{container-type:inline-size}
   /* the page list is a drawer: the logo opens it */
   nav{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(280px,82vw);background:var(--bg);border-right:1px solid var(--line);
     padding:calc(14px + env(safe-area-inset-top)) 10px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .18s ease;box-shadow:none}
+  nav{display:block;border-bottom:0}nav button{width:100%;flex:initial}
   body.navopen nav{transform:none;box-shadow:0 0 40px rgb(0 0 0/.22)}
   body.navopen #navbg{display:block;position:fixed;inset:0;z-index:39;background:rgb(0 0 0/.28)}
   .bar{flex-wrap:wrap}.bar h1{flex:1 1 auto}#title,#last{display:none}

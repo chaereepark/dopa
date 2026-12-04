@@ -5,6 +5,9 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Phone: the ☰ page drawer lists its pages one per row again (it had kept the old horizontal tab layout).
+- Phone: Settings redesigned as grouped lists: sync status card, repository radio list with an inline confirm, collapsed advanced options, segmented theme control.
+
 - First public release.
 - Android app (`Dopa.apk`, sideload): the same board on the phone, syncing the vault files through the GitHub API.
 - Android: Settings lists the repositories you gave Dopa and switches the vault with two taps, without signing in again; switching clears the phone's copy instead of carrying the old vault's tasks over. The sign-in survives two syncs refreshing it at once.
