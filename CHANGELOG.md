@@ -5,6 +5,8 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Android: `Dopa.apk` 43.4 MB → 22.7 MB: 64-bit ARM only (the Play bundle keeps x86_64 too; 22.7 → 19.2 MB), R8 shrinking, a phone-only `holidays` with 14 countries (KR, US, JP, CN, TW, HK, SG, GB, DE, FR, CA, AU, IN, VN), and no SQLite library.
+
 - Header logo: the buddy (no antenna) holding up a checklist note, larger on the phone (52 px).
 
 - Settings: colour choice next to the theme: honey yellow + charcoal (default), green + charcoal, mono; the focus-timer choices are now kept between launches.
