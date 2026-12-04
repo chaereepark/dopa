@@ -24,6 +24,9 @@ class FakeGitHub:
         self.big: set[str] = set()          # paths the contents API answers without a body (> 1 MB)
         self.race = None                    # files another PC pushes just before our next ref update
         self.push = True
+        self.tokens = {"tok"}               # accepted bearer tokens
+        self.pending = 2                    # device flow: polls before the user approves
+        self.refresh = None
         srv = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.srv, self.url = srv, f"http://127.0.0.1:{srv.server_address[1]}"
@@ -61,7 +64,29 @@ class FakeGitHub:
             def _route(self, method):
                 u = urlsplit(self.path)
                 gh.calls.append(f"{method} {u.path}")
-                assert self.headers["Authorization"] == "Bearer tok"
+                q = {k: v[0] for k, v in parse_qs(u.query).items()}
+                if u.path == "/login/device/code":
+                    return self._send(200, {"device_code": "dc", "user_code": "WDJB-MJHT", "interval": 0, "expires_in": 60,
+                                            "verification_uri": f"{gh.url}/login/device"})
+                if u.path == "/login/oauth/access_token":
+                    if q["grant_type"] == "refresh_token":
+                        if q["refresh_token"] != gh.refresh:
+                            return self._send(200, {"error": "bad_refresh_token"})
+                    elif gh.pending > 0:
+                        gh.pending -= 1
+                        return self._send(200, {"error": "authorization_pending"})
+                    n = len(gh.tokens)
+                    gh.tokens.add(f"ghu_{n}")
+                    gh.refresh = f"ghr_{n}"
+                    return self._send(200, {"access_token": f"ghu_{n}", "refresh_token": gh.refresh, "expires_in": 28800,
+                                            "refresh_token_expires_in": 15897600, "token_type": "bearer"})
+                if self.headers["Authorization"].removeprefix("Bearer ") not in gh.tokens:
+                    return self._send(401, {"message": "Bad credentials"})
+                if u.path == "/user/installations":
+                    return self._send(200, {"installations": [{"id": 1}]})
+                if u.path == "/user/installations/1/repositories":
+                    return self._send(200, {"repositories": [{"full_name": "me/vault", "default_branch": "main",
+                                                              "permissions": {"push": True}}]})
                 p = u.path.removeprefix("/repos/me/vault")
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"null")
                 if p == "":
@@ -287,3 +312,34 @@ def test_merge3_matches_git_merge_file():
         o, a, b = "".join(base), edit(base), edit(base)
         r = gitmerge._git_merge_file(o, a, b)  # noqa: SLF001
         assert merge3.merge(o, a, b) == (r.stdout.decode(), min(r.returncode, 127)), (o, a, b)
+
+
+def test_sign_in_with_github_then_pick_the_repository(tmp_path, monkeypatch, gh):
+    import time
+    monkeypatch.setenv("DOPA_MOBILE", "1")
+    monkeypatch.setenv("DOPA_GITHUB_CLIENT_ID", "Iv1.test")
+    monkeypatch.setattr(mobile, "API", gh.url)
+    monkeypatch.setattr(mobile, "LOGIN", gh.url)
+    raw = config.load_raw()
+    raw.update(vault=str(tmp_path / "pv"))
+    config.save(raw)
+    assert mobile.public()["can_sign_in"] and not mobile.public()["ready"]
+    shown = mobile.login_start()
+    assert shown["user_code"] == "WDJB-MJHT" and "device_code" not in shown and "device_code" not in mobile.public()["login"]
+    for _ in range(100):
+        if mobile.public()["login"]["state"] != "pending":
+            break
+        time.sleep(0.05)
+    p = mobile.public()
+    assert p["login"]["state"] == "done" and p["signed_in"] and p["login"]["repos"] == [
+        {"repo": "me/vault", "branch": "main", "private": None}]
+    mobile.setup({"repo": "me/vault", "branch": "main"})              # tapping the repository: no token typed
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    assert (tmp_path / "pv" / "TODO.md").read_text(encoding="utf-8") == TODO
+    assert mobile.public()["ready"] and mobile.public()["login"]["state"] == "idle"
+    s = mobile.settings()                                              # 8 h later: refreshed, the new pair kept
+    s["oauth"]["exp"] = time.time() - 1
+    mobile._save(s)
+    old = s["oauth"]["refresh"]
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    assert mobile.settings()["oauth"]["refresh"] == gh.refresh != old

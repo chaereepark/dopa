@@ -18,6 +18,11 @@ from pathlib import Path
 from . import config, util
 
 API = "https://api.github.com"
+LOGIN = "https://github.com"
+# The public "Dopa" GitHub App: sign-in on the phone without making a token by hand (device flow, no secret).
+# Its client id is public by design; DOPA_GITHUB_CLIENT_ID points a fork at its own app.
+APP_CLIENT_ID = ""
+APP_SLUG = "dopa"
 STATE = ".workboard/state.json"
 SYNC = threading.Lock()   # one sync at a time
 WRITE = threading.Lock()  # held by each app edit, and by a sync while it writes the vault
@@ -38,15 +43,141 @@ def settings() -> dict:
 def public(s: dict | None = None) -> dict:
     """What the page may see (never the token)."""
     s = settings() if s is None else s
-    return {"ready": bool(s.get("repo") and s.get("token")), "repo": s.get("repo"), "branch": s.get("branch") or "main",
-            "prefix": s.get("prefix") or "", "last": s.get("last"), "error": s.get("error"),
-            "conflicts": s.get("conflicts") or []}
+    return {"ready": bool(s.get("repo") and (s.get("token") or s.get("oauth"))), "repo": s.get("repo"),
+            "branch": s.get("branch") or "main", "prefix": s.get("prefix") or "", "last": s.get("last"),
+            "error": s.get("error"), "conflicts": s.get("conflicts") or [], "signed_in": bool(s.get("oauth")),
+            "can_sign_in": bool(client_id()), "install_url": f"{LOGIN}/apps/{APP_SLUG}/installations/new",
+            "login": {k: v for k, v in _login.items() if k != "device_code"}}
 
 
 class ApiError(RuntimeError):
     def __init__(self, code: int, msg: str):
         super().__init__(f"GitHub {code}: {msg}")
         self.code = code
+
+
+def _http(method: str, url: str, body: dict | None = None, token: str | None = None) -> dict | list | None:
+    """JSON in, JSON out; 404 -> None, other errors -> ApiError."""
+    h = {"User-Agent": "dopa", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if token:
+        h["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, method=method, headers=h,
+                                 data=json.dumps(body).encode() if body is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - fixed https GitHub hosts
+            return json.loads(r.read() or b"null")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        try:
+            msg = json.loads(e.read()).get("message", "")
+        except (ValueError, AttributeError):
+            msg = e.reason
+        if e.code == 401:
+            msg = "the token was refused (expired or revoked): connect again"
+        raise ApiError(e.code, str(msg)[:200]) from None
+
+
+# ---- sign in with GitHub (device flow of the Dopa GitHub App) ----
+_login: dict = {"state": "idle"}
+
+
+def client_id() -> str:
+    return config.env("GITHUB_CLIENT_ID") or settings().get("client_id") or APP_CLIENT_ID
+
+
+def _oauth_post(params: dict) -> dict:
+    """github.com/login/... answers errors as HTTP 200 with an "error" field."""
+    url = f"{LOGIN}{params.pop('_path')}?{urllib.parse.urlencode(params)}"
+    req = urllib.request.Request(url, method="POST", data=b"", headers={"Accept": "application/json", "User-Agent": "dopa"})
+    with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - fixed https host
+        return json.loads(r.read())
+
+
+def _keep_tokens(r: dict):
+    now = time.time()
+    s = settings()
+    s["oauth"] = {"access": r["access_token"], "refresh": r.get("refresh_token"),
+                  "exp": now + int(r["expires_in"]) if r.get("expires_in") else None,
+                  "rexp": now + int(r["refresh_token_expires_in"]) if r.get("refresh_token_expires_in") else None}
+    s.pop("token", None)  # signed in: a hand-made token is no longer used
+    _save(s)
+
+
+def login_start() -> dict:
+    """Shows a code to type at github.com/login/device; a thread waits for the user to approve."""
+    cid = client_id()
+    if not cid:
+        raise ValueError("sign-in is not set up in this build: use a token")
+    r = _oauth_post({"_path": "/login/device/code", "client_id": cid})
+    if r.get("error"):
+        raise ValueError(r.get("error_description") or r["error"])
+    _login.clear()
+    _login.update(state="pending", user_code=r["user_code"], uri=r["verification_uri"], device_code=r["device_code"],
+                  until=time.time() + int(r.get("expires_in", 900)))
+    threading.Thread(target=_login_wait, args=(cid, r["device_code"], int(r.get("interval", 5))), daemon=True).start()
+    return {k: v for k, v in _login.items() if k != "device_code"}
+
+
+def _login_wait(cid: str, device: str, interval: int):
+    while _login.get("device_code") == device and time.time() < _login["until"]:
+        time.sleep(interval)
+        try:
+            r = _oauth_post({"_path": "/login/oauth/access_token", "client_id": cid, "device_code": device,
+                             "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
+        except (OSError, ValueError):
+            continue  # offline for a moment: keep waiting
+        err = r.get("error")
+        if err == "authorization_pending":
+            continue
+        if err == "slow_down":
+            interval = int(r.get("interval") or interval + 5)
+            continue
+        if _login.get("device_code") != device:
+            return
+        if err:
+            _login.update(state="expired" if err in ("expired_token", "token_expired") else "error",
+                          error=r.get("error_description") or err)
+            return
+        _keep_tokens(r)
+        _login.update(state="done", repos=repos())
+        return
+    if _login.get("device_code") == device:
+        _login.update(state="expired")
+
+
+def token(s: dict | None = None) -> str:
+    """The token to use now: a hand-made one, or the signed-in one (refreshed when it is about to expire)."""
+    s = settings() if s is None else s
+    if s.get("token"):
+        return s["token"]
+    o = s.get("oauth") or {}
+    if not o.get("access"):
+        raise RuntimeError("not connected to GitHub")
+    if o.get("exp") and time.time() > o["exp"] - 300 and o.get("refresh"):
+        r = _oauth_post({"_path": "/login/oauth/access_token", "client_id": client_id(), "grant_type": "refresh_token",
+                         "refresh_token": o["refresh"]})  # device-flow tokens refresh without a client secret
+        if r.get("error"):
+            raise ApiError(401, "sign-in expired: connect again")
+        _keep_tokens(r)
+        return r["access_token"]
+    return o["access"]
+
+
+def repos() -> list[dict]:
+    """Repositories the signed-in user gave the Dopa app, that they can write."""
+    tok, out = token(), []
+    for inst in (_http("GET", f"{API}/user/installations?per_page=100", token=tok) or {}).get("installations", []):
+        r = _http("GET", f"{API}/user/installations/{inst['id']}/repositories?per_page=100", token=tok) or {}
+        out += [{"repo": x["full_name"], "branch": x.get("default_branch") or "main", "private": x.get("private")}
+                for x in r.get("repositories", []) if (x.get("permissions") or {}).get("push", True)]
+    return out
+
+
+def login_status() -> dict:
+    if _login.get("state") == "done":
+        _login["repos"] = repos()  # after installing the app on another repository
+    return public()
 
 
 class Remote:
@@ -56,24 +187,7 @@ class Remote:
         self.repo, self.token, self.branch, self.api = repo, token, branch, api.rstrip("/")
 
     def call(self, method: str, path: str, body: dict | None = None) -> dict | None:
-        req = urllib.request.Request(f"{self.api}/repos/{self.repo}{path}", method=method,
-                                     data=json.dumps(body).encode() if body is not None else None,
-                                     headers={"Authorization": f"Bearer {self.token}", "User-Agent": "dopa",
-                                              "Accept": "application/vnd.github+json",
-                                              "X-GitHub-Api-Version": "2022-11-28"})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - fixed https API host
-                return json.loads(r.read() or b"null")
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return None
-            try:
-                msg = json.loads(e.read()).get("message", "")
-            except (ValueError, AttributeError):
-                msg = e.reason
-            if e.code == 401:
-                msg = "the token was refused (mistyped, expired or revoked)"
-            raise ApiError(e.code, str(msg)[:200]) from None
+        return _http(method, f"{self.api}/repos/{self.repo}{path}", body, self.token)
 
     def check(self) -> None:
         """The token can write the repo, and the branch exists."""
@@ -212,21 +326,22 @@ class Mirror:
 
 def run_sync(cfg: dict, log=print) -> dict:
     """The Sync button on the phone (and the pull at start, and the push after edits)."""
-    s = settings()
-    if not (s.get("repo") and s.get("token")):
-        raise RuntimeError("phone sync is not set up")
-    root = config.state_dir() / "sync"
-    m = Mirror(Path(cfg["vault"]), root, Remote(s["repo"], s["token"], s.get("branch") or "main", s.get("api") or API),
-               s.get("prefix") or "")
     with SYNC:
+        s = settings()
+        if not public(s)["ready"]:
+            raise RuntimeError("phone sync is not set up")
         try:
+            m = Mirror(Path(cfg["vault"]), config.state_dir() / "sync",
+                       Remote(s["repo"], token(s), s.get("branch") or "main", s.get("api") or API), s.get("prefix") or "")
             r = m.sync(tracked(cfg, util.now().date()))
-        except (OSError, ApiError, ValueError) as e:
+        except (OSError, ApiError, ValueError, RuntimeError) as e:
+            s = settings()
             s.update(error=str(e)[:300])
             _save(s)
             raise
-    s.update(last=util.iso(), error=None, conflicts=(r["conflicts"] + (s.get("conflicts") or []))[:10])
-    _save(s)
+        s = settings()  # token() may have saved a refreshed token meanwhile
+        s.update(last=util.iso(), error=None, conflicts=(r["conflicts"] + (s.get("conflicts") or []))[:10])
+        _save(s)
     for k in ("pulled", "pushed", "conflicts"):
         if r[k]:
             log(f"  {k}: {', '.join(r[k])}")
@@ -243,13 +358,17 @@ def setup(b: dict) -> dict:
     repo = str(b.get("repo") or "").strip().removeprefix("https://github.com/").removesuffix(".git").strip("/")
     if repo.count("/") != 1:
         raise ValueError("repository: owner/name")
-    token = str(b.get("token") or "").strip() or (old.get("token") if repo == old.get("repo") else "")
-    if not token:
+    typed = str(b.get("token") or "").strip()
+    if not typed and not old.get("oauth") and not (old.get("token") and repo == old.get("repo")):
         raise ValueError("token missing")
     branch = str(b.get("branch") or "main").strip()
-    Remote(repo, token, branch, old.get("api") or API).check()
-    s = {**old, "repo": repo, "token": token, "branch": branch, "prefix": str(b.get("prefix") or "").strip("/"),
-         "error": None}
+    s = {**old, "repo": repo, "branch": branch, "prefix": str(b.get("prefix") or "").strip("/"), "error": None}
+    if typed:
+        s["token"] = typed
+        s.pop("oauth", None)
+    Remote(repo, token(s), branch, old.get("api") or API).check()
+    if not typed and settings().get("oauth"):  # token() may have rotated the refresh token: keep the new one
+        s["oauth"] = settings()["oauth"]
     if repo != old.get("repo") or s["prefix"] != old.get("prefix", ""):  # another vault: forget the old copies
         import shutil  # noqa: PLC0415
         shutil.rmtree(config.state_dir() / "sync", ignore_errors=True)
@@ -261,6 +380,8 @@ def setup(b: dict) -> dict:
         if str(b.get(k) or "").strip():
             raw[k] = str(b[k]).strip().strip("/")
     config.save(config._merge(config.DEFAULTS, raw))  # noqa: SLF001
+    _login.clear()
+    _login["state"] = "idle"
     return public(s)
 
 

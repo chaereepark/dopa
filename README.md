@@ -55,9 +55,10 @@ the others fit better.
 **Linux:** download `Dopa-x86_64.AppImage` from the [dev build](https://github.com/chaereepark/dopa/releases/tag/dev),
 `chmod +x` it and run it.<br>
 **Windows:** download `dopa-app.exe` (window) or `dopa.exe` (console) from the same page.<br>
-**Android:** install `Dopa.apk` from the same page (allow installs from your browser). In Settings, enter
-the vault's GitHub repository and a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
-for that one repository with *Contents: Read and write*. The phone keeps only `TODO.md`, the board state, the
+**Android:** install `Dopa.apk` from the same page (allow installs from your browser). Tap *Sign in with
+GitHub*, type the code shown on GitHub, install the Dopa GitHub App on your vault repository only, and pick it.
+(Or use a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for that one repository
+with *Contents: Read and write*.) The phone keeps only `TODO.md`, the board state, the
 OKR note and the recent daily and weekly notes; it pulls when opened and pushes a few seconds after each change,
 merging with the same rules as the desktop merge driver. Sources are off on the phone: run sync on a desktop.<br>
 **From source** (any OS with Python 3.10+):

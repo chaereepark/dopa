@@ -569,10 +569,12 @@ def handler(app: App):
               "/api/shutdown": app.shutdown_write, "/api/review": app.review_write, "/api/ui": app.ui,
               "/api/undo": app.undo, "/api/item/todo": app.to_todo, "/api/settings": app.settings_save,
               "/api/todo/child": app.todo_child, "/api/focus": app.focus_log, "/api/focus/end": app.focus_end,
-              "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}, "/api/mobile/setup": app.mobile_setup}
+              "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}, "/api/mobile/setup": app.mobile_setup,
+              "/api/mobile/login": lambda b: {"ok": True, "login": mobile.login_start()},
+              "/api/mobile/repos": lambda b: {"ok": True, "mobile": mobile.login_status()}}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
-               "/api/focus/end"}
+               "/api/focus/end", "/api/mobile/login", "/api/mobile/repos"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child"}

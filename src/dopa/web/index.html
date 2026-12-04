@@ -150,7 +150,8 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .toast button{margin-left:10px;border:0;border-radius:999px;padding:2px 10px;background:var(--mint);color:#23233a;cursor:pointer;pointer-events:auto}
 .toast.on{pointer-events:auto}
 .set .row{gap:14px}.set .row .t{white-space:normal}
-.mform label{display:block;margin:0 0 8px}.mform .note a{color:inherit;text-decoration:underline}.mform [data-msetup]{margin-top:8px}.mform input{margin-top:3px}.mform details{margin-top:4px}.mform summary{cursor:pointer;color:var(--mute);margin-bottom:6px}
+.mform label{display:block;margin:0 0 8px}.mcode{font:600 28px/1.2 var(--mono,ui-monospace,monospace);letter-spacing:.12em;margin:10px 0 12px}
+.mrepos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mform details{margin-top:10px}.mform .note a{color:inherit;text-decoration:underline}.mform [data-msetup]{margin-top:8px}.mform input{margin-top:3px}.mform details{margin-top:4px}.mform summary{cursor:pointer;color:var(--mute);margin-bottom:6px}
 .set input[type=text],.set input[type=password]{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;width:100%}
 .ev[draggable=true]{cursor:grab}.day.over,.cell.over{outline:2px dashed var(--accent)}
 .row .acts,.row>.ib{opacity:0;transition:opacity .12s}
@@ -550,6 +551,11 @@ en: {
   m_connect: "Connect", m_connected: "Connected and pulled", m_last: (a) => "Last sync " + a, m_never: "Not synced yet",
   m_conflicts: "Edited on both sides: the desktop's text was kept, the phone's copy is in", m_setup_card: "Connect your vault to start",
   m_setup_card_sub: "Dopa on the phone reads and writes the same TODO.md as your desktop, through GitHub",
+  m_signin: "Sign in with GitHub", m_code_sub: "Type this code on GitHub, then approve", m_open: "Copy the code and open GitHub",
+  m_waiting: "Waiting for your approval…", m_pick: "Choose the vault repository", m_use: "Use",
+  m_none: "Dopa can't see any repository yet. Install it on your vault repository (only that one), then come back",
+  m_install: "Install on a repository", m_recheck: "Check again", m_manual: "Use a token instead",
+  m_change: "Change connection", m_expired: "The code expired. Sign in again", m_signed: "Signed in with GitHub",
   home_sec: "Home mode (personal)", h_folder: "Private folder",
   h_folder_sub: "Made outside the work vault, with deny rules so the work Claude can't read it",
   h_folder_ph: "Folder (default ~/dopa-private)", h_emails_ph: "Personal email addresses (comma separated)", create: "Create",
@@ -698,6 +704,11 @@ ko: {
   m_connect: "연결", m_connected: "연결하고 받아왔어요", m_last: (a) => "마지막 동기화 " + a, m_never: "아직 동기화 안 함",
   m_conflicts: "양쪽에서 같은 줄을 고쳐서 데스크톱 쪽을 남겼어요. 폰 쪽 내용은 여기에:", m_setup_card: "볼트를 연결하면 시작할 수 있어요",
   m_setup_card_sub: "폰의 Dopa는 GitHub를 거쳐 데스크톱과 같은 TODO.md를 읽고 씁니다",
+  m_signin: "GitHub로 로그인", m_code_sub: "GitHub에서 이 코드를 입력하고 승인하세요", m_open: "코드 복사하고 GitHub 열기",
+  m_waiting: "승인을 기다리는 중…", m_pick: "볼트 저장소를 고르세요", m_use: "사용",
+  m_none: "아직 Dopa가 볼 수 있는 저장소가 없어요. 볼트 저장소 하나에만 Dopa를 설치하고 돌아오세요",
+  m_install: "저장소에 설치", m_recheck: "다시 확인", m_manual: "토큰 직접 입력",
+  m_change: "연결 바꾸기", m_expired: "코드가 만료됐어요. 다시 로그인하세요", m_signed: "GitHub로 로그인됨",
   home_sec: "집 모드 (개인)", h_folder: "개인 폴더",
   h_folder_sub: "회사 vault 밖에 만들고, 회사 Claude가 읽지 못하게 접근 금지 규칙을 넣습니다",
   h_folder_ph: "폴더 (기본 ~/dopa-private)", h_emails_ph: "개인 메일 주소 (쉼표로 여러 개)", create: "만들기",
@@ -1463,22 +1474,39 @@ async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toas
 
 // phone: the vault comes through the GitHub API (no git on the phone)
 function mobileSec() {
-  const M = V.mobile, inp = (id, v, ph, type) => `<input type="${type || "text"}" id="${id}" value="${esc(v || "")}" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+  const M = V.mobile, L = M.login || {}, inp = (id, v, ph, type) => `<input type="${type || "text"}" id="${id}" value="${esc(v || "")}" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+  const row = (inner, cls) => `<div class="row${cls ? " " + cls : ""}"><span class="t">${inner}</span></div>`;
   const status = M.last ? tx("m_last", ago(M.last)) : tx("m_never");
-  return sec(ico("i-home") + tx("m_sec"), listOf([
-    M.ready ? `<div class="row"><span class="t">${M.error ? "⚠️" : "✅"} <b>${esc(M.repo)} · ${esc(M.branch)}</b><br><span class="note">${M.error ? esc(M.error) : status}</span></span></div>`
-      : `<div class="row"><span class="t note">${tx("m_sub")}</span></div>`,
-    `<div class="row mform"><span class="t">
-      <label>${tx("m_repo")}${inp("m-repo", M.repo, "me/notes")}</label>
-      <label>${tx("m_token")}${inp("m-token", "", M.ready ? tx("m_token_keep") : "github_pat_…", "password")}<span class="note">${tx("m_token_sub")} · <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${tx("m_make_token")}</a></span></label>
-      <details${M.prefix || M.branch !== "main" ? " open" : ""}><summary>${tx("m_more")}</summary>
+  const folders = `<details${M.prefix || M.branch !== "main" ? " open" : ""}><summary>${tx("m_more")}</summary>
         <label>${tx("m_branch")}${inp("m-branch", M.branch, "main")}</label>
         <label>${tx("m_prefix")}${inp("m-prefix", M.prefix, "")}</label>
         <label>TODO${inp("m-todo", M.todo_note, "TODO.md")}</label>
         <label>Daily${inp("m-daily", M.daily_dir, "Journal/Daily")}</label>
         <label>Weekly${inp("m-weekly", M.weekly_dir, "Journal/Weekly")}</label>
-      </details><button class="btn primary" data-msetup="1">${tx("m_connect")}</button></span></div>`,
-    ...(M.conflicts || []).slice(0, 3).map(c => `<div class="row"><span class="t"><span class="note">${tx("m_conflicts")}</span> <code>${esc(c)}</code></span></div>`),
+      </details>`;
+  const manual = `<label>${tx("m_repo")}${inp("m-repo", M.repo, "me/notes")}</label>
+      <label>${tx("m_token")}${inp("m-token", "", M.ready && !M.signed_in ? tx("m_token_keep") : "github_pat_…", "password")}<span class="note">${tx("m_token_sub")} · <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${tx("m_make_token")}</a></span></label>
+      <button class="btn" data-msetup="1">${tx("m_connect")}</button>`;
+  let signin = "";
+  if (M.can_sign_in) {
+    if (L.state === "pending") signin = `<b>${tx("m_code_sub")}</b><div class="mcode">${esc(L.user_code)}</div>
+      <a class="btn primary" href="${esc(L.uri)}" target="_blank" rel="noopener" data-mcode="${esc(L.user_code)}">${tx("m_open")}</a>
+      <p class="note">${tx("m_waiting")}</p>`;
+    else if (L.state === "done" || (M.signed_in && !M.ready)) {
+      const rs = L.repos || [];
+      signin = `<b>${tx("m_pick")}</b>` + (rs.length ? `<div class="mrepos">${rs.map(r => `<button class="btn ${r.repo === M.repo ? "primary" : ""}" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}">${esc(r.repo)}</button>`).join("")}</div>`
+        : `<p class="note">${tx("m_none")}</p>`) +
+        `<div class="mrepos"><a class="btn ${rs.length ? "ghost" : "primary"}" href="${esc(M.install_url)}" target="_blank" rel="noopener">${tx("m_install")}</a><button class="btn ghost" data-mrepos="1">${tx("m_recheck")}</button></div>`;
+    } else signin = (L.state === "expired" ? `<p class="note">${tx("m_expired")}</p>` : L.state === "error" ? `<p class="note">⚠️ ${esc(L.error || "")}</p>` : "") +
+      `<button class="btn primary" data-mlogin="1">${tx("m_signin")}</button>`;
+  }
+  const busy = L.state === "pending" || L.state === "done";
+  return sec(ico("i-home") + tx("m_sec"), listOf([
+    M.ready ? row(`${M.error ? "⚠️" : "✅"} <b>${esc(M.repo)} · ${esc(M.branch)}</b><br><span class="note">${M.error ? esc(M.error) : status}${M.signed_in ? " · " + tx("m_signed") : ""}</span>`)
+      : row(`<span class="note">${tx("m_sub")}</span>`),
+    M.ready && !busy ? `<div class="row mform"><span class="t"><details><summary>${tx("m_change")}</summary>${signin}${M.can_sign_in ? `<details><summary>${tx("m_manual")}</summary>${manual}</details>` : manual}${folders}</details></span></div>`
+      : `<div class="row mform"><span class="t">${signin}${M.can_sign_in ? `<details><summary>${tx("m_manual")}</summary>${manual}</details>` : manual}${folders}</span></div>`,
+    ...(M.conflicts || []).slice(0, 3).map(c => row(`<span class="note">${tx("m_conflicts")}</span> <code>${esc(c)}</code>`)),
   ], ""));
 }
 
@@ -1530,7 +1558,7 @@ async function refresh(force) {
   } catch (e) { document.body.classList.remove("loading"); showDown(true); }
 }
 let loopT;
-function loop() { clearTimeout(loopT); refresh().finally(() => { clearTimeout(loopT); loopT = setTimeout(loop, V && V.job && V.job.running ? 1500 : 10000); }); }
+function loop() { clearTimeout(loopT); refresh().finally(() => { clearTimeout(loopT); loopT = setTimeout(loop, V && ((V.job && V.job.running) || (V.mobile && (V.mobile.login || {}).state === "pending")) ? 1500 : 10000); }); }
 loop();
 
 // ---- quick-add preview (3) ----
@@ -1631,7 +1659,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -1642,8 +1670,12 @@ $("#view").onclick = async e => {
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
   if (d.copy) { navigator.clipboard.writeText(d.copy).then(() => toast(tx("copied"))); return; }
   if (d.gohome) { await api("/api/mode", {mode: "home", default: true}); page = "today"; return refresh(true); }
-  if (d.msetup) { const v = id => $(id).value.trim();
-    try { await api("/api/mobile/setup", {repo: v("#m-repo"), token: v("#m-token"), branch: v("#m-branch"), prefix: v("#m-prefix"),
+  if (d.mcode) { try { navigator.clipboard.writeText(d.mcode); } catch (_) {} return; }  // the link itself opens GitHub
+  if (d.mlogin) { try { await api("/api/mobile/login", {}); } catch (err) { toastErr(err.message); } return refresh(true); }
+  if (d.mrepos) { try { await api("/api/mobile/repos", {}); } catch (err) { toastErr(err.message); } return refresh(true); }
+  if (d.msetup || d.mpick) { const v = id => ($(id) ? $(id).value.trim() : "");
+    const repo = d.mpick || v("#m-repo"), branch = d.mpick ? (v("#m-branch") !== "main" && v("#m-branch")) || d.branch : v("#m-branch");
+    try { await api("/api/mobile/setup", {repo, token: d.mpick ? "" : v("#m-token"), branch, prefix: v("#m-prefix"),
       todo_note: v("#m-todo"), daily_dir: v("#m-daily"), weekly_dir: v("#m-weekly")}); toast(tx("m_connected")); page = "today"; saveUI({page}); }
     catch (err) { toastErr(err.message); }
     return refresh(true); }
