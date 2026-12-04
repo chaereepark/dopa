@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parents[1]
 RES = REPO / "android/app/src/main/res"
-BG = (242, 182, 50, 255)  # the body yellow (app-icon.svg covers the tile anyway); also @color/icon_bg
+BG = (255, 207, 85, 255)  # the face yellow (app-icon.svg covers the tile anyway); also @color/icon_bg
 DENS = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
 

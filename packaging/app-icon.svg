@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
   <!-- phone / store icon: the buddy's face from icon.svg (body and face only), filling the tile (Android adaptive icon foreground: 108 canvas,
-       about 72 visible). The body's two yellows cover the whole tile, split where its light top ends. -->
-  <rect width="108" height="57.6" fill="#ffcf55"/>
-  <rect y="57.6" width="108" height="50.4" fill="#f2b632"/>
+       about 72 visible). One flat yellow covers the whole tile. -->
+  <rect width="108" height="108" fill="#ffcf55"/>
   <g transform="translate(54 54) scale(1.2) translate(-52 -67)">
-<defs><clipPath id="top"><rect x="-10" y="0" width="130" height="70"/></clipPath></defs>
+
     <!-- body: the dopamine ring, lighter on top -->
-    <path d="M10 74L31 36H73L94 74L73 112H31Z" fill="#f2b632" stroke="#f2b632" stroke-width="14" stroke-linejoin="round"/>
-    <g clip-path="url(#top)"><path d="M10 74L31 36H73L94 74L73 112H31Z" fill="#ffcf55" stroke="#ffcf55" stroke-width="14" stroke-linejoin="round"/></g>
+    <path d="M10 74L31 36H73L94 74L73 112H31Z" fill="#ffcf55" stroke="#ffcf55" stroke-width="14" stroke-linejoin="round"/>
     <!-- face -->
     <ellipse cx="36" cy="60" rx="7" ry="9" fill="#1f2430"/>
     <ellipse cx="68" cy="60" rx="7" ry="9" fill="#1f2430"/>
