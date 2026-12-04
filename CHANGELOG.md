@@ -5,6 +5,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Phone layout: Kanban shows one column at a time behind a To do / In progress / Done switch (remembered); Plan rows put the title on its own wrapping line with the duration and ↑/↓ as 44 px targets below; the floating + is gone from Settings, Plan, Wrap-up and Review; the sibling-page row has even side padding and fades its edge only when it actually scrolls.
 - Settings: colour choice (yellow, green, mono) next to the theme; the focus-timer choices are now kept between launches.
 
 - Phone: one-row header (logo/☰, Work/Home, search icon, sync icon with how long ago), a row of the current group's sibling pages under it, a floating + on every page, 44 px tap targets, and no keyboard hints on touch screens.
