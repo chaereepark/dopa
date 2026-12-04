@@ -10,6 +10,12 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 - Android: Settings lists the repositories you gave Dopa and switches the vault with two taps, without signing in again; switching clears the phone's copy instead of carrying the old vault's tasks over. The sign-in survives two syncs refreshing it at once.
 - Android: Work and Home each have their own vault repository (one GitHub sign-in); the Work / Home switch is in the top bar on the phone too.
 - Top bar: the theme button is gone (Settings → Theme); the Dopa logo opens Settings. On narrow screens "More" reads "Less" while open.
+- Phone: the page list is a drawer opened from the logo (☰), instead of the sliding tab row.
+- Mail and Slack pages: open rows by kind, Later (snoozed) and Handled (last two weeks) with Undo.
+- Focus page: Pomodoro rounds (25/50 min) with automatic breaks (every 4th long), today's sessions and the last 7 days.
+- Calendar month view: the title and note no longer squeeze the grid; holiday names no longer break the day number;
+  on a phone, events are colour bars and a tap opens that week.
+- Android: links open in their app (Slack, GitHub, Jira, Gmail) when one is installed, else the browser.
 - Mail and Slack rows: "Hide" is now "Handled" (back only when a new message comes), and "Later" takes a row out of today and shows it again tomorrow.
 - Focus timer: ▶ Start (or `f`) on a task; done / +10 min / split at the end; sessions in the daily note.
 - Parked thoughts (`#park`, Alt+Enter in the add bar), triaged in the wrap-up.

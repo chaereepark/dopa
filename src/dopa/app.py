@@ -28,6 +28,16 @@ WEB = Path(__file__).with_name("web")
 # state outside items / suggestions that undoable actions change (the day plan, weekly review marks)
 UNDO_KEYS = ("plan", "reviews")
 
+def _handled_recently(it: dict, now: dt.datetime, days: int = 14) -> bool:
+    """A message marked Handled in the last two weeks: the Mail and Slack pages list it, with Undo."""
+    if it["status"] != "dismissed" or it["source"] not in ("gmail", "slack") or not it.get("completed_at"):
+        return False
+    try:
+        return (now - dt.datetime.fromisoformat(it["completed_at"])).days < days
+    except (TypeError, ValueError):
+        return False
+
+
 class App:
     def __init__(self, mode: str | None = None):
         self.mode = mode or config.load()["mode"]
@@ -138,7 +148,7 @@ class App:
         items = [{k: it.get(k) for k in ("id", "source", "title", "url", "when", "due", "status", "start", "end",
                                           "all_day", "meta", "completed_at", "snoozed_until")}
                  for it in st["items"].values() if it["status"] == "open" or it["source"] == "calendar"
-                 or (it["status"] == "done" and it.get("completed_at"))]
+                 or (it["status"] == "done" and it.get("completed_at")) or _handled_recently(it, now)]
         return {"mode": cfg["active_mode"], "lang": self.lang, "title": cfg["title"], "vault": cfg.get("vault"), "todo_note": cfg.get("todo_note"),
                 "sources": cfg["sources"], "sync": st["sync"], "job": self.job,
                 "today": today.isoformat(), "items": items,
@@ -155,6 +165,9 @@ class App:
                 "holidays": self._holidays(cfg, today, q or {}),
                 "areas": sync.todo_areas(paths["todo"]) if paths else [],
                 "focus_today": (st.get("focus") or {}).get(today.isoformat(), []),
+                "focus_week": [{"day": (d := today - dt.timedelta(days=n)).isoformat(),
+                                "min": sum(x.get("min", 0) for x in (st.get("focus") or {}).get(d.isoformat(), []))}
+                               for n in range(6, -1, -1)],
                 "mobile": {**mobile.public(mode=self.mode), "todo_note": cfg["todo_note"], "daily_dir": cfg.get("daily_dir"),
                            "weekly_dir": cfg.get("weekly_dir")} if self.pusher else None,
                 "suggestions": [s for s in st["suggestions"].values() if s["status"] == "new"]}
@@ -300,7 +313,8 @@ class App:
         cfg = self.cfg()
         today = util.now().date()
         e = {"title": str(b.get("title") or "")[:200], "start": str(b.get("start") or "")[:5], "end": str(b.get("end") or "")[:5],
-             "min": max(0, int(b.get("min") or 0)), "result": b.get("result") if b.get("result") in ("done", "split", "stop") else "stop"}
+             "min": max(0, int(b.get("min") or 0)),
+             "result": b.get("result") if b.get("result") in ("done", "split", "stop", "pomo") else "stop"}
         with store.edit_lock():
             st = store.load(cfg=cfg)
             log = st.setdefault("focus", {})
@@ -311,14 +325,21 @@ class App:
             store.save(st, cfg=cfg)
         paths = sync.vault_paths(cfg)
         if paths and paths.get("daily"):
-            mark = {"done": " ✅", "split": " ✂️", "stop": ""}
+            mark = {"done": " ✅", "split": " ✂️", "stop": "", "pomo": " 🍅"}
             lines = [f"- {x['start']}–{x['end']} · {_t('min_n', n=x['min'])} · {x['title']}{mark[x['result']]}" for x in day_log]
             obsidian.write_block(paths["daily"] / f"{today}.md", today, lines, _t("focus_heading"), key="focus", at_end=True)
         return {"ok": True, "today_min": sum(x["min"] for x in day_log)}
 
     def focus_end(self, b: dict) -> dict:
-        """The timer the person started ran out: one desktop notice, in case the window is hidden."""
-        notify.send(_t("focus_end_t"), _t("focus_end_b", t=str(b.get("title") or "")[:80]))
+        """The timer the person started ran out: one desktop notice, in case the window is hidden.
+        kind: "task" (a task's timer), "work" (a Pomodoro round, a break follows) or "break" (the break ended)."""
+        t, kind = str(b.get("title") or "")[:80], b.get("kind")
+        if kind == "work":
+            notify.send(_t("focus_brk_t"), _t("focus_brk_b", t=t))
+        elif kind == "break":
+            notify.send(_t("focus_back_t"), _t("focus_back_b"))
+        else:
+            notify.send(_t("focus_end_t"), _t("focus_end_b", t=t))
         return {"ok": True}
 
     def snooze(self, b: dict) -> dict:

@@ -28,10 +28,7 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 if (req.url.host == "127.0.0.1") return false
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, req.url))  // GitHub, Jira...: the browser
-                } catch (_: ActivityNotFoundException) {
-                }
+                openOutside(req.url)
                 return true
             }
         }
@@ -54,6 +51,22 @@ class MainActivity : Activity() {
                 .callAttr("start", filesDir.absolutePath).toString()
             runOnUiThread { web.loadUrl(url) }
         }.start()
+    }
+
+    /** Slack, GitHub, Jira, Gmail...: their app when one handles the link, else the browser. */
+    private fun openOutside(url: Uri) {
+        val view = Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE)
+        val tries = mutableListOf<Intent>()
+        if (Build.VERSION.SDK_INT >= 30) tries += Intent(view).addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+        if (url.host == "mail.google.com") tries += Intent(view).setPackage("com.google.android.gm")
+        tries += view
+        for (i in tries) {
+            try {
+                startActivity(i)
+                return
+            } catch (_: ActivityNotFoundException) {
+            }
+        }
     }
 
     @Deprecated("Deprecated in Java")

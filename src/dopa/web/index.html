@@ -340,9 +340,11 @@ main{container-type:inline-size}
 /* narrow windows (F1) */
 @media(max-width:860px){
   .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:6px 8px;border-right:0;border-bottom:1px solid var(--line)}
-  nav .grp{display:none}nav .kids{display:contents}
-  nav button,nav button.top{width:auto;flex:none;white-space:nowrap;margin:0}
+  /* the page list is a drawer: the logo opens it */
+  nav{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(280px,82vw);background:var(--bg);border-right:1px solid var(--line);
+    padding:calc(14px + env(safe-area-inset-top)) 10px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .18s ease;box-shadow:none}
+  body.navopen nav{transform:none;box-shadow:0 0 40px rgb(0 0 0/.22)}
+  body.navopen #navbg{display:block;position:fixed;inset:0;z-index:39;background:rgb(0 0 0/.28)}
   .bar{flex-wrap:wrap}.bar h1{flex:1 1 auto}#title,#last{display:none}
   .search{width:auto;flex:1 1 140px}
   main{padding:12px 12px 32px}
@@ -385,15 +387,33 @@ section h2{flex-wrap:wrap;row-gap:2px}
 .closed img{width:40px;height:40px}.closed .grow{flex:1}
 .helpbox{max-width:min(560px,92vw);max-height:86vh;overflow:auto}.helpbox h2{font-size:15px;margin:14px 0 6px}.helpbox h2:first-of-type{margin-top:0}
 .helpbox ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
-.navmore{display:none}
-@media(max-width:860px){
-  nav button:not(.prim):not(.navmore){display:none}
-  body.navmore nav button:not(.navmore){display:flex}
-  .navmore{display:flex;color:var(--mute)}
-}
+#navbg{display:none}
+#brand .burger{display:none;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);font-size:16px;color:var(--mute)}
+@media(max-width:860px){#brand .burger{display:inline-flex}}
 nav .grp{cursor:default;user-select:none}
 body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 #addbtn .lbl{white-space:pre}@media(max-width:520px){#addbtn .lbl{display:none}#addbtn{font-size:16px;padding:2px 11px}.bar{gap:6px}#modes button{padding-inline:9px}.search{flex:1 1 160px}}
+/* month view */
+.navrow{flex-wrap:wrap;row-gap:6px}.navrow h2{white-space:nowrap}.navrow .note{flex:1 1 240px;min-width:0}
+.cell .n{min-width:0}.cell .n span:first-child{flex:none}
+.cell .n .hol{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell .ev{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:520px){
+  .month .cell{min-height:64px;padding:3px;cursor:pointer}
+  .month .cell .n .hol{display:none}
+  .month .cell .ev{font-size:0;height:5px;padding:0;margin:3px 0 0;border-radius:3px;border:0;box-shadow:none}
+  .month .cell .ev *{display:none}.month .cell .note{font-size:10px;line-height:1.2}
+  .navrow .note{flex-basis:100%;order:9}
+}
+/* Pomodoro page: a ring that fills as the round goes */
+.pomo{display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.pomo .ring{--p:0;width:210px;height:210px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:conic-gradient(var(--accent) calc(var(--p)*360deg),color-mix(in srgb,var(--accent) 14%,var(--card)) 0)}
+.pomo .ring>div{width:176px;height:176px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;gap:2px}
+.pomo .big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pomo .pst{font-size:13px;color:var(--mute);font-weight:600}
+.pomo .pctl{flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pomo .pctl input{width:100%}
+@media(max-width:520px){.pomo{justify-content:center}.pomo .pctl{align-items:stretch}}
 /* focus timer, cheers, praise, reflection, parked thoughts */
 .focusbar{position:sticky;top:0;z-index:15;display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0 0 14px;border-radius:14px;
   background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
@@ -457,7 +477,7 @@ body.quick #parkbtn{padding-inline:10px}
 </defs></svg>
 
 <div class="bar">
-  <h1 id="brand" role="button" tabindex="0" data-i18n-title="brand_t"><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark" aria-label="dopa"><span class="wm-do">do</span><span class="wm-pa">pa</span></span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
+  <h1 id="brand" role="button" tabindex="0" data-i18n-title="brand_t"><span class="burger" aria-hidden="true">☰</span><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark" aria-label="dopa"><span class="wm-do">do</span><span class="wm-pa">pa</span></span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
   <div class="seg" id="modes"><button data-m="work" data-i18n="mode_work"></button><button data-m="home" data-i18n="mode_home"></button></div>
   <button class="btn sm ghost" id="addbtn">+<span class="lbl" data-i18n="add_btn"></span></button>
   <input class="search" id="q" data-i18n-ph="search_ph" autocomplete="off">
@@ -465,7 +485,7 @@ body.quick #parkbtn{padding-inline:10px}
   <button class="btn" id="sync"></button>
 </div>
 <div class="wrap">
-  <nav id="nav"></nav>
+  <nav id="nav"></nav><div id="navbg"></div>
   <main>
     <div class="addwrap" id="addwrap">
       <form class="add" id="add" autocomplete="off">
@@ -656,7 +676,15 @@ en: {
   k_area: "Area", k_start: "Starts", k_recur: "Repeat", k_est: "Estimate", k_score: "Urgency", task_kind: "Task", open_obs: "Open TODO.md in Obsidian ↗",
   hint_todo: "x done · e snooze · r rename · Enter details", hint_item: "x hide · e snooze · t task · Enter details",
   hint_ro: "e snooze · t task · Enter details", hint_kc: "x done · [ ] move column", hint_plan: "x pick · Alt+↑↓ move",
-  more_opts: "Options", nav_more: "More", nav_less: "Less", brand_t: "Settings", plan_target: "→ the schedule block in {0}", week_target: "→ the 'Review' block in {0}",
+  more_opts: "Options", nav_focus: "Focus", p_free: "Focus", p_min: " min", p_minn: "{0} min", p_ready: "Ready",
+  p_working: "Focusing", p_task: "On a task", p_brk: "Break", p_brk_up: "Break's over", p_brk_note: "Stand up, drink some water, look away from the screen",
+  p_what: "What will you focus on? (optional)", p_start: "▶ Start {0} min", p_rounds: "{0} rounds today", p_next: "▶ Next round",
+  p_skip: "Skip the break", p_round: "Round {0} done · {1} min logged", p_bar: "The bar at the top has the controls",
+  p_work: "Focus length", p_break: "Break", p_long: "Every 4th break: {0} min", p_today: "Today: {0} min · {1} sessions",
+  p_none: "No focus logged today", p_week: "Last 7 days: {0} min", p_set: "Timer", p_note: "Focus rounds with breaks; every session goes to the daily note",
+  weekdays_s: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], nav_mail: "Mail", in_reply: "Needs a reply", in_unread: "Unread", in_dm: "Direct messages",
+  in_mention: "Mentions and threads", in_later: "Later", in_handled: "Handled (last 2 weeks)", in_undo: "Undo", in_restored: "Back in the list",
+  in_note: "Dopa only reads: nothing is marked read or sent", brand_t: "Settings", plan_target: "→ the schedule block in {0}", week_target: "→ the 'Review' block in {0}",
   m_due_g: "Change the due date", m_hide_g: "Hide until", badge_over: "{0} overdue",
   no_results_sub: "Searched tasks, mail, Slack, PRs, Jira, events and suggestions. Try fewer words.", add_as_task: "Add \"{0}\" as a task",
   day_closed: "Day closed", day_closed_sub: "Written to {0}. Press u to undo.", back_today: "Back to Today",
@@ -813,7 +841,15 @@ ko: {
   k_area: "영역", k_start: "시작", k_recur: "반복", k_est: "예상", k_score: "긴급도", task_kind: "할 일", open_obs: "Obsidian에서 TODO.md 열기 ↗",
   hint_todo: "x 완료 · e 미루기 · r 이름 · Enter 상세", hint_item: "x 숨기기 · e 미루기 · t 할 일로 · Enter 상세",
   hint_ro: "e 미루기 · t 할 일로 · Enter 상세", hint_kc: "x 완료 · [ ] 칸 이동", hint_plan: "x 고르기 · Alt+↑↓ 이동",
-  more_opts: "옵션", nav_more: "더 보기", nav_less: "접기", brand_t: "설정", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
+  more_opts: "옵션", nav_focus: "집중 타이머", p_free: "집중", p_min: "분", p_minn: "{0}분", p_ready: "준비",
+  p_working: "집중 중", p_task: "할 일 진행 중", p_brk: "쉬는 시간", p_brk_up: "휴식 끝", p_brk_note: "일어나서 물 마시고 화면에서 눈을 떼요",
+  p_what: "무엇에 집중할까요? (안 적어도 돼요)", p_start: "▶ {0}분 시작", p_rounds: "오늘 {0}회", p_next: "▶ 다음 집중",
+  p_skip: "휴식 건너뛰기", p_round: "{0}회차 끝 · {1}분 기록", p_bar: "멈추기·건너뛰기는 위쪽 막대에서",
+  p_work: "집중 시간", p_break: "쉬는 시간", p_long: "4회마다 {0}분 길게", p_today: "오늘 {0}분 · {1}번",
+  p_none: "오늘 집중 기록 없음", p_week: "최근 7일 {0}분", p_set: "타이머", p_note: "집중과 휴식을 번갈아, 기록은 데일리 노트에",
+  weekdays_s: ["일", "월", "화", "수", "목", "금", "토"], nav_mail: "메일", in_reply: "답장 필요", in_unread: "안 읽음", in_dm: "DM",
+  in_mention: "멘션·스레드", in_later: "나중에", in_handled: "처리함 (최근 2주)", in_undo: "되돌리기", in_restored: "목록에 다시 넣었어요",
+  in_note: "Dopa는 읽기만 해요: 읽음 처리나 전송은 안 해요", brand_t: "설정", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
   m_due_g: "마감 바꾸기", m_hide_g: "그날까지 숨기기", badge_over: "{0}개 밀림",
   no_results_sub: "할 일·메일·Slack·PR·Jira·일정·제안에서 찾았습니다. 단어를 줄여 보세요.", add_as_task: "\"{0}\" 할 일로 추가",
   day_closed: "하루를 닫았습니다", day_closed_sub: "{0} 에 기록했습니다. u로 되돌릴 수 있어요.", back_today: "오늘로",
@@ -961,28 +997,31 @@ const NAV = [  // [key, label key, icon, shown?] or [group key, children]
   ["g_plan", [["plan", "nav_plan", "i-flag"], ["shutdown", "nav_shutdown", "i-moon"], ["review", "nav_review", "i-note"]]],
   ["g_todo", [["todo", "nav_todo", "i-check"], ["kanban", "nav_kanban", "i-week"]]],
   ["cal", "nav_cal", "i-cal"],
-  ["g_inbox", [["replies", "nav_replies", "i-mail", () => on("gmail") || on("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
+  ["focus", "nav_focus", "i-run"],
+  ["g_inbox", [["replies", "nav_replies", "i-mail", () => has("gmail") || has("slack")], ["mail", "nav_mail", "i-mail", () => has("gmail")],
+             ["slack", "Slack", "i-chat", () => has("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
              ["jira", "Jira", "i-ticket", () => on("jira")], ["sugg", "nav_sugg", "i-spark"]]],
   ["g_work", [["running", "nav_running", "i-run", () => on("running")], ["projects", "nav_projects", "i-folder", () => on("projects")]]],
   ["stats", "nav_stats", "i-chart"],
   ["settings", "nav_settings", "i-key"],
 ];
+// a source counts when it is on, or (the phone, whose sources are off) when the desktop's sync brought its rows
+const has = src => on(src) || V.items.some(i => i.source === src);
 const leaves = () => NAV.flatMap(n => Array.isArray(n[1]) ? n[1] : [n]).filter(n => !n[3] || n[3]());
 function counts() {
   const due = visibleTodos().filter(t => t.due && d0(t.due) <= today()).length, od = overdueN();
   return {today: od || due || "", plan: V.plan.length ? `${V.plan.filter(e => e.done).length}/${V.plan.length}` : "",
           todo: visibleTodos().filter(t => !t.someday).length, kanban: V.todos.filter(t => t.status === "doing").length || "",
-          replies: open("gmail").length + open("slack").length, waiting: waitingAll().n || "", pr: open("github").length, jira: open("jira").length,
+          replies: open("gmail").length + open("slack").length, mail: open("gmail").length || "", slack: open("slack").length || "", waiting: waitingAll().n || "", pr: open("github").length, jira: open("jira").length,
           running: open("running").length, projects: open("projects").length, sugg: V.suggestions.length,
           review: V.review_due ? "!" : ""};
 }
 const overdueN = () => visibleTodos().filter(t => t.due && d0(t.due) < today()).length;
 const UI = {theme: "", cal: "week", folded: []};
-const PRIM = new Set(["today", "plan", "todo", "cal", "replies"]);  // what a narrow window shows before "More"
 function renderNav() {
   const c = counts();
   const od = overdueN();
-  const leaf = ([k, label, ico_], child) => `<button data-p="${k}" class="${page === k ? "on" : ""}${child ? "" : " top"}${PRIM.has(k) || page === k ? " prim" : ""}">${ico(ico_)}${tx(label)}` +
+  const leaf = ([k, label, ico_], child) => `<button data-p="${k}" class="${page === k ? "on" : ""}${child ? "" : " top"}">${ico(ico_)}${tx(label)}` +
     (c[k] ? `<b class="${k === "today" && od ? "hot" : ""}"${k === "today" && od ? ` title="${tx("badge_over", od)}"` : ""}>${c[k]}</b>` : "") + "</button>";
   $("#nav").innerHTML = NAV.map(n => {
     if (!Array.isArray(n[1])) return (!n[3] || n[3]()) ? leaf(n) : "";
@@ -990,7 +1029,7 @@ function renderNav() {
     if (!kids.length) return "";
     // group names are quiet section labels, not buttons: every clickable entry carries an icon
     return `<div class="grp" role="presentation">${tx(n[0])}</div><div class="kids" role="group" aria-label="${esc(tx(n[0]))}">${kids.map(k => leaf(k, true)).join("")}</div>`;
-  }).join("") + `<button class="navmore" data-more="1" aria-expanded="${document.body.classList.contains("navmore")}">${tx(document.body.classList.contains("navmore") ? "nav_less" : "nav_more")}</button>`;
+  }).join("");
 }
 function saveUI(patch) { Object.assign(UI, patch); api("/api/ui", patch).catch(() => {}); }
 function applyTheme() {
@@ -1040,6 +1079,21 @@ function itemRow(i, {dismiss = false} = {}) {
   else if (i.source === "projects") { meta = esc(m.project); }
   return `<div class="row" data-item="${esc(i.id)}"><span class="t" title="${esc(i.title)}">${link(i.title, i.url)}</span><span class="m">${meta}</span>
     ${dismiss ? `<button class="btn sm ghost hidebtn" data-dismiss="${esc(i.id)}" title="${tx("hide_tip")}">${tx("hide")}</button>${laterBtn(i.id)}` : ""}${snoozeBtn(i)}</div>`;
+}
+// Mail / Slack pages: open rows by kind, then Later (snoozed) and Handled (last two weeks, with Undo)
+function inboxPage(src) {
+  const all = V.items.filter(i => i.source === src), by = (a, b) => (b.when || "").localeCompare(a.when || "");
+  const live = open(src).sort(by), later = all.filter(i => i.status === "open" && snoozedIt(i)).sort(by);
+  const handled = all.filter(i => i.status === "dismissed").sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || ""));
+  const [first, rest] = src === "gmail" ? [live.filter(i => (i.meta || {}).reply), live.filter(i => !(i.meta || {}).reply)]
+    : [live.filter(i => (i.meta || {}).dm), live.filter(i => !(i.meta || {}).dm)];
+  const meta = i => { const m = i.meta || {}; return src === "gmail" ? esc(m.from || "") : `${esc(m.from || "")} · ${m.dm ? "DM" : esc(m.channel || "")}`; };
+  const quiet = (i, tail) => `<div class="row" data-item="${esc(i.id)}"><span class="t">${link(i.title, i.url)}</span><span class="m">${meta(i)}</span>${tail}</div>`;
+  const icon = ico(src === "gmail" ? "i-mail" : "i-chat");
+  return sec(`${icon}${tx(src === "gmail" ? "in_reply" : "in_dm")} <span class="note">${tx("in_note")}</span>`, listOf(first.map(i => itemRow(i, {dismiss: true})), tx("none"))) +
+    sec(icon + tx(src === "gmail" ? "in_unread" : "in_mention"), listOf(rest.map(i => itemRow(i, {dismiss: true})), tx("none"))) +
+    (later.length ? sec(icon + tx("in_later"), listOf(later.map(i => quiet(i, `<span class="tag">⏭ ${tx("until", md(i.snoozed_until))}</span><button class="btn sm ghost" data-unsnooze="${esc(i.id)}">${tx("show_again")}</button>`)), "")) : "") +
+    (handled.length ? sec(icon + tx("in_handled"), listOf(handled.map(i => quiet(i, `<span class="tag">✓ ${md(i.completed_at)}</span><button class="btn sm ghost" data-undismiss="${esc(i.id)}">${tx("in_undo")}</button>`)), "")) : "");
 }
 function prRow(i) {
   const m = i.meta, tags = [];
@@ -1151,19 +1205,42 @@ function focusDraw(split) {
   const bar = $("#focusbar"); bar.hidden = !FOC;
   if (!FOC) { clearTimeout(focT); document.title = baseTitle(); return; }
   bar.className = "focusbar" + (FOC.up ? " up" : "");
-  const btns = split ? `<input id="fsplit" placeholder="${esc(tx("f_split_ph"))}" aria-label="${esc(tx("f_split_ph"))}"><button class="btn sm primary" data-fsplitgo="1">${tx("f_split_add")}</button><button class="btn sm ghost" data-fback="1">✕</button>`
+  const btns = FOC.brk ? (FOC.up ? `<button class="btn sm primary" data-pnext="1">${tx("p_next")}</button>` : `<button class="btn sm ghost" data-pnext="1">${tx("p_skip")}</button>`) +
+      `<button class="btn sm ghost" data-pquit="1">${tx("f_stop")}</button>`
+    : FOC.pomo ? `<button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`
+    : split ? `<input id="fsplit" placeholder="${esc(tx("f_split_ph"))}" aria-label="${esc(tx("f_split_ph"))}"><button class="btn sm primary" data-fsplitgo="1">${tx("f_split_add")}</button><button class="btn sm ghost" data-fback="1">✕</button>`
     : FOC.up ? `<button class="btn sm primary" data-fend="done">${tx("f_done")}</button><button class="btn sm ghost" data-fmore="1">${tx("f_more")}</button>` +
       (FOC.kind === "todo" ? `<button class="btn sm ghost" data-fsplit="1">${tx("f_split")}</button>` : "") + `<button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`
     : `<button class="btn sm ghost" data-fend="done">${tx("f_done")}</button><button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`;
-  bar.innerHTML = `<img src="/icon.svg" alt="" class="fb-buddy"><div class="grow"><div class="fb-t">${FOC.up ? `<span class="fl">${esc(tx("f_up"))}</span>` : `<span class="fl"></span>`}${esc(wl(FOC.title))}</div>
+  bar.innerHTML = `<img src="/icon.svg" alt="" class="fb-buddy"><div class="grow"><div class="fb-t">${FOC.up ? `<span class="fl">${esc(tx(FOC.brk ? "p_brk_up" : "f_up"))}</span>` : `<span class="fl"></span>`}${esc(FOC.brk ? tx("p_brk") : wl(FOC.title))}</div>
     <div class="fb-prog"><i></i></div></div><div class="fb-b">${btns}</div>`;
   if (split) { const inp = $("#fsplit"); inp.focus(); inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("[data-fsplitgo]").click(); } }; }
   focusTick();
 }
+const POMO = () => ({work: 25, brk: 5, long: 15, ...(UI.pomo || {})});
+// a Pomodoro round: free focus for POMO().work minutes, then a break (every 4th one long), then wait for the next
+function pomoStart(title) {
+  if (FOC) return toast(tx("f_busy"));
+  FOC = {ref: null, kind: "free", pomo: true, title: title || tx("p_free"), start: Date.now(), mins: POMO().work, up: false, n: pomoDone()};
+  focusSave(); focusDraw(); render();
+}
+const pomoDone = () => (V.focus_today || []).filter(x => x.result === "pomo").length;
+async function pomoRoundEnd() {  // work time is up: log it, then the break starts by itself
+  const f = FOC, now = Date.now(), min = Math.max(1, Math.round((now - f.start) / 60e3)), n = (f.n || 0) + 1;
+  api("/api/focus/end", {title: f.title, kind: "work"}).catch(() => {});
+  FOC = {kind: "break", pomo: true, brk: true, title: f.title, start: now, mins: n % 4 ? POMO().brk : POMO().long, up: false, n};
+  focusSave(); focusDraw();
+  try { await api("/api/focus", {title: f.title, start: hhmm(f.start), end: hhmm(now), min, result: "pomo"}); toast(tx("p_round", n, min)); }
+  catch (e) { toastErr(e.message); }
+  refresh(true);
+}
 function focusTick() {
   clearTimeout(focT); if (!FOC) return;
   const total = FOC.mins * 60e3, left = FOC.start + total - Date.now();
-  if (left <= 0 && !FOC.up) { FOC.up = true; focusSave(); api("/api/focus/end", {title: FOC.title}).catch(() => {}); return focusDraw(); }
+  if (left <= 0 && FOC.pomo && !FOC.brk) return pomoRoundEnd();
+  if (left <= 0 && !FOC.up) { FOC.up = true; focusSave(); api("/api/focus/end", {title: FOC.title, kind: FOC.brk ? "break" : "task"}).catch(() => {}); return focusDraw(); }
+  const big = $("#pomobig"); if (big) big.textContent = fmtMS(Math.max(0, left) / 1e3);
+  const ring = $("#pomoring"); if (ring) ring.style.setProperty("--p", Math.min(1, 1 - Math.max(0, left) / total));
   const fl = $("#focusbar .fl"); if (fl && !FOC.up) fl.textContent = tx("f_left", fmtMS(left / 1e3));
   const p = $("#focusbar .fb-prog i"); if (p) p.style.width = Math.min(100, (1 - Math.max(0, left) / total) * 100) + "%";
   document.title = FOC.up ? `⏰ ${baseTitle()}` : `${fmtMS(Math.max(0, left) / 1e3)} · ${baseTitle()}`;
@@ -1175,7 +1252,7 @@ async function focusEnd(result, step) {
   try {
     if (result === "split") await api("/api/todo/child", {id: f.ref, text: step});
     if (result === "done" && f.kind === "todo") await api("/api/todo/done", {id: f.ref});
-    await api("/api/focus", {title: f.title, start: hhmm(f.start), end: hhmm(now), min, result});
+    if (!f.brk) await api("/api/focus", {title: f.title, start: hhmm(f.start), end: hhmm(now), min, result});  // a round stopped early is a plain session
     FOC = null; focusSave(); focusDraw();
     if (result === "done") toast(`${cheerMsg()} · ${tx("f_logged", min)}`, null, true);
     else toast(result === "split" ? tx("f_split_ok") : tx("f_logged", min));
@@ -1186,6 +1263,8 @@ $("#focusbar").onclick = e => {
   const b = e.target.closest("button"); if (!b || !FOC) return;
   const d = b.dataset;
   if (d.fend) return focusEnd(d.fend);
+  if (d.pnext) { const t = FOC.title, n = FOC.n; FOC = null; pomoStart(t); FOC.n = n; focusSave(); return; }
+  if (d.pquit) { FOC = null; focusSave(); focusDraw(); return render(); }
   if (d.fmore) { FOC.mins = (Date.now() - FOC.start) / 60e3 + 10; FOC.up = false; focusSave(); return focusDraw(); }
   if (d.fsplit) return focusDraw(true);
   if (d.fback) return focusDraw();
@@ -1391,6 +1470,26 @@ const PAGES = {
           es.slice(0, 4).map(e => `<div class="ev ${e.cls}" title="${esc(e.text)}"${e.tid ? ` draggable="true" data-tid="${esc(e.tid)}"` : ""}>${link(e.text, e.url)}</div>`).join("") +
           (es.length > 4 ? `<div class="note">+${es.length - 4}</div>` : "") + "</div>"; }).join("")}</div>`;
   },
+  mail() { return inboxPage("gmail"); },
+  focus() {
+    const P = POMO(), list = V.focus_today || [], tot = list.reduce((a, x) => a + (x.min || 0), 0), wk = V.focus_week || [];
+    const left = FOC ? Math.max(0, FOC.start + FOC.mins * 60e3 - Date.now()) / 1e3 : P.work * 60;
+    const chip = (k, v, cur) => `<button class="chip ${cur === v ? "on" : ""}" data-pset="${k}:${v}">${v}${tx("p_min")}</button>`;
+    const state = !FOC ? tx("p_ready") : FOC.brk ? (FOC.up ? tx("p_brk_up") : tx("p_brk")) : FOC.pomo ? tx("p_working") : tx("p_task");
+    const ctl = !FOC ? `<input id="ptitle" placeholder="${esc(tx("p_what"))}" aria-label="${esc(tx("p_what"))}" autocomplete="off">
+        <button class="btn primary" data-pgo="1">${tx("p_start", P.work)}</button>`
+      : `<p class="note">${esc(FOC.brk ? tx("p_brk_note") : wl(FOC.title))}</p><p class="note">${tx("p_bar")}</p>`;
+    const timer = `<div class="pomo"><div class="ring" id="pomoring" style="--p:${FOC ? Math.min(1, 1 - left / (FOC.mins * 60)) : 0}"><div><div class="pst">${esc(state)}</div>
+        <div class="big" id="pomobig">${fmtMS(left)}</div><div class="note">🍅 ${tx("p_rounds", pomoDone())}</div></div></div><div class="pctl">${ctl}</div></div>`;
+    const sets = `<div class="row"><span class="t"><b>${tx("p_work")}</b></span>${[25, 50].map(v => chip("work", v, P.work)).join("")}</div>
+      <div class="row"><span class="t"><b>${tx("p_break")}</b><br><span class="note">${tx("p_long", P.long)}</span></span>${[5, 10].map(v => chip("brk", v, P.brk)).join("")}</div>`;
+    const days = wk.map(x => ({label: tx("weekdays_s")[d0(x.day).getDay()], min: x.min}));
+    return sec(ico("i-run") + tx("nav_focus") + ` <span class="note">${tx("p_note")}</span>`, timer) +
+      sec(tx("p_today", tot, list.length), listOf(list.slice().reverse().map(x => `<div class="row"><span class="m">${esc(x.start)}–${esc(x.end)}</span><span class="t">${esc(wl(x.title))}</span><span class="tag">${x.result === "pomo" ? "🍅 " : x.result === "done" ? "✅ " : ""}${tx("p_minn", x.min)}</span></div>`), tx("p_none"))) +
+      sec(tx("p_week", wk.reduce((a, x) => a + x.min, 0)), `<div class="chart">${hbars(days.map(x => [x.label, x.min]), v => tx("p_minn", v))}</div>`) +
+      sec(tx("p_set"), listOf([sets], ""));
+  },
+  slack() { return inboxPage("slack"); },
   replies() {
     const r = [...open("gmail"), ...open("slack")].sort((a, b) => (b.when || "").localeCompare(a.when || ""));
     return sec(`${ico("i-mail")}${tx("replies")} <span class="note">${tx("replies_note")}</span>`, listOf(r.map(i => itemRow(i, {dismiss: true})), tx("no_replies")));
@@ -1646,12 +1745,15 @@ document.addEventListener("visibilitychange", () => {
 $("#modes").onclick = async e => { const m = e.target.dataset.m; if (!m || m === V.mode) return;
   await api("/api/mode", {mode: m, default: true}); page = "today"; planDraft = null; refresh(true); toast(tx(m === "home" ? "home_toast" : "work_toast")); };
 $("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.more) { document.body.classList.toggle("navmore"); return renderNav(); }
-  document.body.classList.remove("navmore");
+  document.body.classList.remove("navopen");
   page = b.dataset.p; selIdx = -1; if (page === "settings") SET = null;
   if (QUERY) { QUERY = ""; $("#q").value = ""; } saveUI({page}); render(); };
+const narrow = () => matchMedia("(max-width:860px)").matches;
+// narrow screens: the logo opens the page list (a drawer); wide ones show it already, so the logo opens Settings
 $("#brand").onclick = $("#brand").onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return;
-  document.body.classList.remove("navmore"); page = "settings"; selIdx = -1; SET = null; saveUI({page}); render(); };
+  if (narrow()) return document.body.classList.toggle("navopen");
+  page = "settings"; selIdx = -1; SET = null; saveUI({page}); render(); };
+$("#navbg").onclick = () => document.body.classList.remove("navopen");
 let dueTimer;
 $("#a-due").oninput = () => { clearTimeout(dueTimer); const v = $("#a-due").value.trim();
   document.querySelectorAll("#duechips .chip").forEach(c => c.classList.toggle("on", c.dataset.d === v));
@@ -1682,7 +1784,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-pgo],[data-pset],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -1743,6 +1845,12 @@ $("#view").onclick = async e => {
   if (d.someday !== undefined) return act(() => api("/api/todo/update", {id: d.someday, someday: !!d.v}), tx(d.v ? "to_someday" : "from_someday"));
   if (d.done) return act(() => api("/api/todo/done", {id: d.done}), null, true);
   if (d.dismiss) return act(() => api("/api/item", {id: d.dismiss, action: "dismiss"}), tx("hidden"));
+  if (t.classList.contains("cell") && matchMedia("(max-width:520px)").matches) {  // phone month: open that week
+    const mon = x => addDays(x, -((x.getDay() + 6) % 7));
+    weekOff = Math.round((mon(d0(d.date)) - mon(today())) / (7 * 864e5)); UI.cal = "week"; saveUI({cal: "week"}); return render(); }
+  if (d.pgo) { const v = $("#ptitle") ? $("#ptitle").value.trim() : ""; return pomoStart(v); }
+  if (d.pset) { const [k, v] = d.pset.split(":"); saveUI({pomo: {...(UI.pomo || {}), [k]: +v}}); return render(); }
+  if (d.undismiss) return act(() => api("/api/item", {id: d.undismiss, action: "restore"}), tx("in_restored"));
   if (d.later) return act(() => api("/api/item/snooze", {id: d.later, until: "tomorrow"}), tx("back_tomorrow"));
   if (d.adopt) return act(() => api("/api/suggestion", {id: d.adopt, action: "adopt"}), tx("adopted"));
   if (d.ignore) return act(() => api("/api/suggestion", {id: d.ignore, action: "ignore"}), tx("ignored"));
@@ -1870,7 +1978,7 @@ const KEY = e => { if (e.key === "?") return "?"; const c = e.code || "";
   return {Slash: e.shiftKey ? "?" : "/", BracketLeft: "[", BracketRight: "]"}[c] || e.key; };
 document.addEventListener("keydown", e => {
   const typing = e.target.closest && e.target.closest("input,select,textarea"), K = KEY(e);
-  if (e.key === "Escape") { document.querySelectorAll(".help:not(#firstrun):not(#down)").forEach(h => h.remove()); closeDrawer(); }
+  if (e.key === "Escape") { document.querySelectorAll(".help:not(#firstrun):not(#down)").forEach(h => h.remove()); closeDrawer(); document.body.classList.remove("navopen"); }
   if ((e.ctrlKey || e.metaKey) && K === "z" && !typing) { e.preventDefault(); return doUndo(); }
   if (e.altKey && !typing && page === "plan" && planDraft && (e.key === "ArrowUp" || e.key === "ArrowDown")) {  // reorder the plan
     const r = selRow(); if (!r || r.dataset.pidx === undefined) return;
