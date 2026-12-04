@@ -21,8 +21,8 @@ API = "https://api.github.com"
 LOGIN = "https://github.com"
 # The public "Dopa" GitHub App: sign-in on the phone without making a token by hand (device flow, no secret).
 # Its client id is public by design; DOPA_GITHUB_CLIENT_ID points a fork at its own app.
-APP_CLIENT_ID = ""
-APP_SLUG = "dopa"
+APP_CLIENT_ID = "Iv23lizT4Rq6aFsR3Sqr"
+APP_SLUG = "dopa-board"
 STATE = ".workboard/state.json"
 SYNC = threading.Lock()   # one sync at a time
 WRITE = threading.Lock()  # held by each app edit, and by a sync while it writes the vault
