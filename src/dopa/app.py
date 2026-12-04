@@ -467,7 +467,7 @@ class App:
         """Window preferences (theme, calendar view, folded nav groups), kept on this PC."""
         with self.ui_lock:  # handler threads run in parallel
             cur = util.read_json(self._ui_path(), {})
-            cur.update({k: v for k, v in b.items() if k in ("theme", "cal", "folded", "page", "tfold", "auto_local")})
+            cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local")})
             util.write_json(self._ui_path(), cur)
         return {"ok": True, "ui": cur}
 

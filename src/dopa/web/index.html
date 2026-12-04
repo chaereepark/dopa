@@ -340,6 +340,9 @@ section h2 .ico{width:24px;height:24px}
 
 /* calm pass (critique 2026-12-04): one green primary, red only for overdue/failing, contrast without opacity */
 :root{--accent:light-dark(#23785d,#5cc79f);--on-accent:light-dark(#fff,#10241d);--alert:light-dark(#c03a3a,#ff8f8f);--on-alert:light-dark(#fff,#2a1212)}
+/* colour choice (Settings): green is the default */
+:root[data-accent=yellow]{--accent:light-dark(#2b2b3d,#f5c04a);--on-accent:light-dark(#fff,#2a2208);--mint:light-dark(#ffe28a,#4a3d1a);--mint2:light-dark(#fff6d9,#2a2516)}
+:root[data-accent=mono]{--accent:light-dark(#2b2b3d,#e8e8ef);--on-accent:light-dark(#fff,#17181f);--mint:light-dark(#e4e4ea,#34353f);--mint2:light-dark(#f2f2f5,#25262f);--sun:light-dark(#f2f2f5,#25262f)}
 .btn.primary,.add>button.primary{background:var(--accent);color:var(--on-accent)}
 .btn.primary:hover{filter:brightness(1.06)}
 nav b.hot{background:var(--alert);color:var(--on-alert)}
@@ -719,7 +722,7 @@ en: {
   auto_local: "Sync free sources when the app opens",
   auto_local_sub: "GitHub, project notes and running jobs only (no Claude connector cost). Work mode only",
   hotkey: "Quick-add shortcut", hotkey_sub: "Opens a small input window from anywhere", register: "Register",
-  theme: "Theme", theme_sub: "Light, dark, or follow the system", t_sys: "System", t_light: "Light", t_dark: "Dark",
+  theme: "Theme", theme_sub: "Light, dark, or follow the system", t_sys: "System", t_light: "Light", t_dark: "Dark", color: "Colour", c_yellow: "Yellow", c_green: "Green", c_mono: "Mono",
   keyboard: "Keyboard", kbd_sub: "Press <kbd>?</kbd> for the shortcut list",
   language: "Language", language_sub: "The app and the notes it writes", restart: "Restart Dopa to apply",
   m_sec: "Sync", m_sub: "Sign in to share the same TODO.md with your desktop through GitHub. The phone keeps only tasks, the board and recent notes",
@@ -901,7 +904,7 @@ ko: {
   auto_local: "앱을 열 때 무료 소스 동기화",
   auto_local_sub: "GitHub, 프로젝트 노트, 진행 중 작업만 (Claude 커넥터 비용 없음). 회사 모드에서만",
   hotkey: "빠른 추가 단축키", hotkey_sub: "어디서든 작은 입력 창을 엽니다", register: "등록",
-  theme: "화면 테마", theme_sub: "라이트, 다크, 또는 시스템 설정 따라가기", t_sys: "시스템", t_light: "라이트", t_dark: "다크",
+  theme: "화면 테마", theme_sub: "라이트, 다크, 또는 시스템 설정 따라가기", t_sys: "시스템", t_light: "라이트", t_dark: "다크", color: "색", c_yellow: "노랑", c_green: "초록", c_mono: "흑백",
   keyboard: "키보드", kbd_sub: "<kbd>?</kbd> 를 누르면 단축키 목록",
   language: "언어", language_sub: "앱 화면과 앱이 쓰는 노트", restart: "Dopa를 다시 시작하면 적용됩니다",
   m_sec: "동기화", m_sub: "로그인하면 GitHub를 거쳐 데스크톱과 같은 TODO.md를 써요. 폰에는 할 일·보드·최근 노트만 둬요",
@@ -1236,6 +1239,7 @@ function renderSub() {
 function saveUI(patch) { Object.assign(UI, patch); api("/api/ui", patch).catch(() => {}); }
 function applyTheme() {
   if (UI.theme) document.documentElement.dataset.theme = UI.theme; else delete document.documentElement.dataset.theme;
+  if (UI.accent) document.documentElement.dataset.accent = UI.accent; else delete document.documentElement.dataset.accent;
 }
 
 // ---- rows ----
@@ -1567,6 +1571,7 @@ const PAGES = {
       `<div class="row"><span class="t"><b>${tx("holidays")}</b><br><span class="note">${tx("holidays_sub")}</span></span>
         <select class="est" data-sethol="1">${[["", tx("hol_none")], ["KR", "대한민국"], ["US", "United States"], ["JP", "日本"], ["GB", "United Kingdom"], ["DE", "Deutschland"], ["FR", "France"], ["CA", "Canada"], ["AU", "Australia"], ["SG", "Singapore"], ["TW", "台灣"], ["CN", "中国"], ["IN", "India"]].map(([k, l]) => `<option value="${k}" ${(V.settings.holiday_country || "") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`,
       `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${themeSeg()}</div>`,
+      `<div class="row"><span class="t"><b>${tx("color")}</b></span>${colorSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("keyboard")}</b><br><span class="note">${tx("kbd_sub")}</span></span></div>`,
     ], "")) + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
     sec(ico("i-home") + tx("home_sec"), listOf([
@@ -1813,6 +1818,7 @@ async function loadSD() { try { SD = await api("/api/shutdown"); } catch (e) { t
 async function loadRV() { try { RV = await api("/api/review" + (reviewWeek ? "?week=" + reviewWeek : "")); reviewWeek = RV.start; } catch (e) { toastErr(e.message); return; } if (page === "review") render(); }
 async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toastErr(e.message); return; } if (page === "stats") render(); }
 
+const colorSeg = () => `<span class="seg ms-seg" role="radiogroup">${["yellow", "", "mono"].map(k => `<button role="radio" aria-checked="${(UI.accent || "") === k}" class="${(UI.accent || "") === k ? "on" : ""}" data-setcolor="${k}">${tx({yellow: "c_yellow", "": "c_green", mono: "c_mono"}[k])}</button>`).join("")}</span>`;
 const themeSeg = () => `<span class="seg ms-seg" role="radiogroup">${["", "light", "dark"].map(k => `<button role="radio" aria-checked="${(UI.theme || "") === k}" class="${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</span>`;
 // phone: the vault comes through the GitHub API (no git on the phone)
 let mReposAsked = false, mSwitch = "", mOut = false;  // list fetched once per app start; switch / sign-out awaiting a second tap
@@ -1884,7 +1890,7 @@ function msPrefs(saved) {
       <dl>${tx("m_help_rows").map(([k, v]) => `<dt>${esc(v)}</dt><dd>${k.split("  ").map(w => `<code>${esc(w)}</code>`).join(" ")}</dd>`).join("")}</dl></div></details>`;
   return msGroup(tx("this_dev"), `<div class="list">` +
       line(tx("language"), saved !== LANG ? esc(I18N[saved].restart) : "", seg([["en", "English"], ["ko", "한국어"]], saved, "data-mlang")) +
-      line(tx("theme"), "", themeSeg()) + `</div>`) + `<p class="ms-foot">${tx("this_dev_note")}</p>` +
+      line(tx("theme"), "", themeSeg()) + line(tx("color"), "", colorSeg()) + `</div>`) + `<p class="ms-foot">${tx("this_dev_note")}</p>` +
     msGroup(tx("m_timer"), `<div class="list">` +
       line(tx("m_t_work"), tx("m_t_work_sub"), pick("work", [15, 25, 45, 50], minU)) +
       line(tx("m_t_brk"), tx("m_t_brk_sub"), pick("brk", [3, 5, 10], minU)) +
@@ -2066,7 +2072,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -2075,6 +2081,7 @@ $("#view").onclick = async e => {
     return act(() => api("/api/settings", {[d.set]: on}), tx(on ? "on" : "off")).then(() => { SET = null; render(); }); }
   if (d.sethotkey) return act(() => api("/api/settings", {hotkey: true}).then(r => (toast(tx("registered") + r.hotkey), null)), null);
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
+  if (d.setcolor !== undefined) { saveUI({accent: d.setcolor}); applyTheme(); return render(); }
   if (d.copy) { navigator.clipboard.writeText(d.copy).then(() => toast(tx("copied"))); return; }
   if (d.gohome) { await api("/api/mode", {mode: "home", default: true}); page = "today"; return refresh(true); }
   if (d.mask !== undefined) { mSwitch = d.mask; return render(); }

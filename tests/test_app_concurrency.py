@@ -269,3 +269,9 @@ def test_window_falls_back_to_ip_for_an_older_server(monkeypatch):
         assert appmod._takes_window_host(srv.server_address[1]) is False
     finally:
         srv.shutdown()
+
+
+def test_colour_and_timer_choices_are_kept(cfg):
+    a = _app(cfg)
+    a.ui({"accent": "yellow", "pomo": {"focus": 45, "rounds": 3}, "junk": 1})
+    assert util.read_json(a._ui_path(), {}) == {"accent": "yellow", "pomo": {"focus": 45, "rounds": 3}}  # noqa: SLF001

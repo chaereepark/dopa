@@ -5,6 +5,8 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Settings: colour choice (yellow, green, mono) next to the theme; the focus-timer choices are now kept between launches.
+
 - Phone: one-row header (logo/☰, Work/Home, search icon, sync icon with how long ago), a row of the current group's sibling pages under it, a floating + on every page, 44 px tap targets, and no keyboard hints on touch screens.
 - Phone: the ☰ page drawer lists its pages one per row again (it had kept the old horizontal tab layout).
 - Phone Settings, second pass: an Account card (GitHub login, repository, last sync) with Sign out behind an inline confirm (forgets the sign-in on this phone only; the notes stay); Focus timer rows (focus / short break / long break / rounds, used by the Focus page); About (version, quick-add help, open source, privacy); small group labels, 56 px rows, plain error sentences with Try again; "vault" reads "notes repository".
