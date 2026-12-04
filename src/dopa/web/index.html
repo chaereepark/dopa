@@ -153,6 +153,58 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .mform label{display:block;margin:0 0 8px}.mcode{font:600 28px/1.2 var(--mono,ui-monospace,monospace);letter-spacing:.12em;margin:10px 0 12px}
 .mrepos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mform details{margin-top:10px}.mform .note a{color:inherit;text-decoration:underline}.mform [data-msetup]{margin-top:8px}.mform input{margin-top:3px}.mform details{margin-top:4px}.mform summary{cursor:pointer;color:var(--mute);margin-bottom:6px}
 .set input[type=text],.set input[type=password]{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;width:100%}
+/* phone settings: grouped cards, label left / control right, footnotes under cards */
+.set.ms{max-width:640px}
+.ms section{margin-bottom:26px}
+.ms section h2{margin-bottom:10px}
+.ms-mode{font:600 12px/1 "Noto Sans KR",sans-serif;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));padding:4px 9px;border-radius:999px}
+.ms .list{border-radius:16px}
+.ms .row{min-height:52px;padding:12px 16px;gap:12px}
+.ms .row .t b{font-weight:600}
+.ms .row .t .note{display:block;margin-top:2px;line-height:1.45}
+.ms button.row,.ms a.row,.ms summary.row{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:inherit;text-decoration:none;font:inherit;-webkit-tap-highlight-color:transparent}
+.ms .list>.row:first-child,.ms .list>details:first-child>summary.row,.ms-body>.row:first-child,.ms-body>details:first-child>summary.row{border-top:0}
+.ms button.row:active,.ms a.row:active,.ms summary.row:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ms-head{padding:16px!important}
+.ms-dot{flex:none;width:10px;height:10px;border-radius:50%;margin:0 4px 0 2px;align-self:flex-start;margin-top:8px}
+.ms-dot.ok{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.ms-dot.err{background:var(--alert);box-shadow:0 0 0 4px color-mix(in srgb,var(--alert) 18%,transparent)}
+.ms-dot.off{border:2px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.ms-head .t>b{font-size:15.5px}
+.ms-pill{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.ms-pill.err{color:var(--alert);background:color-mix(in srgb,var(--alert) 12%,var(--card))}
+.ms-warn code{font-size:12px;word-break:break-all}
+.ms-foot{margin:7px 16px 0;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.ms-gh{display:flex;align-items:baseline;justify-content:space-between;margin:20px 16px 7px;font-size:13px;font-weight:600;color:var(--mute)}
+.ms-txt{border:0;background:none;padding:0;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer}
+.ms-own{color:var(--mute)}
+.ms-radio{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 28%,transparent)}
+.ms-radio.on{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px var(--card)}
+.ms-repo.ask .ms-radio{border-color:var(--accent)}
+.ms-tag{flex:none;font-size:12px;color:var(--accent);font-weight:600}
+.ms-confirm{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.ms-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.ms-acts .btn{padding:6px 16px;font-size:13.5px}
+.ms-link .t{color:var(--accent);font-weight:600}
+.ms-ext{flex:none;font-style:normal;color:var(--mute)}
+.ms-disc>summary{list-style:none}.ms-disc>summary::-webkit-details-marker{display:none}
+.ms-chev{flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:4px;transition:transform .15s}
+.ms-disc[open]>summary .ms-chev{transform:rotate(45deg)}
+.ms-body{padding:4px 16px 16px}
+.ms-group>.ms-body{padding:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.ms-group>.ms-body>.ms-disc>.ms-body{padding-top:4px}
+.ms-body label{display:block;margin:0 0 12px;font-size:13px;color:var(--mute)}
+.ms-body label .note{display:block;margin-top:5px}
+.ms-body .note a{color:var(--accent)}
+.ms .ms-body input[type=text],.ms .ms-body input[type=password]{margin-top:5px;padding:9px 12px;border-radius:10px;font-size:15px;color:var(--ink)}
+.ms-adv{margin-top:20px}
+.ms-full{display:block;width:100%;padding:10px 14px;text-align:center;text-decoration:none}
+.ms-cta{padding-top:0!important;border-top:0!important}
+.ms-cta .note{margin-bottom:8px}
+.ms-code .t{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.ms-code .mcode{margin:4px 0 8px}
+.ms-sel{padding:6px 10px;border-radius:10px;font-size:14px;background:var(--card)}
+.ms-seg{flex:none}.ms-seg button{padding:5px 13px;font-size:13px}
 .ev[draggable=true]{cursor:grab}.day.over,.cell.over{outline:2px dashed var(--accent)}
 .row .acts,.row>.ib{opacity:0;transition:opacity .12s}
 .row:hover .acts,.row:hover>.ib,.row.sel .acts,.row.sel>.ib,.row .acts:focus-within{opacity:1}
@@ -570,7 +622,8 @@ en: {
   theme: "Theme", theme_sub: "Light, dark, or follow the system", t_sys: "System", t_light: "Light", t_dark: "Dark",
   keyboard: "Keyboard", kbd_sub: "Press <kbd>?</kbd> for the shortcut list",
   language: "Language", language_sub: "The app and the notes it writes", restart: "Restart Dopa to apply",
-  m_sec: "Vault sync (GitHub)", m_sub: "The phone keeps TODO.md, the board state and recent daily and weekly notes, and pushes each change to the vault repository",
+  m_sec: "Sync", m_sub: "Sign in to share the same TODO.md with your desktop through GitHub. The phone keeps only tasks, the board and recent notes",
+  m_off: "Not connected", m_st_ok: "Connected", m_st_token: "Token", m_st_err: "Error", this_dev_note: "Only this phone uses these",
   m_repo: "Repository (owner/name)", m_branch: "Branch", m_token: "Access token", m_token_keep: "Saved (leave blank to keep)",
   m_token_sub: "A fine-grained token for this repository only, with Contents: Read and write",
   m_make_token: "Make a token", m_more: "Folders", m_prefix: "Vault folder inside the repository (blank = top)",
@@ -582,10 +635,10 @@ en: {
   m_none: "Dopa can't see any repository yet. Install it on your vault repository (only that one), then come back",
   m_install: "Install on a repository", m_recheck: "Check again", m_manual: "Use a token instead",
   m_change: "Change connection", m_expired: "The code expired. Sign in again", m_signed: "Signed in with GitHub",
-  m_repos: "Vault repository", m_in_use: "in use", m_manage: "Add or remove repositories on GitHub",
-  m_switch_q: "Switch the vault to {0}? This phone's copy is cleared and pulled again from {0}",
+  m_repos: "Vault repository", m_in_use: "in use", m_manage: "Add or remove repositories",
+  m_switch_q: "Switch to {0}? This phone's copy is cleared and pulled again",
   m_resign: "Sign in with another GitHub account", m_save_folders: "Save folders", m_cancel: "Cancel",
-  m_mode_note: "Work and Home each use their own vault repository; switch with the Work / Home buttons at the top",
+  m_mode_note: "Work and Home sync separate repositories. Switch with Work / Home at the top",
   home_sec: "Home mode (personal)", h_folder: "Private folder",
   h_folder_sub: "Made outside the work vault, with deny rules so the work Claude can't read it",
   h_folder_ph: "Folder (default ~/dopa-private)", h_emails_ph: "Personal email addresses (comma separated)", create: "Create",
@@ -728,14 +781,15 @@ ko: {
   type_query: "검색어를 입력하세요", search_n: "\"{0}\" {1}건 · Esc로 닫기", tasks_n: "할 일 {0}",
   items_n: "메일·Slack·PR·Jira·프로젝트 {0}", events_n: "일정 {0}", all_day: "종일", sugg_n: "제안 {0}",
   recent_done_n: "최근 완료 {0}", no_results: "결과 없음", loading: "불러오는 중…",
-  this_pc: "이 PC 설정", this_dev: "이 기기 설정", autostart: "로그인하면 자동으로 열기", autostart_sub: "Linux: ~/.config/autostart · Windows: 시작프로그램 폴더",
+  this_pc: "이 PC 설정", this_dev: "이 기기", autostart: "로그인하면 자동으로 열기", autostart_sub: "Linux: ~/.config/autostart · Windows: 시작프로그램 폴더",
   auto_local: "앱을 열 때 무료 소스 동기화",
   auto_local_sub: "GitHub, 프로젝트 노트, 진행 중 작업만 (Claude 커넥터 비용 없음). 회사 모드에서만",
   hotkey: "빠른 추가 단축키", hotkey_sub: "어디서든 작은 입력 창을 엽니다", register: "등록",
   theme: "화면 테마", theme_sub: "라이트, 다크, 또는 시스템 설정 따라가기", t_sys: "시스템", t_light: "라이트", t_dark: "다크",
   keyboard: "키보드", kbd_sub: "<kbd>?</kbd> 를 누르면 단축키 목록",
   language: "언어", language_sub: "앱 화면과 앱이 쓰는 노트", restart: "Dopa를 다시 시작하면 적용됩니다",
-  m_sec: "볼트 동기화 (GitHub)", m_sub: "폰에는 TODO.md, 보드 상태, 최근 데일리·위클리 노트만 두고, 바뀔 때마다 볼트 저장소에 올립니다",
+  m_sec: "동기화", m_sub: "로그인하면 GitHub를 거쳐 데스크톱과 같은 TODO.md를 써요. 폰에는 할 일·보드·최근 노트만 둬요",
+  m_off: "연결 안 됨", m_st_ok: "연결됨", m_st_token: "토큰", m_st_err: "오류", this_dev_note: "이 폰에만 적용돼요",
   m_repo: "저장소 (owner/name)", m_branch: "브랜치", m_token: "액세스 토큰", m_token_keep: "저장됨 (비워 두면 그대로)",
   m_token_sub: "이 저장소 하나만, Contents: Read and write 권한의 fine-grained 토큰",
   m_make_token: "토큰 만들기", m_more: "폴더 설정", m_prefix: "저장소 안의 볼트 폴더 (비우면 최상위)",
@@ -747,10 +801,10 @@ ko: {
   m_none: "아직 Dopa가 볼 수 있는 저장소가 없어요. 볼트 저장소 하나에만 Dopa를 설치하고 돌아오세요",
   m_install: "저장소에 설치", m_recheck: "다시 확인", m_manual: "토큰 직접 입력",
   m_change: "연결 바꾸기", m_expired: "코드가 만료됐어요. 다시 로그인하세요", m_signed: "GitHub로 로그인됨",
-  m_repos: "볼트 저장소", m_in_use: "사용 중", m_manage: "GitHub에서 저장소 추가·변경",
-  m_switch_q: "{0} 저장소로 바꿀까요? 이 폰의 사본은 지우고 {0}에서 새로 받아요",
-  m_resign: "다른 GitHub 계정으로 다시 로그인", m_save_folders: "폴더 설정 저장", m_cancel: "취소",
-  m_mode_note: "회사와 집은 볼트 저장소를 따로 써요. 맨 위 회사 / 집 버튼으로 바꿔요",
+  m_repos: "볼트 저장소", m_in_use: "사용 중", m_manage: "GitHub에서 저장소 추가·삭제",
+  m_switch_q: "{0}(으)로 바꿀까요? 이 폰의 사본을 지우고 새로 받아요",
+  m_resign: "다른 GitHub 계정으로 로그인", m_save_folders: "폴더 설정 저장", m_cancel: "취소",
+  m_mode_note: "회사와 집은 저장소를 따로 써요. 맨 위 회사·집 버튼으로 전환해요",
   home_sec: "집 모드 (개인)", h_folder: "개인 폴더",
   h_folder_sub: "회사 vault 밖에 만들고, 회사 Claude가 읽지 못하게 접근 금지 규칙을 넣습니다",
   h_folder_ph: "폴더 (기본 ~/dopa-private)", h_emails_ph: "개인 메일 주소 (쉼표로 여러 개)", create: "만들기",
@@ -1323,11 +1377,11 @@ const PAGES = {
     if (!SET) { api("/api/settings").then(r => { SET = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return `<p class="note">${tx("loading")}</p>`; }
     const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
     const saved = SET.lang_saved || LANG;
-    if (V.mobile) return `<div class="set">` + mobileSec() + sec(ico("i-key") + tx("this_dev"), listOf([
-      `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
-        <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
-      `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${["", "light", "dark"].map(k => `<button class="chip ${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</div>`,
-    ], "")) + `</div>`;
+    if (V.mobile) return `<div class="set ms">` + mobileSec() + sec(ico("i-key") + tx("this_dev"), listOf([
+      `<label class="row"><span class="t"><b>${tx("language")}</b>${saved !== LANG ? `<span class="note">${esc(I18N[saved].restart)}</span>` : ""}</span>
+        <select class="est ms-sel" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>`,
+      `<div class="row"><span class="t"><b>${tx("theme")}</b></span>${themeSeg()}</div>`,
+    ], "")) + `<p class="ms-foot">${tx("this_dev_note")}</p></div>`;
     return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
       `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
         <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
@@ -1336,7 +1390,7 @@ const PAGES = {
       `<div class="row"><span class="t"><b>${tx("hotkey")}</b> <kbd>${esc(fmtKey(SET.hotkey))}</kbd><br><span class="note">${tx("hotkey_sub")}</span></span><button class="btn sm" data-sethotkey="1">${tx("register")}</button></div>`,
       `<div class="row"><span class="t"><b>${tx("holidays")}</b><br><span class="note">${tx("holidays_sub")}</span></span>
         <select class="est" data-sethol="1">${[["", tx("hol_none")], ["KR", "대한민국"], ["US", "United States"], ["JP", "日本"], ["GB", "United Kingdom"], ["DE", "Deutschland"], ["FR", "France"], ["CA", "Canada"], ["AU", "Australia"], ["SG", "Singapore"], ["TW", "台灣"], ["CN", "中国"], ["IN", "India"]].map(([k, l]) => `<option value="${k}" ${(V.settings.holiday_country || "") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`,
-      `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${["", "light", "dark"].map(k => `<button class="chip ${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</div>`,
+      `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${themeSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("keyboard")}</b><br><span class="note">${tx("kbd_sub")}</span></span></div>`,
     ], "")) + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
     sec(ico("i-home") + tx("home_sec"), listOf([
@@ -1585,51 +1639,56 @@ async function loadSD() { try { SD = await api("/api/shutdown"); } catch (e) { t
 async function loadRV() { try { RV = await api("/api/review" + (reviewWeek ? "?week=" + reviewWeek : "")); reviewWeek = RV.start; } catch (e) { toastErr(e.message); return; } if (page === "review") render(); }
 async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toastErr(e.message); return; } if (page === "stats") render(); }
 
+const themeSeg = () => `<span class="seg ms-seg" role="radiogroup">${["", "light", "dark"].map(k => `<button role="radio" aria-checked="${(UI.theme || "") === k}" class="${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</span>`;
 // phone: the vault comes through the GitHub API (no git on the phone)
 let mReposAsked = false, mSwitch = "";  // repository list fetched once per app start; switch awaiting a second tap
 function mobileSec() {
   const M = V.mobile, L = M.login || {}, inp = (id, v, ph, type) => `<input type="${type || "text"}" id="${id}" value="${esc(v || "")}" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
   const row = (inner, cls) => `<div class="row${cls ? " " + cls : ""}"><span class="t">${inner}</span></div>`;
-  const status = M.last ? tx("m_last", ago(M.last)) : tx("m_never");
-  const folders = `<details${M.prefix || M.branch !== "main" ? " open" : ""}><summary>${tx("m_more")}</summary>
-        <label>${tx("m_branch")}${inp("m-branch", M.branch, "main")}</label>
+  const disc = (label, body, open, cls) => `<details class="ms-disc${cls ? " " + cls : ""}"${open ? " open" : ""}><summary class="row"><span class="t">${label}</span><i class="ms-chev"></i></summary><div class="ms-body">${body}</div></details>`;
+  const pending = L.state === "pending";
+  const folders = disc(tx("m_more"), `<label>${tx("m_branch")}${inp("m-branch", M.branch, "main")}</label>
         <label>${tx("m_prefix")}${inp("m-prefix", M.prefix, "")}</label>
         <label>TODO${inp("m-todo", M.todo_note, "TODO.md")}</label>
         <label>Daily${inp("m-daily", M.daily_dir, "Journal/Daily")}</label>
         <label>Weekly${inp("m-weekly", M.weekly_dir, "Journal/Weekly")}</label>
-        ${M.ready && M.signed_in ? `<button class="btn" data-mpick="${esc(M.repo)}" data-branch="${esc(M.branch)}">${tx("m_save_folders")}</button>` : ""}
-      </details>`;
+        ${M.ready && M.signed_in ? `<button class="btn ms-full" data-mpick="${esc(M.repo)}" data-branch="${esc(M.branch)}">${tx("m_save_folders")}</button>` : ""}`, M.prefix || M.branch !== "main");
   const manual = `<label>${tx("m_repo")}${inp("m-repo", M.repo, "me/notes")}</label>
       <label>${tx("m_token")}${inp("m-token", "", M.ready && !M.signed_in ? tx("m_token_keep") : "github_pat_…", "password")}<span class="note">${tx("m_token_sub")} · <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${tx("m_make_token")}</a></span></label>
-      <button class="btn" data-msetup="1">${tx("m_connect")}</button>`;
-  const rs = M.repos || L.repos || [];
-  const picker = (rs.length ? `<div class="mrepos">${rs.map(r => r.repo === M.repo && M.ready
-        ? `<button class="btn primary" disabled>✓ ${esc(r.repo)} · ${tx("m_in_use")}</button>`
-        : `<button class="btn" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}"${M.ready ? ` data-mask="${esc(r.repo)}"` : ""}>${esc(r.repo)}</button>`).join("")}</div>` +
-      (M.ready && mSwitch ? `<p class="note">${esc(tx("m_switch_q", mSwitch))}</p><div class="mrepos"><button class="btn primary" data-mpick="${esc(mSwitch)}" data-branch="${esc((rs.find(r => r.repo === mSwitch) || {}).branch || "main")}">${tx("m_use")}</button><button class="btn ghost" data-mask="">${tx("m_cancel")}</button></div>` : "")
-      : M.repos === null || M.repos === undefined ? "" : `<p class="note">${tx("m_none")}</p>`) +
-    (M.repos_error ? `<p class="note">⚠️ ${esc(M.repos_error)}</p>` : "") +
-    `<div class="mrepos"><a class="btn ${rs.length ? "ghost" : "primary"}" href="${esc(M.install_url)}" target="_blank" rel="noopener">${tx(M.ready ? "m_manage" : "m_install")}</a><button class="btn ghost" data-mrepos="1">${tx("m_recheck")}</button></div>`;
+      <button class="btn ms-full" data-msetup="1">${tx("m_connect")}</button>`;
+  const other = M.can_sign_in ? disc(tx("m_manual"), manual) : `<div class="ms-body">${manual}</div>`;
+  // repository list: radio rows; once connected, picking another asks first (data-mask), else it connects at once
+  const rs = M.repos || L.repos || [], name = r => { const i = r.indexOf("/"); return `<span class="ms-own">${esc(r.slice(0, i + 1))}</span><b>${esc(r.slice(i + 1))}</b>`; };
+  const repoRows = rs.map(r => r.repo === M.repo && M.ready
+    ? `<div class="row ms-repo on"><span class="t">${name(r.repo)}</span><span class="ms-tag">${tx("m_in_use")}</span><i class="ms-radio on"></i></div>`
+    : `<button class="row ms-repo${mSwitch === r.repo ? " ask" : ""}" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}"${M.ready ? ` data-mask="${esc(r.repo)}"` : ""}><span class="t">${name(r.repo)}</span><i class="ms-radio"></i></button>` +
+      (M.ready && mSwitch === r.repo ? `<div class="row ms-confirm"><span class="t"><span class="note">${esc(tx("m_switch_q", r.repo))}</span><span class="ms-acts"><button class="btn ghost sm" data-mask="">${tx("m_cancel")}</button><button class="btn primary sm" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}">${tx("m_use")}</button></span></span></div>` : ""));
+  if (!rs.length && Array.isArray(M.repos)) repoRows.push(row(`<span class="note">${tx("m_none")}</span>`));
+  if (M.repos_error) repoRows.push(row(`<span class="note">⚠️ ${esc(M.repos_error)}</span>`));
+  repoRows.push(`<a class="row ms-link${rs.length ? "" : " strong"}" href="${esc(M.install_url)}" target="_blank" rel="noopener"><span class="t">${tx(M.ready ? "m_manage" : "m_install")}</span><i class="ms-ext">↗</i></a>`);
+  const group = (label, rows, extra) => `<div class="ms-gh"><span>${label}</span>${extra || ""}</div><div class="list">${rows.join("")}</div>`;
+  const picker = label => group(label, repoRows, `<button class="ms-txt" data-mrepos="1">${tx("m_recheck")}</button>`);
   if (M.signed_in && !M.repos && !mReposAsked) { mReposAsked = true; setTimeout(() => api("/api/mobile/repos", {}).then(() => refresh(true)).catch(() => {}), 0); }
-  let signin = "";
-  if (M.can_sign_in) {
-    if (L.state === "pending") signin = `<b>${tx("m_code_sub")}</b><div class="mcode">${esc(L.user_code)}</div>
-      <a class="btn primary" href="${esc(L.uri)}" target="_blank" rel="noopener" data-mcode="${esc(L.user_code)}">${tx("m_open")}</a>
-      <p class="note">${tx("m_waiting")}</p>`;
-    else if (!M.ready && (L.state === "done" || M.signed_in)) signin = `<b>${tx("m_pick")}</b>` + picker;
-    else signin = (L.state === "expired" ? `<p class="note">${tx("m_expired")}</p>` : L.state === "error" ? `<p class="note">⚠️ ${esc(L.error || "")}</p>` : "") +
-      `<button class="btn ${M.ready ? "ghost" : "primary"}" data-mlogin="1">${tx(M.ready && M.signed_in ? "m_resign" : "m_signin")}</button>`;
+  const code = `<div class="row ms-code"><span class="t"><span class="note">${tx("m_code_sub")}</span><span class="mcode">${esc(L.user_code)}</span>
+      <a class="btn primary ms-full" href="${esc(L.uri)}" target="_blank" rel="noopener" data-mcode="${esc(L.user_code)}">${tx("m_open")}</a>
+      <span class="note">${tx("m_waiting")}</span></span></div>`;
+  const loginErr = L.state === "expired" ? tx("m_expired") : L.state === "error" ? "⚠️ " + esc(L.error || "") : "";
+  const conflicts = (M.conflicts || []).slice(0, 3).map(c => row(`<span class="note">⚠️ ${tx("m_conflicts")}</span> <code>${esc(c)}</code>`, "ms-warn"));
+  const title = ico("i-home") + tx("m_sec") + `<span class="ms-mode">${tx(V.mode === "home" ? "mode_home" : "mode_work")}</span>`;
+  const foot = `<p class="ms-foot">${tx("m_mode_note")}</p>`;
+  if (M.ready) {
+    const st = M.error ? "err" : "ok";
+    const head = `<div class="row ms-head"><i class="ms-dot ${st}"></i><span class="t"><b class="ms-repo-name">${esc(M.repo)}</b><span class="note">${M.error ? esc(M.error) : `${esc(M.branch)} · ${M.last ? tx("m_last", ago(M.last)) : tx("m_never")}`}</span></span><span class="ms-pill ${st}">${tx(M.error ? "m_st_err" : M.signed_in ? "m_st_ok" : "m_st_token")}</span></div>`;
+    const adv = (M.can_sign_in ? (pending ? code : `<button class="row ms-link" data-mlogin="1"><span class="t">${tx(M.signed_in ? "m_resign" : "m_signin")}${loginErr ? `<br><span class="note">${loginErr}</span>` : ""}</span></button>`) : "") + other + folders;
+    return sec(title, `<div class="list">${head}${conflicts.join("")}</div>` + foot +
+      (M.signed_in && !pending ? picker(tx("m_repos")) : "") +
+      (pending ? group(tx("m_change"), [adv]) : `<div class="list ms-adv">${disc(tx("m_change"), adv, false, "ms-group")}</div>`));
   }
-  const pending = L.state === "pending", other = M.can_sign_in ? `<details><summary>${tx("m_manual")}</summary>${manual}</details>` : manual;
-  return sec(ico("i-home") + tx("m_sec") + ` · ${tx(V.mode === "home" ? "mode_home" : "mode_work")}`, listOf([
-    row(`<span class="note">${tx("m_mode_note")}</span>`),
-    M.ready ? row(`${M.error ? "⚠️" : "✅"} <b>${esc(M.repo)} · ${esc(M.branch)}</b><br><span class="note">${M.error ? esc(M.error) : status}${M.signed_in ? " · " + tx("m_signed") : ""}</span>`)
-      : row(`<span class="note">${tx("m_sub")}</span>`),
-    M.ready && M.signed_in && !pending ? `<div class="row mform"><span class="t"><b>${tx("m_repos")}</b>${picker}</span></div>` : "",
-    M.ready && !pending ? `<div class="row mform"><span class="t"><details><summary>${tx("m_change")}</summary>${signin}${other}${folders}</details></span></div>`
-      : `<div class="row mform"><span class="t">${signin}${other}${folders}</span></div>`,
-    ...(M.conflicts || []).slice(0, 3).map(c => row(`<span class="note">${tx("m_conflicts")}</span> <code>${esc(c)}</code>`)),
-  ], ""));
+  const head = `<div class="row ms-head"><i class="ms-dot off"></i><span class="t"><b>${tx("m_off")}</b><span class="note">${tx("m_sub")}</span></span></div>`;
+  if (M.can_sign_in && pending) return sec(title, `<div class="list">${head}${code}</div>` + foot);
+  if (M.can_sign_in && (L.state === "done" || M.signed_in)) return sec(title, `<div class="list">${head}</div>` + foot + picker(tx("m_pick")) + `<div class="list ms-adv">${other}${folders}</div>`);
+  const start = M.can_sign_in ? `<div class="row ms-cta"><span class="t">${loginErr ? `<span class="note">${loginErr}</span>` : ""}<button class="btn primary ms-full" data-mlogin="1">${tx("m_signin")}</button></span></div>` : "";
+  return sec(title, `<div class="list">${head}${start}</div>` + foot + `<div class="list ms-adv">${other}${folders}</div>`);
 }
 
 function render() {
