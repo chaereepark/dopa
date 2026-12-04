@@ -96,6 +96,7 @@ section h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px
 .slot{font-variant-numeric:tabular-nums;font-size:12.5px;background:var(--sky);border-radius:8px;padding:0 7px;white-space:nowrap}
 select.est{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 4px;font-size:12.5px}
 .kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.kseg{display:none}
 .col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;min-height:240px}
 .col h3{font-size:14px;margin:2px 4px 8px;display:flex;gap:6px}
 .col.over{outline:2px dashed var(--accent)}
@@ -576,19 +577,27 @@ body.quick #parkbtn{padding-inline:10px}
   body #addbtn,body:not(.noadd) #addbtn{display:grid;place-items:center;position:fixed;z-index:30;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));
     width:56px;height:56px;padding:0;border:0;border-radius:18px;background:var(--accent);color:var(--on-accent);font-size:28px;font-weight:400;line-height:1;box-shadow:0 4px 14px rgb(0 0 0/.22)}
   #addbtn .lbl{display:none}
-  body.adding #addbtn,body.quick #addbtn,body.navopen #addbtn,body.loading #addbtn{display:none}
+  body.adding #addbtn,body.quick #addbtn,body.navopen #addbtn,body.loading #addbtn,body.nofab #addbtn{display:none}
+  /* 18 + 56 + 22 gap: the last row scrolls clear of the + */
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .planbar{padding-right:72px}
+  /* kanban: one column at a time, picked by the switch */
+  .kseg{display:flex;width:100%;margin-bottom:10px}.kseg button{flex:1 1 0;min-height:44px;padding:0 6px;white-space:nowrap}
+  .kanban{grid-template-columns:minmax(0,1fr)}.kanban .col:not(.show){display:none}.kanban .col{min-height:0}
+  /* plan rows: title on line 1, duration and ↑/↓ on line 2 */
+  .row[data-pidx]{flex-wrap:wrap;row-gap:4px}
+  .row[data-pidx] .t{flex:1 1 calc(100% - 100px);white-space:normal;overflow-wrap:anywhere}
+  .row[data-pidx] select.est{margin-left:auto;min-height:44px;padding:0 8px;font-size:14px}
+  .row[data-pidx] .ib{min-width:44px;min-height:44px}
   .toast{bottom:calc(88px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none;width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;display:flex;align-items:center;gap:4px}
   .focusbar .fb-b .btn{min-height:44px;padding-inline:16px}
   .toast:has(>button:not(.x)){padding:4px 4px 4px 16px}
   .toast>button:not(.x){min-height:44px;padding:0 16px;margin-left:8px;flex:none}
   .toast.err .x{min-width:44px;min-height:44px;margin:-10px -10px -10px 0}
   /* sibling pages of the current drawer group */
-  #subnav{display:block;background:var(--card);border-bottom:1px solid var(--line);padding:0 8px 6px}
+  #subnav{display:block;background:var(--card);border-bottom:1px solid var(--line);padding:0 12px 6px}
   #subnav[hidden],body.quick #subnav{display:none}
   body.loading #subnav{visibility:hidden}
-  #subnav .sseg{display:flex;gap:2px;padding:2px;border-radius:14px;background:var(--mint2);overflow-x:auto;scrollbar-width:none}
+  #subnav .sseg{display:flex;gap:2px;padding:2px 4px;border-radius:14px;background:var(--mint2);overflow-x:auto;scrollbar-width:none}
   #subnav .sseg::-webkit-scrollbar{display:none}
   #subnav.ovf .sseg{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
   #subnav button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -780,6 +789,7 @@ en: {
   someday_empty: "Someday list is empty (send tasks with the ☁️ button)", tasks: "Tasks", none: "None", collected: "Collected items",
   until: "until {0}", show_again: "Show again", g_over: "Overdue", g_today: "Today", g_7: "Within 7 days", g_later: "Later",
   g_nodue: "No due date", no_tasks: "No tasks",
+  kseg_done: "Done",
   kanban_note: "Dragging a card changes its checkbox in TODO.md: [ ] to do · [/] in progress · [x] done",
   todo: "To do", doing: "In progress", done14: "Done (14 days)", shown_n: " (showing {0} by due date)", empty: "Empty",
   week: "Week", month: "Month", this_week: "This week", this_month: "This month",
@@ -962,6 +972,7 @@ ko: {
   someday_empty: "언젠가 목록이 비어 있음 (☁️ 버튼으로 보냄)", tasks: "할 일", none: "없음", collected: "수집 항목",
   until: "{0}까지", show_again: "다시 보기", g_over: "지남", g_today: "오늘", g_7: "7일 안", g_later: "나중",
   g_nodue: "마감 없음", no_tasks: "할 일이 없습니다",
+  kseg_done: "완료",
   kanban_note: "카드를 끌어 옮기면 TODO.md의 체크박스가 바뀝니다: [ ] 할 일 · [/] 진행 중 · [x] 완료",
   todo: "할 일", doing: "진행 중", done14: "완료 (14일)", shown_n: " (마감순 {0}개 표시)", empty: "비어 있음",
   week: "주간", month: "월간", this_week: "이번 주", this_month: "이번 달",
@@ -1174,6 +1185,7 @@ const THEME_ICO = {  // monoline, follows the text color
   light: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M4.3 15.7l1.6-1.6M14.1 5.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   dark: '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'};
 const ADD_PAGES = new Set(["todo", "kanban"]);
+const NOFAB = new Set(["settings", "plan", "shutdown", "review"]);  // phone: no floating + where adding a task is not the job
 function phoneW() { return matchMedia("(max-width:860px)").matches; }  // the phone layout: the + button opens the add bar on every page
 const addShut = () => !ADD_PAGES.has(page) || phoneW();  // the add bar stays open only on the task pages; elsewhere + or Ctrl+K opens it
 let HOLX = {};  // holidays fetched for months outside the view's default range
@@ -1234,10 +1246,12 @@ function renderSub() {
   if (sn.hidden) return void (sn.innerHTML = "");
   sn.innerHTML = `<div class="sseg" role="group" aria-label="${esc(tx(g[0]))}">` + kids.map(k =>
     `<button data-p="${k[0]}"${k[0] === page ? ` class="on" aria-current="page"` : ""}>${esc(tx(k[1]))}</button>`).join("") + "</div>";
-  const row = sn.firstChild, on = row.querySelector(".on");
-  sn.classList.toggle("ovf", row.scrollWidth > row.clientWidth + 1);
-  if (on && sn.classList.contains("ovf")) row.scrollLeft = Math.max(0, on.offsetLeft - 24);
+  const on = sn.firstChild.querySelector(".on");
+  if (subOvf() && on) sn.firstChild.scrollLeft = Math.max(0, on.offsetLeft - 24);
 }
+// the edge fade only when the row really scrolls
+function subOvf() { const sn = $("#subnav"), row = sn.firstChild; return sn.classList.toggle("ovf", !!row && row.scrollWidth > row.clientWidth + 1); }
+addEventListener("resize", subOvf);
 function saveUI(patch) { Object.assign(UI, patch); api("/api/ui", patch).catch(() => {}); }
 function applyTheme() {
   if (UI.theme) document.documentElement.dataset.theme = UI.theme; else delete document.documentElement.dataset.theme;
@@ -1292,6 +1306,7 @@ function itemRow(i, {dismiss = false, mark = false, short = false} = {}) {  // s
 const IB_SRC = {gmail: ["i-mail", "nav_mail"], slack: ["i-chat", "Slack"], github: ["i-pr", "GitHub"]};
 const IB_OLD = {replies: "need", mail: "gmail", slack: "slack"};  // pages before the merge, still in saved UI state or links
 let ibSeg = localStorage.getItem("dopa-ib-seg") || "all";
+let kSeg = localStorage.getItem("dopa-kseg") || "todo";
 const ibMark = i => { const s = IB_SRC[i.source]; return s ? `<span class="ib-src" role="img" title="${esc(tx(s[1]))}" aria-label="${esc(tx(s[1]))}">${ico(s[0])}</span>` : ""; };
 const ibBy = (a, b) => (b.when || "").localeCompare(a.when || "");
 function ibSegs() {
@@ -1677,8 +1692,11 @@ const PAGES = {
     const todoCol = vis.filter(t => t.status === "todo").sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
     const cols = [["todo", tx("todo"), todoCol.slice(0, 60), todoCol.length], ["doing", tx("doing"), vis.filter(t => t.status === "doing"), null],
       ["done", tx("done14"), [...V.done_recent].sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")), null]];
-    return `<div class="kanban">${cols.map(([k, name, ts, total]) =>
-      `<div class="col" data-col="${k}"><h3>${name} <span class="note">${total ?? ts.length}${total > ts.length ? tx("shown_n", ts.length) : ""}</span></h3>${ts.map(card).join("") || `<div class="note">${tx("empty")}</div>`}</div>`).join("")}</div>`;
+    // phone: a switch shows one column; the desktop hides it and shows all three
+    const seg = `<div class="seg kseg" role="group">${cols.map(([k, , ts, total]) =>
+      `<button data-kseg="${k}" aria-pressed="${kSeg === k}" class="${kSeg === k ? "on" : ""}">${tx(k === "done" ? "kseg_done" : k)} ${total ?? ts.length}</button>`).join("")}</div>`;
+    return seg + `<div class="kanban">${cols.map(([k, name, ts, total]) =>
+      `<div class="col${kSeg === k ? " show" : ""}" data-col="${k}"><h3>${name} <span class="note">${total ?? ts.length}${total > ts.length ? tx("shown_n", ts.length) : ""}</span></h3>${ts.map(card).join("") || `<div class="note">${tx("empty")}</div>`}</div>`).join("")}</div>`;
   },
   cal() {
     const seg = `<div class="seg" style="margin-bottom:10px">${[["week", tx("week")], ["month", tx("month")]].map(([k, l]) =>
@@ -1936,6 +1954,7 @@ function render() {
   if (page !== "today") heroPin = null;
   renderSub();
   if (!document.body.classList.contains("adding")) document.body.classList.toggle("noadd", addShut());
+  document.body.classList.toggle("nofab", NOFAB.has(page));
   $("#a-text").placeholder = tx(KEYS ? "add_ph" : "add_ph_t", V.areas.length ? " #" + V.areas[0] : "");
   const bad = Object.entries(s.sources || {}).filter(([k, r]) => r && r.ok === false && V.sources[k] !== false).map(([k]) => SRC()[k] || k);
   const sw = $("#srcwarn"); sw.hidden = !bad.length || page === "settings" || QUICK;
@@ -2087,7 +2106,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -2119,6 +2138,7 @@ $("#view").onclick = async e => {
   if (d.wk !== undefined) { weekOff = d.wk === "0" ? 0 : weekOff + +d.wk; return render(); }
   if (d.mo !== undefined) { monthOff = d.mo === "0" ? 0 : monthOff + +d.mo; return render(); }
   if (d.ibseg) { ibSeg = d.ibseg; localStorage.setItem("dopa-ib-seg", ibSeg); selIdx = -1; return render(); }
+  if (d.kseg) { kSeg = d.kseg; localStorage.setItem("dopa-kseg", kSeg); selIdx = -1; return render(); }
   if (d.go) { page = d.go; if (d.go === "todo") todoTab = "today"; selIdx = -1; saveUI({page}); return render(); }
   if (d.focus) return focusStartRef(d.focus);
   if (d.unwait) return waitToggle(d.unwait);
