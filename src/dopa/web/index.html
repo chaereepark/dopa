@@ -209,7 +209,7 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .row .acts,.row>.ib{opacity:0;transition:opacity .12s}
 .row:hover .acts,.row:hover>.ib,.row.sel .acts,.row.sel>.ib,.row .acts:focus-within{opacity:1}
 @media(hover:none){.row .acts,.row>.ib{opacity:1}}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto;flex:none}.add{grid-template-columns:1fr 1fr}.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.add{grid-template-columns:1fr 1fr}.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* polish: calmer chrome, add bar only where tasks are, actions float over rows, calendar with holidays */
 body{font-size:14px;-webkit-font-smoothing:antialiased}
@@ -395,8 +395,8 @@ main{container-type:inline-size}
   /* the page list is a drawer: the logo opens it */
   nav{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(280px,82vw);background:var(--bg);border-right:1px solid var(--line);
     padding:calc(14px + env(safe-area-inset-top)) 10px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .18s ease;box-shadow:none}
-  nav{display:block;border-bottom:0}nav button{width:100%;flex:initial}
-  body.navopen nav{transform:none;box-shadow:0 0 40px rgb(0 0 0/.22)}
+  nav{display:block;border-bottom:0;visibility:hidden;transition:transform .18s ease,visibility 0s .18s}nav button{width:100%;flex:initial}
+  body.navopen nav{transform:none;box-shadow:0 0 40px rgb(0 0 0/.22);visibility:visible;transition:transform .18s ease}
   body.navopen #navbg{display:block;position:fixed;inset:0;z-index:39;background:rgb(0 0 0/.28)}
   .bar{flex-wrap:wrap}.bar h1{flex:1 1 auto}#title,#last{display:none}
   .search{width:auto;flex:1 1 140px}
@@ -540,6 +540,59 @@ body.quick #parkbtn{padding-inline:10px}
   .ib .row>.m+*{margin-left:auto}  /* the buttons get their own line, right-aligned, so the time is never cut */
   .ib .row>.acts{opacity:1}
 }
+/* phone shell: one-row header, sibling-page row, + button, 44 px targets. Pages switch only in the drawer (logo). */
+.hbtn,#subnav{display:none}
+@media(hover:none){[data-hint]::after{display:none!important}}
+@media(max-width:860px){
+  .bar{flex-wrap:nowrap;gap:4px;padding:6px 6px 6px 4px;min-height:56px}
+  .bar h1{flex:1 1 auto;min-height:44px;padding-left:4px;gap:6px}
+  #brand .burger{border:0;font-size:19px;width:28px}
+  #modes{padding:0;flex:none}#modes button{min-height:44px;min-width:48px;padding:0 12px}
+  .hbtn{display:grid;place-items:center;flex:none;min-width:44px;height:44px;padding:0 4px;border:0;border-radius:12px;background:none;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hbtn:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .hbtn svg{width:20px;height:20px}
+  .bar .search{display:none}
+  body.qopen .bar>:not(#q):not(#qbtn){display:none}
+  body.qopen #qbtn svg{display:none}body.qopen #qbtn::after{content:"✕";font-size:17px}
+  body.qopen .bar .search{display:block;flex:1 1 auto;order:0;height:44px;margin-left:4px;font-size:16px}
+  #sync{background:none;border-radius:12px;padding:0 4px;min-width:44px;height:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--mute);font-weight:500;line-height:1}
+  #sync .si{font-size:19px;line-height:20px;color:var(--ink)}
+  #sync small{font-size:10px;line-height:12px;white-space:nowrap;letter-spacing:-.01em}
+  #sync .dot{width:6px;height:6px;border-radius:50%;background:var(--mute);margin-top:4px}
+  #sync .dot.old{background:var(--alert)}
+  /* the + is a floating button on every page; the add bar opens under the header when tapped */
+  body #addbtn,body:not(.noadd) #addbtn{display:grid;place-items:center;position:fixed;z-index:30;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));
+    width:56px;height:56px;padding:0;border:0;border-radius:18px;background:var(--accent);color:var(--on-accent);font-size:28px;font-weight:400;line-height:1;box-shadow:0 4px 14px rgb(0 0 0/.22)}
+  #addbtn .lbl{display:none}
+  body.adding #addbtn,body.quick #addbtn,body.navopen #addbtn,body.loading #addbtn{display:none}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .planbar{padding-right:72px}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none;width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;display:flex;align-items:center;gap:4px}
+  .focusbar .fb-b .btn{min-height:44px;padding-inline:16px}
+  .toast:has(>button:not(.x)){padding:4px 4px 4px 16px}
+  .toast>button:not(.x){min-height:44px;padding:0 16px;margin-left:8px;flex:none}
+  .toast.err .x{min-width:44px;min-height:44px;margin:-10px -10px -10px 0}
+  /* sibling pages of the current drawer group */
+  #subnav{display:block;background:var(--card);border-bottom:1px solid var(--line);padding:0 8px 6px}
+  #subnav[hidden],body.quick #subnav{display:none}
+  body.loading #subnav{visibility:hidden}
+  #subnav .sseg{display:flex;gap:2px;padding:2px;border-radius:14px;background:var(--mint2);overflow-x:auto;scrollbar-width:none}
+  #subnav .sseg::-webkit-scrollbar{display:none}
+  #subnav.ovf .sseg{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  #subnav button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #subnav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+  /* tap targets: the checkbox keeps its 18 px box, its hit area fills the left gutter */
+  .row input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:-10px -9px -10px -10px;padding:0;
+    border:12px solid transparent;border-radius:16px;background:var(--card) padding-box;box-shadow:inset 0 0 0 1.6px var(--mute);cursor:pointer}
+  .row.doing input[type=checkbox]{background-color:var(--mint2)}
+  .row input[type=checkbox]:checked{background:var(--accent) padding-box no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
+  .row input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:-12px}
+  .fold{position:relative;z-index:1}
+  .row .ib{min-width:44px;min-height:44px;padding:0 6px;font-size:15px;opacity:.75}
+  .row .acts{gap:0}
+  .now .na .btn{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;font-size:14px}
+}
+@media(max-width:520px){.trow>.acts{margin-block:-8px}}
 </style>
 </head>
 <body class="loading">
@@ -569,10 +622,12 @@ body.quick #parkbtn{padding-inline:10px}
   <h1 id="brand" role="button" tabindex="0" data-i18n-title="brand_t"><span class="burger" aria-hidden="true">☰</span><img src="/icon.svg" class="ico" style="width:30px;height:30px" alt=""><span class="wordmark" aria-label="dopa"><span class="wm-do">do</span><span class="wm-pa">pa</span></span><span class="note" id="title" style="font-weight:500;font-size:13px"></span></h1>
   <div class="seg" id="modes"><button data-m="work" data-i18n="mode_work"></button><button data-m="home" data-i18n="mode_home"></button></div>
   <button class="btn sm ghost" id="addbtn">+<span class="lbl" data-i18n="add_btn"></span></button>
+  <button class="hbtn" id="qbtn" type="button" data-i18n-title="search_t" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <input class="search" id="q" data-i18n-ph="search_ph" autocomplete="off">
   <span class="note" id="last"></span>
   <button class="btn" id="sync"></button>
 </div>
+<div id="subnav" hidden></div>
 <div class="wrap">
   <nav id="nav"></nav><div id="navbg"></div>
   <main>
@@ -630,8 +685,8 @@ const I18N = {
 en: {
   wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], failed: "Failed",
   ago_m: "{0}m ago", ago_h: "{0}h ago", ago_d: "{0}d ago", min: "{0}m",
-  mode_work: "Work", mode_home: "Home", search_ph: "Search  /",
-  add_ph: "Add a task: tomorrow 3pm report{0} !high ~30m (Ctrl+K)", due_ph: "Due (blank: from the text)",
+  mode_work: "Work", mode_home: "Home", search_ph: "Search  /", search_ph_t: "Search", search_t: "Search", search_x: "Close search",
+  add_ph: "Add a task: tomorrow 3pm report{0} !high ~30m (Ctrl+K)", add_ph_t: "Add a task: tomorrow 3pm report{0} !high ~30m", due_ph: "Due (blank: from the text)",
   recur_none: "No repeat", r_day: "Every day", r_weekday: "Every weekday", r_week: "Every week", r_2w: "Every 2 weeks", r_month: "Every month",
   pri: "Priority", p_high: "High", p_mid: "Medium", p_low: "Low", add: "Add", due: "Due",
   chips: [["today", "Today"], ["tomorrow", "Tomorrow"], ["fri", "This Fri"], ["next mon", "Next Mon"], ["+7", "+1 week"]],
@@ -649,7 +704,7 @@ en: {
   ci_fail: "failing", ci_running: "running", ci_pass: "passed", approved: "👍 Approved", direct: "Asked directly",
   urgency: "Urgency score", adopt: "Adopt", ignore: "Ignore", no_slot: "Didn't fit in free time", done_tag: "✓ Done",
   week_of: "Week of {0}", no_record: "no record",
-  type_query: "Type something to search", search_n: "\"{0}\" {1} results · Esc to close", tasks_n: "Tasks {0}",
+  type_query: "Type something to search", search_n: "\"{0}\" {1} results · Esc to close", search_n_t: "\"{0}\" {1} results", tasks_n: "Tasks {0}",
   items_n: "Mail · Slack · PRs · Jira · projects {0}", events_n: "Events {0}", all_day: "All day", sugg_n: "Suggestions {0}",
   recent_done_n: "Recently done {0}", no_results: "No results", loading: "Loading…",
   this_pc: "This PC", this_dev: "This device", autostart: "Open at login", autostart_sub: "Linux: ~/.config/autostart · Windows: Startup folder",
@@ -748,7 +803,7 @@ en: {
   w_from: "Back in your tasks", w_reviewers: "review: {0}", w_old: "a while", dur_h: "{0}h", dur_d: "{0}d",
   w_none_t: "Mark a task as waiting from its ⏭ menu or details", w_none: "None",
   park_btn: "Park", park_hint: "Park a thought, no date (Alt+Enter)", parked: "Parked → TODO.md", tab_park: "Parked {0}",
-  park_empty: "Nothing parked. Alt+Enter in the add bar parks a thought.", park_title: "Parked thoughts {0}",
+  park_empty: "Nothing parked. Alt+Enter in the add bar parks a thought.", park_empty_t: "Nothing parked. The Park button in the add bar parks a thought.", park_title: "Parked thoughts {0}",
   park_sub: "Make each a task, send it to someday, or let it go", park_task: "Make task", park_someday: "Someday", park_drop: "Let go",
   park_to_task: "Now a task, due tomorrow", dropped: "Let go",
   f_start: "▶ Start", f_start_t: "Start a focus timer (f)", f_left: "{0} left", f_done: "Done", f_stop: "Stop", f_more: "+10 min",
@@ -797,8 +852,8 @@ en: {
 ko: {
   wd: "일월화수목금토".split(""), failed: "실패",
   ago_m: "{0}분 전", ago_h: "{0}시간 전", ago_d: "{0}일 전", min: "{0}분",
-  mode_work: "회사", mode_home: "집", search_ph: "검색  /",
-  add_ph: "할 일 추가: 내일 3시 보고서{0} !high ~30m (Ctrl+K)", due_ph: "마감 (비우면 글에서)",
+  mode_work: "회사", mode_home: "집", search_ph: "검색  /", search_ph_t: "검색", search_t: "검색", search_x: "검색 닫기",
+  add_ph: "할 일 추가: 내일 3시 보고서{0} !high ~30m (Ctrl+K)", add_ph_t: "할 일 추가: 내일 3시 보고서{0} !high ~30m", due_ph: "마감 (비우면 글에서)",
   recur_none: "반복 없음", r_day: "매일", r_weekday: "평일마다", r_week: "매주", r_2w: "격주", r_month: "매달",
   pri: "우선순위", p_high: "높음", p_mid: "중간", p_low: "낮음", add: "추가", due: "마감",
   chips: [["오늘", "오늘"], ["내일", "내일"], ["금", "이번 금"], ["다음주 월", "다음주 월"], ["+7", "+1주"]],
@@ -816,7 +871,7 @@ ko: {
   ci_fail: "실패", ci_running: "도는 중", ci_pass: "통과", approved: "👍 승인", direct: "직접 요청",
   urgency: "긴급도 점수", adopt: "채택", ignore: "무시", no_slot: "빈 시간에 안 들어감", done_tag: "✓ 끝",
   week_of: "{0} 주", no_record: "기록 없음",
-  type_query: "검색어를 입력하세요", search_n: "\"{0}\" {1}건 · Esc로 닫기", tasks_n: "할 일 {0}",
+  type_query: "검색어를 입력하세요", search_n: "\"{0}\" {1}건 · Esc로 닫기", search_n_t: "\"{0}\" {1}건", tasks_n: "할 일 {0}",
   items_n: "메일·Slack·PR·Jira·프로젝트 {0}", events_n: "일정 {0}", all_day: "종일", sugg_n: "제안 {0}",
   recent_done_n: "최근 완료 {0}", no_results: "결과 없음", loading: "불러오는 중…",
   this_pc: "이 PC 설정", this_dev: "이 기기", autostart: "로그인하면 자동으로 열기", autostart_sub: "Linux: ~/.config/autostart · Windows: 시작프로그램 폴더",
@@ -915,7 +970,7 @@ ko: {
   w_from: "할 일로 돌아왔어요", w_reviewers: "리뷰: {0}", w_old: "오래됨", dur_h: "{0}시간", dur_d: "{0}일",
   w_none_t: "할 일의 ⏭ 메뉴나 상세에서 '기다리는 중으로'를 고르면 여기로 와요", w_none: "없음",
   park_btn: "주차", park_hint: "날짜 없이 생각만 주차 (Alt+Enter)", parked: "주차했어요 → TODO.md", tab_park: "주차장 {0}",
-  park_empty: "주차된 생각이 없어요. 추가 칸에서 Alt+Enter로 주차할 수 있어요.", park_title: "생각 주차장 {0}",
+  park_empty: "주차된 생각이 없어요. 추가 칸에서 Alt+Enter로 주차할 수 있어요.", park_empty_t: "주차된 생각이 없어요. 추가 칸의 주차 버튼으로 주차할 수 있어요.", park_title: "생각 주차장 {0}",
   park_sub: "할 일로 만들거나, 언젠가로 보내거나, 놓아주세요", park_task: "할 일로", park_someday: "언젠가", park_drop: "놓아주기",
   park_to_task: "할 일이 됐어요 (마감 내일)", dropped: "놓아줬어요",
   f_start: "▶ 시작", f_start_t: "집중 타이머 시작 (f)", f_left: "{0} 남음", f_done: "끝냈어요", f_stop: "그만", f_more: "+10분",
@@ -963,6 +1018,7 @@ ko: {
 },
 };
 let LANG = "en", LOCALE = "en-US";
+const KEYS = matchMedia("(hover:hover) and (pointer:fine)").matches;  // keyboard hints only where there is likely a keyboard
 function tx(k, ...a) {
   const s = I18N[LANG][k] ?? I18N.en[k] ?? k;
   return typeof s === "string" ? s.replace(/\{(\d)\}/g, (_, i) => a[i] ?? "") : s;
@@ -972,6 +1028,7 @@ function setLang(l) {
   document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = tx(e.dataset.i18n));
   $("#addbtn").title = tx("add_btn").trim() + " (Ctrl+K)"; $("#addbtn").setAttribute("aria-label", tx("add_btn").trim());
   document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = tx(e.dataset.i18nPh));
+  if (!KEYS) $("#q").placeholder = tx("search_ph_t");
   document.querySelectorAll("[data-i18n-title]").forEach(e => e.title = tx(e.dataset.i18nTitle));
   $("#a-recur").innerHTML = [["", "recur_none"], ["every day", "r_day"], ["every weekday", "r_weekday"], ["every week", "r_week"],
     ["every 2 weeks", "r_2w"], ["every month", "r_month"]].map(([v, k]) => `<option value="${v}">${tx(k)}</option>`).join("");
@@ -1073,7 +1130,9 @@ const THEME_ICO = {  // monoline, follows the text color
   "": '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>',
   light: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M4.3 15.7l1.6-1.6M14.1 5.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   dark: '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'};
-const ADD_PAGES = new Set(["todo", "kanban"]);  // the add bar stays open only on the task pages; elsewhere + or Ctrl+K opens it
+const ADD_PAGES = new Set(["todo", "kanban"]);
+function phoneW() { return matchMedia("(max-width:860px)").matches; }  // the phone layout: the + button opens the add bar on every page
+const addShut = () => !ADD_PAGES.has(page) || phoneW();  // the add bar stays open only on the task pages; elsewhere + or Ctrl+K opens it
 let HOLX = {};  // holidays fetched for months outside the view's default range
 const hol = d => (V.holidays || {})[iso(d)] || HOLX[iso(d)] || "";
 const holSeen = new Set();
@@ -1089,8 +1148,8 @@ const NAV = [  // [key, label key, icon, shown?] or [group key, children]
   ["today", "nav_today", "i-sun"],
   ["g_plan", [["plan", "nav_plan", "i-flag"], ["shutdown", "nav_shutdown", "i-moon"], ["review", "nav_review", "i-note"]]],
   ["g_todo", [["todo", "nav_todo", "i-check"], ["kanban", "nav_kanban", "i-week"]]],
-  ["cal", "nav_cal", "i-cal"],
-  ["focus", "nav_focus", "i-run"],
+  ["cal", "nav_cal", "i-cal", null, "g_todo"],  // 5th field: shown with that group in the phone's sibling row
+  ["focus", "nav_focus", "i-run", null, "g_todo"],
   ["g_inbox", [["inbox", "nav_inbox", "i-mail", () => has("gmail") || has("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
              ["jira", "Jira", "i-ticket", () => on("jira")], ["sugg", "nav_sugg", "i-spark"]]],
   ["g_work", [["running", "nav_running", "i-run", () => on("running")], ["projects", "nav_projects", "i-folder", () => on("projects")]]],
@@ -1122,6 +1181,19 @@ function renderNav() {
     // group names are quiet section labels, not buttons: every clickable entry carries an icon
     return `<div class="grp" role="presentation">${tx(n[0])}</div><div class="kids" role="group" aria-label="${esc(tx(n[0]))}">${kids.map(k => leaf(k, true)).join("")}</div>`;
   }).join("");
+}
+// phone: the current page's drawer group as a row under the header (top-level pages join a group by NAV's 5th field)
+function renderSub() {
+  const vis = n => !n[3] || n[3](), sn = $("#subnav");
+  const g = NAV.find(n => Array.isArray(n[1]) && (n[1].some(k => k[0] === page) || NAV.some(m => m[0] === page && m[4] === n[0])));
+  const kids = g ? [...g[1], ...NAV.filter(m => m[4] === g[0])].filter(vis) : [];
+  sn.hidden = kids.length < 2;
+  if (sn.hidden) return void (sn.innerHTML = "");
+  sn.innerHTML = `<div class="sseg" role="group" aria-label="${esc(tx(g[0]))}">` + kids.map(k =>
+    `<button data-p="${k[0]}"${k[0] === page ? ` class="on" aria-current="page"` : ""}>${esc(tx(k[1]))}</button>`).join("") + "</div>";
+  const row = sn.firstChild, on = row.querySelector(".on");
+  sn.classList.toggle("ovf", row.scrollWidth > row.clientWidth + 1);
+  if (on && sn.classList.contains("ovf")) row.scrollLeft = Math.max(0, on.offsetLeft - 24);
 }
 function saveUI(patch) { Object.assign(UI, patch); api("/api/ui", patch).catch(() => {}); }
 function applyTheme() {
@@ -1434,7 +1506,7 @@ const PAGES = {
     const h = searchHits(QUERY), n = Object.values(h).reduce((a, x) => a + x.length, 0);
     const irow = i => i.source === "github" ? prRow(i) : ["gmail", "slack", "projects"].includes(i.source) ? itemRow(i, {dismiss: i.status === "open"}) :
       `<div class="row" data-item="${esc(i.id)}"><span class="t">${link((i.meta && i.meta.key ? i.meta.key + " " : "") + i.title, i.url)}</span><span class="m">${esc(SRC()[i.source] || i.source)} · ${esc(tx("st")[i.status] || i.status)}</span>${ddTag(i.due)}</div>`;
-    return `<p class="note">${esc(tx("search_n", QUERY, n))}</p>` +
+    return `<p class="note">${esc(tx(KEYS ? "search_n" : "search_n_t", QUERY, n))}</p>` +
       (h.todos.length ? sec(tx("tasks_n", h.todos.length), listOf(todoTree(h.todos), "")) : "") +
       (h.items.length ? sec(tx("items_n", h.items.length), listOf(h.items.slice(0, 80).map(irow), "")) : "") +
       (h.events.length ? sec(tx("events_n", h.events.length), listOf(h.events.map(e => `<div class="row"><span class="m">${md(e.start)} ${e.all_day ? tx("all_day") : hm(e.start)}</span><span class="t">${link(e.title, e.url)}</span></div>`), "")) : "") +
@@ -1520,7 +1592,7 @@ const PAGES = {
         (planDraft.length > lim ? `<button class="btn ghost sm" style="margin-top:8px" data-pmore="1">${planMore ? tx("fewer_cands") : tx("more_cands", planDraft.length - lim)}</button>` : "") +
         `<div class="planbar"><button class="btn primary" data-plansave="1">${tx("plan_confirm", n, hrs(mins))}</button>
          <button class="btn ghost sm" data-plansave="0">${tx("save_no_time")}</button><button class="btn ghost sm" data-preset="1">${tx("recalc")}</button>
-         <span class="note">${esc(tx("plan_target", `${dailyDir()}/${V.today}.md`))} · ${tx("plan_keys")}</span></div>`);
+         <span class="note">${esc(tx("plan_target", `${dailyDir()}/${V.today}.md`))}${KEYS ? " · " + tx("plan_keys") : ""}</span></div>`);
   },
   todo() {
     const t0 = today(), k = V.today, vis = visibleTodos();
@@ -1539,7 +1611,7 @@ const PAGES = {
     } else if (todoTab === "someday") {
       body = listOf(todoTree(V.todos.filter(t => t.someday)), tx("someday_empty"));
     } else if (todoTab === "park") {
-      body = listOf(parkRows(V.todos.filter(t => t.park)), tx("park_empty"));
+      body = listOf(parkRows(V.todos.filter(t => t.park)), tx(KEYS ? "park_empty" : "park_empty_t"));
     } else if (todoTab === "snoozed") {
       const its = V.items.filter(i => i.status === "open" && snoozedIt(i));
       body = sec(ico("i-check") + tx("tasks"), listOf(V.todos.filter(hiddenT).map(t => todoRow(t)), tx("none"))) +
@@ -1767,7 +1839,13 @@ function render() {
   $("#last").textContent = V.mobile ? (V.mobile.last ? tx("last_sync", ago(V.mobile.last)) : tx("never_synced"))
     : s.last_run ? tx("last_sync", ago(s.last_run)) + (s.last_run_by ? " · " + s.last_run_by : "") : tx("never_synced");
   const run = V.job && V.job.running;
-  $("#sync").disabled = !!run; $("#sync").innerHTML = run ? `<span class="spin">⟳</span> ${tx("syncing")}` : tx("sync");
+  $("#sync").disabled = !!run;
+  if (phoneW()) {  // icon + how long ago; the full sentence goes to the label
+    const at = V.mobile ? V.mobile.last : s.last_run, old = !at || Date.now() - new Date(at) > 864e5;
+    $("#sync").innerHTML = run ? `<span class="si spin">⟳</span><small>${tx("syncing")}</small>`
+      : `<span class="si">⟳</span>${at ? `<small>${esc(ago(at))}</small>` : ""}${old ? `<i class="dot${at ? " old" : ""}"></i>` : ""}`;
+    $("#sync").title = $("#sync").ariaLabel = tx("sync").replace("⟳", "").trim() + " · " + $("#last").textContent;
+  } else { $("#sync").innerHTML = run ? `<span class="spin">⟳</span> ${tx("syncing")}` : tx("sync"); $("#sync").removeAttribute("title"); $("#sync").ariaLabel = null; }
   const lg = $("#log"); lg.hidden = !((run && (V.job.log || []).length) || (V.job && V.job.error)); lg.textContent = (V.job.log || []).join("\n") + (V.job.error ? "\n⚠️ " + V.job.error : "");
   const area = $("#a-area"), keep = area.value;
   area.innerHTML = `<option value="">${tx("area_opt")}</option>` + V.areas.map(a => `<option>${esc(a)}</option>`).join("");
@@ -1775,8 +1853,9 @@ function render() {
   if (IB_OLD[page]) { ibSeg = IB_OLD[page]; localStorage.setItem("dopa-ib-seg", ibSeg); page = "inbox"; saveUI({page}); }
   renderNav();
   if (!leaves().some(n => n[0] === page) && page !== "search") page = "today";
-  document.body.classList.toggle("noadd", !ADD_PAGES.has(page));
-  $("#a-text").placeholder = tx("add_ph", V.areas.length ? " #" + V.areas[0] : "");
+  renderSub();
+  if (!document.body.classList.contains("adding")) document.body.classList.toggle("noadd", addShut());
+  $("#a-text").placeholder = tx(KEYS ? "add_ph" : "add_ph_t", V.areas.length ? " #" + V.areas[0] : "");
   const bad = Object.entries(s.sources || {}).filter(([k, r]) => r && r.ok === false && V.sources[k] !== false).map(([k]) => SRC()[k] || k);
   const sw = $("#srcwarn"); sw.hidden = !bad.length || page === "settings" || QUICK;
   sw.innerHTML = bad.length ? `<span><b>${esc(bad.join(" · "))}</b> ${tx("src_warn")}</span><button data-gosrc="1">${tx("details")}</button>` : "";
@@ -1833,8 +1912,8 @@ async function preview() {
 const addBox = () => $("#addwrap").contains(document.activeElement);
 $("#addwrap").addEventListener("focusin", () => document.body.classList.add("adding"));
 $("#duechips").addEventListener("mousedown", e => { if (e.target.dataset.d !== undefined) e.preventDefault(); });  // keep focus in the input
-document.addEventListener("focusout", () => setTimeout(() => { if (!addBox() && !$("#a-text").value.trim()) document.body.classList.remove("adding", "addopts"); if (!$("#a-text").value.trim() && !addBox()) document.body.classList.toggle("noadd", !ADD_PAGES.has(page)); }, 120));
-const openAdd = () => { document.body.classList.remove("noadd"); $("#a-text").focus(); };
+document.addEventListener("focusout", () => setTimeout(() => { if (!addBox() && !$("#a-text").value.trim()) document.body.classList.remove("adding", "addopts"); if (!$("#a-text").value.trim() && !addBox()) document.body.classList.toggle("noadd", addShut()); }, 120));
+const openAdd = () => { document.body.classList.remove("noadd"); if (phoneW()) $("main").scrollTop = 0; $("#a-text").focus(); };
 $("#addbtn").addEventListener("mousedown", e => e.preventDefault());
 $("#addbtn").onclick = openAdd;
 $("#moreopt").addEventListener("mousedown", e => e.preventDefault());
@@ -1885,6 +1964,12 @@ $("#brand").onclick = $("#brand").onkeydown = e => { if (e.type === "keydown" &&
   if (narrow()) return document.body.classList.toggle("navopen");
   page = "settings"; selIdx = -1; SET = null; saveUI({page}); render(); };
 $("#navbg").onclick = () => document.body.classList.remove("navopen");
+$("#subnav").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b || b.dataset.p === page) return;
+  page = b.dataset.p; selIdx = -1; if (QUERY) { QUERY = ""; $("#q").value = ""; } saveUI({page}); render(); $("main").scrollTop = 0; };
+// phone: the search field opens from the icon and folds away again when left empty
+const qOpen = on => { document.body.classList.toggle("qopen", on); $("#qbtn").setAttribute("aria-expanded", on); $("#qbtn").title = tx(on ? "search_x" : "search_t"); };
+$("#qbtn").onclick = () => { if (document.body.classList.contains("qopen")) { $("#q").value = ""; $("#q").oninput(); return qOpen(false); } qOpen(true); $("#q").focus(); };
+$("#q").addEventListener("blur", () => setTimeout(() => { if (!$("#q").value && document.activeElement !== $("#q")) qOpen(false); }, 150));
 let dueTimer;
 $("#a-due").oninput = () => { clearTimeout(dueTimer); const v = $("#a-due").value.trim();
   document.querySelectorAll("#duechips .chip").forEach(c => c.classList.toggle("on", c.dataset.d === v));
