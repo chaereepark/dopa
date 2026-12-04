@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parents[1]
 RES = REPO / "android/app/src/main/res"
-BG = (255, 247, 230, 255)  # same cream as the feature graphic; also @color/icon_bg
+BG = (242, 182, 50, 255)  # the body yellow (app-icon.svg covers the tile anyway); also @color/icon_bg
 DENS = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
 
@@ -40,7 +40,9 @@ def main():
         legacy.resize((int(48 * k),) * 2, Image.LANCZOS).save(out / "ic_launcher.png", optimize=True)
     play = Image.new("RGBA", (1024, 1024), BG)
     play.alpha_composite(big)
-    play.convert("RGB").resize((512, 512), Image.LANCZOS).save(REPO / "packaging/play/icon-512.png", optimize=True)
+    m = round(1024 * 14 / 108)  # Play shows the whole square: crop to about what a launcher shows (80 of 108)
+    play.crop((m, m, 1024 - m, 1024 - m)).convert("RGB").resize((512, 512), Image.LANCZOS).save(
+        REPO / "packaging/play/icon-512.png", optimize=True)
 
 
 if __name__ == "__main__":

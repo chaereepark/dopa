@@ -1,28 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
-  <!-- phone / store icon: the buddy from icon.svg, body centred and larger, star pulled in so launcher masks keep it
-       (Android adaptive icon foreground: 108 canvas, about 72 visible) -->
-  <g transform="translate(54 57) scale(0.66) translate(-52 -67)">
+  <!-- phone / store icon: the buddy's face from icon.svg (body and face only), filling the tile (Android adaptive icon foreground: 108 canvas,
+       about 72 visible). The body's two yellows cover the whole tile, split where its light top ends. -->
+  <rect width="108" height="57.6" fill="#ffcf55"/>
+  <rect y="57.6" width="108" height="50.4" fill="#f2b632"/>
+  <g transform="translate(54 54) scale(1.2) translate(-52 -67)">
 <defs><clipPath id="top"><rect x="-10" y="0" width="130" height="70"/></clipPath></defs>
-    <!-- reward star on a stick, held up by the right arm -->
-    <rect x="94" y="30" width="5" height="40" rx="2.5" fill="#8a94a8" transform="rotate(12 96 60)"/>
-    <g transform="translate(90 28) scale(0.78) translate(-108.5 -19)"><path d="M108.5 2l5.5 11 12 2-8.7 8.4 2 12-10.8-5.6-10.8 5.6 2-12L91 15l12-2z" fill="#98e2a0"/><path d="M103.5 18.5l4 4 7-7.5" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-    <!-- feet -->
-    <rect x="24" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
-    <rect x="60" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
-    <!-- arms -->
-    <path d="M10 78 Q2 86 6 96" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
-    <path d="M94 70 Q100 66 101 58" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
-    <!-- antenna: the amine chain -->
-    <rect x="50" y="16" width="4" height="18" rx="2" fill="#4a5468"/>
-    <circle cx="52" cy="14" r="6" fill="#ff8fab"/>
     <!-- body: the dopamine ring, lighter on top -->
     <path d="M10 74L31 36H73L94 74L73 112H31Z" fill="#f2b632" stroke="#f2b632" stroke-width="14" stroke-linejoin="round"/>
     <g clip-path="url(#top)"><path d="M10 74L31 36H73L94 74L73 112H31Z" fill="#ffcf55" stroke="#ffcf55" stroke-width="14" stroke-linejoin="round"/></g>
-    <!-- belly: today's checkboxes -->
-    <rect x="24" y="94" width="56" height="12" rx="6" fill="#d99a1e"/>
-    <rect x="30" y="97" width="6" height="6" rx="1.5" fill="#98e2a0"/>
-    <rect x="41" y="97" width="6" height="6" rx="1.5" fill="#98e2a0"/>
-    <rect x="52" y="97" width="6" height="6" rx="1.5" fill="#fff3cf"/>
     <!-- face -->
     <ellipse cx="36" cy="60" rx="7" ry="9" fill="#1f2430"/>
     <ellipse cx="68" cy="60" rx="7" ry="9" fill="#1f2430"/>
