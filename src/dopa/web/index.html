@@ -368,7 +368,6 @@ section h2{flex-wrap:wrap;row-gap:2px}
 .day.today{box-shadow:none;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
 .cell.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .ev{padding:4px 7px 0;border-bottom:4px solid transparent}
-.ev.late{box-shadow:inset 3px 0 0 var(--alert)}
 .toast.err{pointer-events:auto;opacity:1;border-radius:14px;display:flex;gap:10px;align-items:flex-start;max-width:min(560px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--alert);box-shadow:0 6px 24px rgb(0 0 0/.18)}
 .toast.err .x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;padding:0 2px}
 .toast.err details{margin-top:4px;font-size:12.5px;color:var(--mute)}.toast.err pre{white-space:pre-wrap;max-height:30vh;overflow:auto;margin:4px 0 0}
@@ -404,6 +403,24 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
   .month .cell .ev{font-size:0;height:5px;padding:0;margin:3px 0 0;border-radius:3px;border:0;box-shadow:none}
   .month .cell .ev *{display:none}.month .cell .note{font-size:10px;line-height:1.2}
   .navrow .note{flex-basis:100%;order:9}
+}
+/* calendar (scoped): late = thin full outline, phone tap targets, muted out-of-month days */
+.calpg .ev.late{outline:1.5px solid color-mix(in srgb,var(--alert) 75%,transparent);outline-offset:-1.5px}
+.calpg .cell .ev{display:block}
+.calpg .cell.out .n,.calpg .cell.out.red .n,.calpg .cell.out.sat .n{color:var(--mute)}
+.calpg .navrow h2 .yr{font-size:.7em;color:var(--mute)}
+.calpg .wkempty{margin:0 0 10px}
+.calpg .navrow .note .ph{display:none}
+@media(max-width:520px){
+  .calpg .seg button{min-height:44px;padding-inline:16px}
+  .calpg .navrow{gap:6px}.calpg .navrow h2{font-size:17px}
+  .calpg .navrow .btn.ghost.sm{min-height:44px;min-width:44px;padding-inline:12px}
+  .calpg .navrow .note .ph{display:inline}.calpg .navrow .note .dsk{display:none}
+  .calpg .month .cell .ev{background:light-dark(#9cc8f2,#4f86c4)}
+  .calpg .month .cell .ev.todo{background:light-dark(#f3cf6e,#b8913a)}
+  .calpg .month .cell .ev.jira{background:light-dark(#c3b3f0,#8a74d0)}
+  .calpg .month .cell .ev.late{background:var(--alert);outline:0}
+  .calpg .month .cell .ev.done{background:color-mix(in srgb,var(--mute) 45%,transparent)}
 }
 /* Pomodoro page: a ring that fills as the round goes */
 .pomo{display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
@@ -612,6 +629,7 @@ en: {
   todo: "To do", doing: "In progress", done14: "Done (14 days)", shown_n: " (showing {0} by due date)", empty: "Empty",
   week: "Week", month: "Month", this_week: "This week", this_month: "This month",
   month_note: "Events are collected for this month and next · drag a task to change its date",
+  month_note_ph: "Events are collected for this month and next · tap a day to open its week", week_empty: "Nothing on the calendar this week",
   replies: "Replies", replies_note: "Hidden replies come back when a new message arrives · ⏭ hides until a chosen day",
   review_req: "Review requests {0}", my_prs: "My PRs {0}", active_n: "In progress · due {0}", rest_n: "The rest {0}",
   running: "Running", no_running: "Nothing running", proj_open: "Project open items", tick_hide: "Hide what you have handled",
@@ -777,6 +795,7 @@ ko: {
   todo: "할 일", doing: "진행 중", done14: "완료 (14일)", shown_n: " (마감순 {0}개 표시)", empty: "비어 있음",
   week: "주간", month: "월간", this_week: "이번 주", this_month: "이번 달",
   month_note: "일정은 이번 달과 다음 달까지 수집됩니다 · 할 일은 끌어서 날짜를 바꿀 수 있어요",
+  month_note_ph: "일정은 이번 달과 다음 달까지 수집됩니다 · 날짜를 누르면 그 주가 열려요", week_empty: "이번 주에는 일정이 없어요",
   replies: "답장", replies_note: "숨긴 답장은 새 메시지가 오면 다시 나타납니다 · ⏭ 정한 날까지 숨김",
   review_req: "리뷰 요청 {0}", my_prs: "내 PR {0}", active_n: "진행 중·마감 {0}", rest_n: "나머지 {0}",
   running: "진행 중", no_running: "돌고 있는 작업 없음", proj_open: "프로젝트 남은 일", tick_hide: "처리한 것은 숨기기",
@@ -966,14 +985,14 @@ function eventsOn(day) {
       ? i.start <= k && k < (i.end || i.start) || i.start === k
       : iso(new Date(i.start)) === k)).sort((a, b) => (a.all_day ? "" : a.start).localeCompare(b.all_day ? "" : b.start));
 }
-function dayEntries(day) {
-  const k = iso(day);
+function dayEntries(day) {  // all-day first, then by time; untimed tasks last
+  const k = iso(day), at = e => e.allDay ? "0" : /^\d\d:\d\d /.test(e.text) ? "1" + e.text.slice(0, 5) : "2";
   return [
-    ...eventsOn(day).map(e => ({cls: e.status === "done" ? "done" : "", text: `${e.all_day ? "" : hm(e.start) + " "}${e.title}`, url: e.url})),
+    ...eventsOn(day).map(e => ({cls: e.status === "done" ? "done" : "", allDay: e.all_day, text: `${e.all_day ? "" : hm(e.start) + " "}${e.title}`, url: e.url})),
     ...(k === V.today ? V.plan.filter(e => e.start && e.kind === "item").map(e => ({cls: "todo" + (e.done ? " done" : ""), text: `${e.start} 🎯 ${e.title}`, url: e.url})) : []),
     ...V.todos.filter(t => t.due === k).map(t => ({cls: "todo" + (k < V.today ? " late" : ""), tid: t.id, text: `${t.time ? t.time + " " : ""}${wl(t.title)}`})),
     ...open("jira").filter(i => (i.due || "").slice(0, 10) === k).map(i => ({cls: "jira", text: `🎫 ${i.meta.key} ${i.title}`, url: i.url})),
-  ];
+  ].map((e, n) => [at(e), n, e]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(x => x[2]);
 }
 
 const THEME_ICO = {  // monoline, follows the text color
@@ -1442,14 +1461,17 @@ const PAGES = {
   cal() {
     const seg = `<div class="seg" style="margin-bottom:10px">${[["week", tx("week")], ["month", tx("month")]].map(([k, l]) =>
       `<button data-cal="${k}" class="${UI.cal === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    return seg + (UI.cal === "month" ? PAGES.month() : PAGES.week());
+    return `<div class="calpg">${seg}${UI.cal === "month" ? PAGES.month() : PAGES.week()}</div>`;
   },
   week() {
     const t0 = today(), mon = addDays(t0, -((t0.getDay() + 6) % 7) + 7 * weekOff), sun = addDays(mon, 6);
     const days = [...Array(7)].map((_, k) => addDays(mon, k));
     if (Math.abs(weekOff) > 3) needHol(mon, sun);
-    return `<div class="navrow"><button class="btn ghost sm" data-wk="-1">‹</button><h2>${mon.getMonth()+1}/${mon.getDate()} – ${sun.getMonth()+1}/${sun.getDate()}</h2>
+    const ys = [...new Set([mon.getFullYear(), sun.getFullYear()])], yr = ys.some(y => y !== t0.getFullYear()) ? ` <span class="yr">${ys.join("–")}</span>` : "";
+    const none = days.every(d => !dayEntries(d).length && !hol(d));
+    return `<div class="navrow"><button class="btn ghost sm" data-wk="-1">‹</button><h2>${mon.getMonth()+1}/${mon.getDate()} – ${sun.getMonth()+1}/${sun.getDate()}${yr}</h2>
       <button class="btn ghost sm" data-wk="1">›</button><button class="btn ghost sm" data-wk="0">${tx("this_week")}</button></div>
+      ${none ? `<p class="note wkempty">${tx("week_empty")}</p>` : ""}
       <div class="week">${days.map(d => { const h = hol(d);
         return `<div class="day ${dayCls(d)}" data-date="${iso(d)}"><h3><span class="dw">${WD(d.getDay())}</span><span class="dn">${d.getMonth()+1}/${d.getDate()}</span></h3>` +
         (h ? `<div class="hol">${esc(h)}</div>` : "") +
@@ -1462,7 +1484,7 @@ const PAGES = {
     if (Math.abs(monthOff) > 1) needHol(start, cells[41]);
     return `<div class="navrow"><button class="btn ghost sm" data-mo="-1">‹</button><h2>${first.toLocaleDateString(LOCALE, {year: "numeric", month: "long"})}</h2>
       <button class="btn ghost sm" data-mo="1">›</button><button class="btn ghost sm" data-mo="0">${tx("this_month")}</button>
-      <span class="note">${tx("month_note")}</span></div>
+      <span class="note"><span class="dsk">${tx("month_note")}</span><span class="ph">${tx("month_note_ph")}</span></span></div>
       <div class="month">${[1, 2, 3, 4, 5, 6, 0].map(WD).map(w => `<div class="hd">${w}</div>`).join("")}${cells.map(d => {
         const es = dayEntries(d);
         const h = hol(d);

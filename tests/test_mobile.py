@@ -367,6 +367,25 @@ def test_tasks_typed_before_connecting_join_the_vault_inbox(tmp_path, monkeypatc
     assert "buy stamps" in gh.files()["TODO.md"]
 
 
+def test_phone_tasks_already_in_the_vault_are_not_added_twice(tmp_path, monkeypatch, gh):
+    """First sync with a phone copy that already holds the vault's tasks: each shows once (calendar showed doubles)."""
+    monkeypatch.setenv("DOPA_MOBILE", "1")
+    monkeypatch.setattr(mobile, "API", gh.url)
+    vault = tmp_path / "pv"
+    raw = config.load_raw()
+    raw.update(vault=str(vault), sources={k: False for k in config.DEFAULTS["sources"]})
+    config.save(raw)
+    (vault / ".workboard").mkdir(parents=True)
+    (vault / "TODO.md").write_text(TODO, encoding="utf-8")         # the same file as the vault's
+    a = app.App("work")
+    a.todo_add({"text": "buy stamps"})
+    mobile.setup({"repo": "me/vault", "token": "tok"})
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    titles = [t["title"] for t in todo.tasks(vault / "TODO.md")]
+    assert sorted(x for x in titles if x in ("a", "b", "c")) == ["a", "b", "c"]
+    assert titles.count("buy stamps") == 1
+
+
 def test_repositories_listed_after_restart_and_switching_needs_no_sign_in(tmp_path, monkeypatch, gh):
     """Settings lists the repositories with the saved sign-in; a switch replaces the phone's copy, no migration."""
     import time

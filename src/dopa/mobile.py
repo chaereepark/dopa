@@ -394,7 +394,11 @@ def _phone_only_tasks(cfg: dict) -> list[dict]:
 def _readd(cfg: dict, tasks: list[dict]):
     from . import todo  # noqa: PLC0415
     path = Path(cfg["vault"]) / cfg["todo_note"]
+    have = {(t["title"], t["due"]) for t in todo.tasks(path) if not t["done"]}  # already in the vault: don't add twice
     for t in tasks:
+        if (t["title"], t["due"]) in have:
+            continue
+        have.add((t["title"], t["due"]))
         todo.add(path, t["title"], t["due"], None, None, t["priority"], inbox=cfg["todo_inbox_heading"],
                  tag=cfg.get("todo_tag"), recur=t["recur"], start=t["start"], est=t["est"], time=t["time"],
                  someday=t["someday"], park=t["park"])
