@@ -5,5 +5,5 @@
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
-    <color name="bg">#F8F8FB</color>
+    <color name="bg">#FBFBFE</color>
 </resources>

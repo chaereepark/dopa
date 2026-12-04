@@ -71,7 +71,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "17"}
       - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: "8.11.1"}
+        with: {gradle-version: "8.13"}
       - run: echo "BUILD = \"$(date -u +%F) ${GITHUB_SHA::7}\"" > src/dopa/_build.py
       - name: APK
         env:
@@ -81,10 +81,23 @@ jobs:
         run: |
           if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/dopa.jks"; export DOPA_KEYSTORE="$RUNNER_TEMP/dopa.jks"; fi
           export DOPA_VERSION_NAME="dev-$(date -u +%F)-${GITHUB_SHA::7}"
-          cd android && gradle --no-daemon assembleRelease
+          cd android && gradle --no-daemon assembleRelease bundleRelease
           cp app/build/outputs/apk/release/app-release.apk ../Dopa.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../Dopa.aab
+      - name: 16 KB page alignment (Play requires it for updates from 2027-02-01)
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -c -P 16 4 Dopa.apk && echo "zip: 16 KB aligned"
+          LLVM=$(ls -d "$ANDROID_HOME"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin | sort -V | tail -1)
+          mkdir so && unzip -q -o Dopa.apk 'lib/arm64-v8a/*' -d so
+          bad=0; for f in so/lib/arm64-v8a/*.so; do
+            a=$("$LLVM/llvm-objdump" -p "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')
+            case "$a" in *"2**12"*) echo "4 KB: $f ($a)"; bad=1;; esac
+          done
+          [ $bad = 0 ] && echo "ELF: every LOAD segment 16 KB aligned"
+          exit $bad
       - uses: actions/upload-artifact@v4
-        with: {name: android, path: Dopa.apk}
+        with: {name: android, path: "Dopa.a*"}
 
   release:  # no version numbers yet: one rolling "dev" pre-release, replaced on every push to main
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -96,6 +109,6 @@ jobs:
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           gh release delete dev -R "$GITHUB_REPOSITORY" --cleanup-tag -y || true
-          gh release create dev linux/Dopa-x86_64.AppImage windows/dopa.exe windows/dopa-app.exe android/Dopa.apk \
+          gh release create dev linux/Dopa-x86_64.AppImage windows/dopa.exe windows/dopa-app.exe android/Dopa.apk android/Dopa.aab \
             -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Dev build $(date -u +%F) ${GITHUB_SHA::7}" --notes "Latest build of main (not versioned yet)."

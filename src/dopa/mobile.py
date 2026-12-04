@@ -330,8 +330,10 @@ def run_sync(cfg: dict, log=print) -> dict:
         s = settings()
         if not public(s)["ready"]:
             raise RuntimeError("phone sync is not set up")
+        root = config.state_dir() / "sync"
+        local = _phone_only_tasks(cfg) if not (root / "head").exists() else []
         try:
-            m = Mirror(Path(cfg["vault"]), config.state_dir() / "sync",
+            m = Mirror(Path(cfg["vault"]), root,
                        Remote(s["repo"], token(s), s.get("branch") or "main", s.get("api") or API), s.get("prefix") or "")
             r = m.sync(tracked(cfg, util.now().date()))
         except (OSError, ApiError, ValueError, RuntimeError) as e:
@@ -339,6 +341,10 @@ def run_sync(cfg: dict, log=print) -> dict:
             s.update(error=str(e)[:300])
             _save(s)
             raise
+        if local:  # used before connecting: the vault's TODO.md wins, the phone's open tasks join its inbox
+            _readd(cfg, local)
+            r["pushed"] = r["pushed"] + [f"{len(local)} task(s) from this phone"]
+            Pusher(lambda: cfg, 0.5).poke()
         s = settings()  # token() may have saved a refreshed token meanwhile
         s.update(last=util.iso(), error=None, conflicts=(r["conflicts"] + (s.get("conflicts") or []))[:10])
         _save(s)
@@ -346,6 +352,26 @@ def run_sync(cfg: dict, log=print) -> dict:
         if r[k]:
             log(f"  {k}: {', '.join(r[k])}")
     return r
+
+
+def _phone_only_tasks(cfg: dict) -> list[dict]:
+    """First sync: the open tasks typed on the phone before it was connected; TODO.md is set aside for the vault's."""
+    from . import todo  # noqa: PLC0415
+    p = Path(cfg["vault"]) / cfg["todo_note"]
+    if not p.exists():
+        return []
+    tasks = [t for t in todo.tasks(p) if not t["done"]]
+    p.replace(p.with_name(p.name + ".phone-before-sync"))
+    return tasks
+
+
+def _readd(cfg: dict, tasks: list[dict]):
+    from . import todo  # noqa: PLC0415
+    path = Path(cfg["vault"]) / cfg["todo_note"]
+    for t in tasks:
+        todo.add(path, t["title"], t["due"], None, None, t["priority"], inbox=cfg["todo_inbox_heading"],
+                 tag=cfg.get("todo_tag"), recur=t["recur"], start=t["start"], est=t["est"], time=t["time"],
+                 someday=t["someday"], park=t["park"])
 
 
 def _save(s: dict):

@@ -5,7 +5,9 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowInsets
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -30,6 +32,13 @@ class MainActivity : Activity() {
                 } catch (_: ActivityNotFoundException) {
                 }
                 return true
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 30) {  // Android 15+ draws edge to edge: keep the page clear of the bars and the keyboard
+            web.setOnApplyWindowInsetsListener { v, insets ->
+                val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
+                v.setPadding(b.left, b.top, b.right, b.bottom)
+                WindowInsets.CONSUMED
             }
         }
         setContentView(web)

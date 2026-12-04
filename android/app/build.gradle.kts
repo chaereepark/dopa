@@ -9,11 +9,11 @@ val ks = System.getenv("DOPA_KEYSTORE")
 
 android {
     namespace = "io.github.chaereepark.dopa"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "io.github.chaereepark.dopa"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("DOPA_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("DOPA_VERSION_NAME") ?: "dev"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }

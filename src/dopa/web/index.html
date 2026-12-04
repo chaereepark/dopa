@@ -398,6 +398,13 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 .focusbar{position:sticky;top:0;z-index:15;display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0 0 14px;border-radius:14px;
   background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
 .focusbar[hidden],#modes[hidden]{display:none}
+@media(max-width:520px){  /* phone: the title gets its own line; date, tags and buttons wrap under it */
+  .trow{flex-wrap:wrap;row-gap:2px}
+  .trow>.t{flex:1 1 calc(100% - 64px);white-space:normal;overflow:visible}
+  .trow>.t~*:not(.acts){margin-top:2px}
+  .trow>.t+*{margin-left:68px}
+  .trow>.acts{margin-left:auto;opacity:1}
+}
 .focusbar.up{background:color-mix(in srgb,#ffd36b 20%,var(--card));border-color:color-mix(in srgb,#e0b84a 55%,var(--line))}
 .focusbar .grow{flex:1;min-width:0}.fb-buddy{width:34px;height:34px;flex:none}
 .fb-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -549,8 +556,8 @@ en: {
   m_token_sub: "A fine-grained token for this repository only, with Contents: Read and write",
   m_make_token: "Make a token", m_more: "Folders", m_prefix: "Vault folder inside the repository (blank = top)",
   m_connect: "Connect", m_connected: "Connected and pulled", m_last: (a) => "Last sync " + a, m_never: "Not synced yet",
-  m_conflicts: "Edited on both sides: the desktop's text was kept, the phone's copy is in", m_setup_card: "Connect your vault to start",
-  m_setup_card_sub: "Dopa on the phone reads and writes the same TODO.md as your desktop, through GitHub",
+  m_conflicts: "Edited on both sides: the desktop's text was kept, the phone's copy is in", m_setup_card: "Connect your vault",
+  m_setup_card_sub: "Until then, tasks stay on this phone. Connected, Dopa reads and writes the same TODO.md as your desktop, through GitHub",
   m_signin: "Sign in with GitHub", m_code_sub: "Type this code on GitHub, then approve", m_open: "Copy the code and open GitHub",
   m_waiting: "Waiting for your approval…", m_pick: "Choose the vault repository", m_use: "Use",
   m_none: "Dopa can't see any repository yet. Install it on your vault repository (only that one), then come back",
@@ -702,8 +709,8 @@ ko: {
   m_token_sub: "이 저장소 하나만, Contents: Read and write 권한의 fine-grained 토큰",
   m_make_token: "토큰 만들기", m_more: "폴더 설정", m_prefix: "저장소 안의 볼트 폴더 (비우면 최상위)",
   m_connect: "연결", m_connected: "연결하고 받아왔어요", m_last: (a) => "마지막 동기화 " + a, m_never: "아직 동기화 안 함",
-  m_conflicts: "양쪽에서 같은 줄을 고쳐서 데스크톱 쪽을 남겼어요. 폰 쪽 내용은 여기에:", m_setup_card: "볼트를 연결하면 시작할 수 있어요",
-  m_setup_card_sub: "폰의 Dopa는 GitHub를 거쳐 데스크톱과 같은 TODO.md를 읽고 씁니다",
+  m_conflicts: "양쪽에서 같은 줄을 고쳐서 데스크톱 쪽을 남겼어요. 폰 쪽 내용은 여기에:", m_setup_card: "볼트를 연결하세요",
+  m_setup_card_sub: "연결 전에는 할 일이 이 폰에만 저장돼요. 연결하면 GitHub를 거쳐 데스크톱과 같은 TODO.md를 읽고 씁니다",
   m_signin: "GitHub로 로그인", m_code_sub: "GitHub에서 이 코드를 입력하고 승인하세요", m_open: "코드 복사하고 GitHub 열기",
   m_waiting: "승인을 기다리는 중…", m_pick: "볼트 저장소를 고르세요", m_use: "사용",
   m_none: "아직 Dopa가 볼 수 있는 저장소가 없어요. 볼트 저장소 하나에만 Dopa를 설치하고 돌아오세요",
@@ -998,7 +1005,7 @@ function todoRow(t, {plain = false, depth = 0, kids = 0} = {}) {
     t.area && !depth ? `<span class="tag lav">${esc(t.area)}</span>` : "", ddTag(t.due)].join("");
   const folded = (UI.tfold || []).includes(t.id);
   const fold = kids ? `<button class="fold" data-tfold="${esc(t.id)}" title="${tx(folded ? "sub_unfold" : "sub_fold", kids)}">${folded ? "▶" : "▼"}</button>` : `<span style="width:18px;display:inline-block"></span>`;
-  return `<div class="row ${t.status === "doing" ? "doing" : ""}" data-todo="${esc(t.id)}">${fold}<input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
+  return `<div class="row trow ${t.status === "doing" ? "doing" : ""}" data-todo="${esc(t.id)}">${fold}<input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
     <span class="t" title="${esc(wl(t.title))}${tx("dbl_rename")}" data-rename="${esc(t.id)}">${pri} ${t.time ? `<span class="slot">${t.time}</span> ` : ""}${esc(wl(t.title))}${folded && kids ? ` <span class="note">+${kids}</span>` : ""}</span>${tags}
     ${plain ? "" : `<span class="acts"><button class="ib" data-edit="${esc(t.id)}" title="${tx("rename_r")}">✏️</button><button class="ib" data-doing="${esc(t.id)}" title="${tx(t.status === "doing" ? "doing_off" : "doing_on")}">${t.status === "doing" ? "⏸" : "▶"}</button>
     <button class="ib" data-tmenu="${esc(t.id)}" title="${tx("snooze_due_e")}">⏭</button>
@@ -1256,7 +1263,6 @@ const PAGES = {
     ], "")) + `</div>`;
   },
   today() {
-    if (V.mobile && !V.mobile.ready) return `<div class="banner"><span class="grow"><b>${tx("m_setup_card")}</b><br><span class="note">${tx("m_setup_card_sub")}</span></span><button class="btn primary sm" data-go="settings">${tx("m_connect")}</button></div>`;
     const t0 = today(), ev = eventsOn(t0);
     const top = V.top.slice(0, 5), shown = new Set(top.map(c => c.ref));
     const dueSoon = visibleTodos().filter(t => t.due && d0(t.due) <= addDays(t0, 1)).sort((a, b) => a.due.localeCompare(b.due));
@@ -1270,7 +1276,9 @@ const PAGES = {
       [replies.length, tx("sum_reply", open("gmail").length + open("slack").length), "replies"]].filter(x => x[0]);
     const hero = `<div class="hero"><h1>${t0.toLocaleDateString(LOCALE, {month: "long", day: "numeric", weekday: "long"})}</h1>` +
       (hol(t0) ? `<span class="hol">${esc(hol(t0))}</span>` : "") + `<span class="sum">${sum.map(([, l, p]) => `<button data-go="${p}">${esc(l)}</button>`).join("<i></i>")}</span></div>`;
-    return hero + (top.length ? nowCard(top[0]) : "") + banner + `<div class="grid2"><div>` +
+    // phone, not connected yet: it already works on its own (tasks stay on the phone until connected)
+    const connect = V.mobile && !V.mobile.ready ? `<div class="banner"><span class="grow"><b>${tx("m_setup_card")}</b><br><span class="note">${tx("m_setup_card_sub")}</span></span><button class="btn primary sm" data-go="settings">${tx("m_connect")}</button></div>` : "";
+    return connect + hero + (top.length ? nowCard(top[0]) : "") + banner + `<div class="grid2"><div>` +
       (V.plan.length ? sec(`${tx("todays_plan")} <span class="note">${V.plan.filter(e => e.done).length}/${V.plan.length}</span>`, listOf(planRows(V.plan), "")) : "") +
       (top.length > 1 ? sec(`${tx("then")} <span class="note">${tx("do_now_sub", top.length)}</span>`, listOf(top.slice(1).map(topRow), "")) : top.length ? "" : sec(tx("do_now"), listOf([], tx("nothing_urgent")))) +
       (dueRest.length ? sec(tx("due_soon"), listOf(todoTree(dueRest), "")) : "") +

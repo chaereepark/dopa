@@ -343,3 +343,21 @@ def test_sign_in_with_github_then_pick_the_repository(tmp_path, monkeypatch, gh)
     old = s["oauth"]["refresh"]
     mobile.run_sync(config.load(), log=lambda *_: None)
     assert mobile.settings()["oauth"]["refresh"] == gh.refresh != old
+
+
+def test_tasks_typed_before_connecting_join_the_vault_inbox(tmp_path, monkeypatch, gh):
+    monkeypatch.setenv("DOPA_MOBILE", "1")
+    monkeypatch.setattr(mobile, "API", gh.url)
+    vault = tmp_path / "pv"
+    raw = config.load_raw()
+    raw.update(vault=str(vault), sources={k: False for k in config.DEFAULTS["sources"]})
+    config.save(raw)
+    a = app.App("work")
+    a.todo_add({"text": "buy stamps"})                               # phone only, nothing connected
+    mobile.setup({"repo": "me/vault", "token": "tok"})
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    titles = [t["title"] for t in todo.tasks(vault / "TODO.md")]
+    assert titles[:3] == ["a", "b", "c"] and "buy stamps" in titles  # the vault's file, plus the phone's task
+    assert TODO.splitlines()[0] in (vault / "TODO.md").read_text(encoding="utf-8")
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    assert "buy stamps" in gh.files()["TODO.md"]
