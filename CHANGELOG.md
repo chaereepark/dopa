@@ -5,6 +5,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Phone: one-row header (logo/☰, Work/Home, search icon, sync icon with how long ago), a row of the current group's sibling pages under it, a floating + on every page, 44 px tap targets, and no keyboard hints on touch screens.
 - Phone: the ☰ page drawer lists its pages one per row again (it had kept the old horizontal tab layout).
 - Phone: Settings redesigned as grouped lists: sync status card, repository radio list with an inline confirm, collapsed advanced options, segmented theme control.
 
