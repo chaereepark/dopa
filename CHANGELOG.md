@@ -6,6 +6,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 ## Unreleased
 
 - Phone: the ☰ page drawer lists its pages one per row again (it had kept the old horizontal tab layout).
+- Phone Settings, second pass: an Account card (GitHub login, repository, last sync) with Sign out behind an inline confirm (forgets the sign-in on this phone only; the notes stay); Focus timer rows (focus / short break / long break / rounds, used by the Focus page); About (version, quick-add help, open source, privacy); small group labels, 56 px rows, plain error sentences with Try again; "vault" reads "notes repository".
 - Phone: Settings redesigned as grouped lists: sync status card, repository radio list with an inline confirm, collapsed advanced options, segmented theme control.
 
 - First public release.

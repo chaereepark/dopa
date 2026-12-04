@@ -153,29 +153,29 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .mform label{display:block;margin:0 0 8px}.mcode{font:600 28px/1.2 var(--mono,ui-monospace,monospace);letter-spacing:.12em;margin:10px 0 12px}
 .mrepos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mform details{margin-top:10px}.mform .note a{color:inherit;text-decoration:underline}.mform [data-msetup]{margin-top:8px}.mform input{margin-top:3px}.mform details{margin-top:4px}.mform summary{cursor:pointer;color:var(--mute);margin-bottom:6px}
 .set input[type=text],.set input[type=password]{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;width:100%}
-/* phone settings: grouped cards, label left / control right, footnotes under cards */
-.set.ms{max-width:640px}
-.ms section{margin-bottom:26px}
-.ms section h2{margin-bottom:10px}
-.ms-mode{font:600 12px/1 "Noto Sans KR",sans-serif;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));padding:4px 9px;border-radius:999px}
+/* phone settings: a calm system screen; small muted group labels, 56 px rows, label left / value or control right */
+.set.ms{max-width:640px;padding-bottom:24px}
+.ms-mode{font-size:12px;font-weight:600;color:var(--mute)}
 .ms .list{border-radius:16px}
-.ms .row{min-height:52px;padding:12px 16px;gap:12px}
-.ms .row .t b{font-weight:600}
+.ms .row{min-height:56px;padding:10px 16px;gap:12px}
+.ms .row .t b{font-weight:500}
 .ms .row .t .note{display:block;margin-top:2px;line-height:1.45}
 .ms button.row,.ms a.row,.ms summary.row{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:inherit;text-decoration:none;font:inherit;-webkit-tap-highlight-color:transparent}
 .ms .list>.row:first-child,.ms .list>details:first-child>summary.row,.ms-body>.row:first-child,.ms-body>details:first-child>summary.row{border-top:0}
 .ms button.row:active,.ms a.row:active,.ms summary.row:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.ms-head{padding:16px!important}
-.ms-dot{flex:none;width:10px;height:10px;border-radius:50%;margin:0 4px 0 2px;align-self:flex-start;margin-top:8px}
-.ms-dot.ok{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
-.ms-dot.err{background:var(--alert);box-shadow:0 0 0 4px color-mix(in srgb,var(--alert) 18%,transparent)}
-.ms-dot.off{border:2px solid color-mix(in srgb,var(--ink) 30%,transparent)}
-.ms-head .t>b{font-size:15.5px}
+.ms-head{padding:14px 16px!important}
+.ms-ava{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 17px/1 inherit;font-style:normal;color:var(--on-accent);background:var(--accent)}
+.ms-ava.err{background:var(--alert);color:var(--on-alert)}
+.ms-ava.off{background:none;border:2px dashed color-mix(in srgb,var(--ink) 28%,transparent)}
+.ms-head .t>b{font-size:15.5px;font-weight:600}
+.ms-repo-name{font-family:ui-monospace,monospace;font-size:12.5px}
 .ms-pill{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
 .ms-pill.err{color:var(--alert);background:color-mix(in srgb,var(--alert) 12%,var(--card))}
 .ms-warn code{font-size:12px;word-break:break-all}
+.ms-err .t{color:var(--ink)}.ms-err .btn{flex:none;min-height:36px;padding-inline:14px}
 .ms-foot{margin:7px 16px 0;font-size:12.5px;line-height:1.5;color:var(--mute)}
-.ms-gh{display:flex;align-items:baseline;justify-content:space-between;margin:20px 16px 7px;font-size:13px;font-weight:600;color:var(--mute)}
+.ms-gh{display:flex;align-items:baseline;justify-content:space-between;margin:26px 16px 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.ms>.ms-gh:first-child{margin-top:6px}
 .ms-txt{border:0;background:none;padding:0;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer}
 .ms-own{color:var(--mute)}
 .ms-radio{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 28%,transparent)}
@@ -184,9 +184,12 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .ms-tag{flex:none;font-size:12px;color:var(--accent);font-weight:600}
 .ms-confirm{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
 .ms-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
-.ms-acts .btn{padding:6px 16px;font-size:13.5px}
+.ms-acts .btn{min-height:36px;padding:6px 16px;font-size:13.5px}
 .ms-link .t{color:var(--accent);font-weight:600}
+.ms-danger .t{color:var(--alert);font-weight:600}
+.ms-danger-btn{background:var(--alert);color:var(--on-alert)}
 .ms-ext{flex:none;font-style:normal;color:var(--mute)}
+.ms-val{flex:none;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 .ms-disc>summary{list-style:none}.ms-disc>summary::-webkit-details-marker{display:none}
 .ms-chev{flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:4px;transition:transform .15s}
 .ms-disc[open]>summary .ms-chev{transform:rotate(45deg)}
@@ -203,8 +206,13 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .ms-cta .note{margin-bottom:8px}
 .ms-code .t{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .ms-code .mcode{margin:4px 0 8px}
-.ms-sel{padding:6px 10px;border-radius:10px;font-size:14px;background:var(--card)}
-.ms-seg{flex:none}.ms-seg button{padding:5px 13px;font-size:13px}
+.ms-seg{flex:none}.ms-seg button{min-height:36px;min-width:40px;padding:5px 11px;font-size:13px;font-variant-numeric:tabular-nums}
+.ms-seg button.on{color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent),0 1px 3px rgb(0 0 0/.12)}
+.ms-sheet{padding:2px 16px 16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.ms-sheet>.note{margin:12px 0 8px;line-height:1.5}
+.ms-sheet code{font:12.5px ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;display:inline-block;margin:0 2px 4px 0}
+.ms-ex{margin:0 0 10px}.ms-ex code{font-size:13px;padding:4px 8px}
+.ms-sheet dl{margin:0}.ms-sheet dt{font-size:12.5px;color:var(--mute);margin-top:8px}.ms-sheet dd{margin:3px 0 0}
 .ev[draggable=true]{cursor:grab}.day.over,.cell.over{outline:2px dashed var(--accent)}
 .row .acts,.row>.ib{opacity:0;transition:opacity .12s}
 .row:hover .acts,.row:hover>.ib,.row.sel .acts,.row.sel>.ib,.row .acts:focus-within{opacity:1}
@@ -644,19 +652,34 @@ en: {
   m_off: "Not connected", m_st_ok: "Connected", m_st_token: "Token", m_st_err: "Error", this_dev_note: "Only this phone uses these",
   m_repo: "Repository (owner/name)", m_branch: "Branch", m_token: "Access token", m_token_keep: "Saved (leave blank to keep)",
   m_token_sub: "A fine-grained token for this repository only, with Contents: Read and write",
-  m_make_token: "Make a token", m_more: "Folders", m_prefix: "Vault folder inside the repository (blank = top)",
+  m_make_token: "Make a token", m_more: "Folders", m_prefix: "Notes folder inside the repository (blank = top)",
   m_connect: "Connect", m_connected: "Connected and pulled", m_last: "Last sync {0}", m_never: "Not synced yet",
-  m_conflicts: "Edited on both sides: the desktop's text was kept, the phone's copy is in", m_setup_card: "Connect your vault",
+  m_conflicts: "Edited on both sides: the desktop's text was kept, the phone's copy is in", m_setup_card: "Connect your notes repository",
   m_setup_card_sub: "Until then, tasks stay on this phone. Connected, Dopa reads and writes the same TODO.md as your desktop, through GitHub",
   m_signin: "Sign in with GitHub", m_code_sub: "Type this code on GitHub, then approve", m_open: "Copy the code and open GitHub",
-  m_waiting: "Waiting for your approval…", m_pick: "Choose the vault repository", m_use: "Use",
-  m_none: "Dopa can't see any repository yet. Install it on your vault repository (only that one), then come back",
+  m_waiting: "Waiting for your approval…", m_pick: "Choose your notes repository", m_use: "Use",
+  m_none: "Dopa can't see any repository yet. Install it on your notes repository (only that one), then come back",
   m_install: "Install on a repository", m_recheck: "Check again", m_manual: "Use a token instead",
   m_change: "Change connection", m_expired: "The code expired. Sign in again", m_signed: "Signed in with GitHub",
-  m_repos: "Vault repository", m_in_use: "in use", m_manage: "Add or remove repositories",
+  m_repos: "Notes repository", m_in_use: "in use", m_manage: "Add or remove repositories",
   m_switch_q: "Switch to {0}? This phone's copy is cleared and pulled again",
   m_resign: "Sign in with another GitHub account", m_save_folders: "Save folders", m_cancel: "Cancel",
   m_mode_note: "Work and Home sync separate repositories. Switch with Work / Home at the top",
+  m_account: "Account", m_by_token: "Connected with a token", m_retry: "Try again", m_retry_signin: "Sign in again",
+  m_sync_err: "Couldn't sync with GitHub.", m_repos_err: "Couldn't load your repositories.", m_login_err: "Sign-in didn't finish.",
+  m_out: "Sign out", m_out_q: "Sign out of GitHub on this phone?",
+  m_out_sub: "Syncing stops. The notes already on this phone stay, and nothing changes on GitHub. Sign in again and pick {0} to carry on",
+  m_out_done: "Signed out. Your notes stay on this phone", m_resume: "Sign in and pick {0} to carry on syncing",
+  m_timer: "Focus timer", m_t_work: "Focus", m_t_work_sub: "Minutes per round", m_t_brk: "Short break", m_t_brk_sub: "Minutes between rounds",
+  m_t_long: "Long break", m_t_long_sub: "Minutes, after every {0} rounds", m_t_every: "Rounds", m_t_every_sub: "Before a long break",
+  m_t_rounds: "{0} rounds", m_t_note: "Used by the Focus page from the next round. Defaults 25 / 5 / 15 min, 4 rounds",
+  m_about: "About", m_version: "Version", m_source: "Open source", m_privacy: "Privacy",
+  m_help: "Quick-add help", m_help_sub: "Type one line in the add box; Dopa reads these words and leaves the rest as the task",
+  m_help_ex: "tomorrow 3pm report #res !high ~30m",
+  m_help_rows: [["today  tomorrow  fri  next mon  12/24  +3d  in 2 weeks", "Due date"], ["3pm  15:00  pm 2:30", "Time"],
+    ["#res", "Area: the start of an existing ### heading in TODO.md"], ["!high  !mid  !low  !h  !m  !l", "Priority"],
+    ["~30m  ~1h", "Estimate"], ["every day  every mon  every 2 weeks", "Repeat"], ["start:fri", "Hidden until that day"],
+    ["someday", "Someday list"], ["#park", "Parked thought, not a task"]],
   home_sec: "Home mode (personal)", h_folder: "Private folder",
   h_folder_sub: "Made outside the work vault, with deny rules so the work Claude can't read it",
   h_folder_ph: "Folder (default ~/dopa-private)", h_emails_ph: "Personal email addresses (comma separated)", create: "Create",
@@ -752,7 +775,7 @@ en: {
   p_working: "Focusing", p_task: "On a task", p_brk: "Break", p_brk_up: "Break's over", p_brk_note: "Stand up, drink some water, look away from the screen",
   p_what: "What will you focus on? (optional)", p_start: "▶ Start {0} min", p_rounds: "{0} rounds today", p_next: "▶ Next round",
   p_skip: "Skip the break", p_round: "Round {0} done · {1} min logged", p_bar: "The bar at the top has the controls",
-  p_work: "Focus length", p_break: "Break", p_long: "Every 4th break: {0} min", p_today: "Today: {0} min · {1} sessions",
+  p_work: "Focus length", p_break: "Break", p_long: "Every {1} rounds: {0} min", p_today: "Today: {0} min · {1} sessions",
   p_none: "No focus logged today", p_week: "Last 7 days: {0} min", p_set: "Timer", p_note: "Focus rounds with breaks; every session goes to the daily note",
   weekdays_s: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], nav_mail: "Mail", in_reply: "Needs a reply", in_unread: "Unread", in_dm: "Direct messages",
   in_mention: "Mentions and threads", in_later: "Later", in_handled: "Handled (last 2 weeks)", in_undo: "Undo", in_restored: "Back in the list",
@@ -811,19 +834,34 @@ ko: {
   m_off: "연결 안 됨", m_st_ok: "연결됨", m_st_token: "토큰", m_st_err: "오류", this_dev_note: "이 폰에만 적용돼요",
   m_repo: "저장소 (owner/name)", m_branch: "브랜치", m_token: "액세스 토큰", m_token_keep: "저장됨 (비워 두면 그대로)",
   m_token_sub: "이 저장소 하나만, Contents: Read and write 권한의 fine-grained 토큰",
-  m_make_token: "토큰 만들기", m_more: "폴더 설정", m_prefix: "저장소 안의 볼트 폴더 (비우면 최상위)",
+  m_make_token: "토큰 만들기", m_more: "폴더 설정", m_prefix: "저장소 안의 노트 폴더 (비우면 최상위)",
   m_connect: "연결", m_connected: "연결하고 받아왔어요", m_last: "마지막 동기화 {0}", m_never: "아직 동기화 안 함",
-  m_conflicts: "양쪽에서 같은 줄을 고쳐서 데스크톱 쪽을 남겼어요. 폰 쪽 내용은 여기에:", m_setup_card: "볼트를 연결하세요",
+  m_conflicts: "양쪽에서 같은 줄을 고쳐서 데스크톱 쪽을 남겼어요. 폰 쪽 내용은 여기에:", m_setup_card: "노트 저장소를 연결하세요",
   m_setup_card_sub: "연결 전에는 할 일이 이 폰에만 저장돼요. 연결하면 GitHub를 거쳐 데스크톱과 같은 TODO.md를 읽고 씁니다",
   m_signin: "GitHub로 로그인", m_code_sub: "GitHub에서 이 코드를 입력하고 승인하세요", m_open: "코드 복사하고 GitHub 열기",
-  m_waiting: "승인을 기다리는 중…", m_pick: "볼트 저장소를 고르세요", m_use: "사용",
-  m_none: "아직 Dopa가 볼 수 있는 저장소가 없어요. 볼트 저장소 하나에만 Dopa를 설치하고 돌아오세요",
+  m_waiting: "승인을 기다리는 중…", m_pick: "노트 저장소를 고르세요", m_use: "사용",
+  m_none: "아직 Dopa가 볼 수 있는 저장소가 없어요. 노트 저장소 하나에만 Dopa를 설치하고 돌아오세요",
   m_install: "저장소에 설치", m_recheck: "다시 확인", m_manual: "토큰 직접 입력",
   m_change: "연결 바꾸기", m_expired: "코드가 만료됐어요. 다시 로그인하세요", m_signed: "GitHub로 로그인됨",
-  m_repos: "볼트 저장소", m_in_use: "사용 중", m_manage: "GitHub에서 저장소 추가·삭제",
+  m_repos: "노트 저장소", m_in_use: "사용 중", m_manage: "GitHub에서 저장소 추가·삭제",
   m_switch_q: "{0}(으)로 바꿀까요? 이 폰의 사본을 지우고 새로 받아요",
   m_resign: "다른 GitHub 계정으로 로그인", m_save_folders: "폴더 설정 저장", m_cancel: "취소",
   m_mode_note: "회사와 집은 저장소를 따로 써요. 맨 위 회사·집 버튼으로 전환해요",
+  m_account: "계정", m_by_token: "토큰으로 연결됨", m_retry: "다시 시도", m_retry_signin: "다시 로그인",
+  m_sync_err: "GitHub와 동기화하지 못했어요.", m_repos_err: "저장소 목록을 불러오지 못했어요.", m_login_err: "로그인이 끝나지 않았어요.",
+  m_out: "로그아웃", m_out_q: "이 폰에서 GitHub 로그아웃할까요?",
+  m_out_sub: "동기화가 멈춰요. 폰에 받아 둔 노트는 그대로 남고, GitHub 쪽은 바뀌지 않아요. 다시 로그인해서 {0}을(를) 고르면 이어서 동기화해요",
+  m_out_done: "로그아웃했어요. 노트는 폰에 그대로 있어요", m_resume: "로그인하고 {0}을(를) 고르면 이어서 동기화해요",
+  m_timer: "집중 타이머", m_t_work: "집중", m_t_work_sub: "한 라운드 (분)", m_t_brk: "짧은 휴식", m_t_brk_sub: "라운드 사이 (분)",
+  m_t_long: "긴 휴식", m_t_long_sub: "{0}라운드마다 (분)", m_t_every: "라운드 수", m_t_every_sub: "긴 휴식 전까지",
+  m_t_rounds: "{0}라운드", m_t_note: "집중 타이머 화면에 다음 라운드부터 적용돼요. 기본값 25 / 5 / 15분, 4라운드",
+  m_about: "정보", m_version: "버전", m_source: "오픈소스", m_privacy: "개인정보 처리",
+  m_help: "빠른 추가 도움말", m_help_sub: "추가 칸에 한 줄로 쓰면 아래 단어를 읽어 가고, 나머지가 할 일 제목이 돼요",
+  m_help_ex: "내일 3시 보고서 #res !high ~30m",
+  m_help_rows: [["오늘  내일  모레  금  다음주 월  12/24  +3", "마감일"], ["3시  오후 2시  15:00", "시각 (1~7시는 오후로)"],
+    ["#res", "영역: TODO.md에 있는 ### 제목의 앞부분"], ["!high  !mid  !low  !h  !m  !l", "우선순위"],
+    ["~30m  ~1h  ~30분", "예상 시간"], ["매일  매주 월  3일마다", "반복"], ["미루기:금", "그날까지 숨기기"],
+    ["언젠가", "언젠가 목록"], ["#park", "할 일 아닌 떠오른 생각 (보관)"]],
   home_sec: "집 모드 (개인)", h_folder: "개인 폴더",
   h_folder_sub: "회사 vault 밖에 만들고, 회사 Claude가 읽지 못하게 접근 금지 규칙을 넣습니다",
   h_folder_ph: "폴더 (기본 ~/dopa-private)", h_emails_ph: "개인 메일 주소 (쉼표로 여러 개)", create: "만들기",
@@ -919,7 +957,7 @@ ko: {
   p_working: "집중 중", p_task: "할 일 진행 중", p_brk: "쉬는 시간", p_brk_up: "휴식 끝", p_brk_note: "일어나서 물 마시고 화면에서 눈을 떼요",
   p_what: "무엇에 집중할까요? (안 적어도 돼요)", p_start: "▶ {0}분 시작", p_rounds: "오늘 {0}회", p_next: "▶ 다음 집중",
   p_skip: "휴식 건너뛰기", p_round: "{0}회차 끝 · {1}분 기록", p_bar: "멈추기·건너뛰기는 위쪽 막대에서",
-  p_work: "집중 시간", p_break: "쉬는 시간", p_long: "4회마다 {0}분 길게", p_today: "오늘 {0}분 · {1}번",
+  p_work: "집중 시간", p_break: "쉬는 시간", p_long: "{1}회마다 {0}분 길게", p_today: "오늘 {0}분 · {1}번",
   p_none: "오늘 집중 기록 없음", p_week: "최근 7일 {0}분", p_set: "타이머", p_note: "집중과 휴식을 번갈아, 기록은 데일리 노트에",
   weekdays_s: ["일", "월", "화", "수", "목", "금", "토"], nav_mail: "메일", in_reply: "답장 필요", in_unread: "안 읽음", in_dm: "DM",
   in_mention: "멘션·스레드", in_later: "나중에", in_handled: "처리함 (최근 2주)", in_undo: "되돌리기", in_restored: "목록에 다시 넣었어요",
@@ -1291,8 +1329,8 @@ function focusDraw(split) {
   if (split) { const inp = $("#fsplit"); inp.focus(); inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("[data-fsplitgo]").click(); } }; }
   focusTick();
 }
-const POMO = () => ({work: 25, brk: 5, long: 15, ...(UI.pomo || {})});
-// a Pomodoro round: free focus for POMO().work minutes, then a break (every 4th one long), then wait for the next
+const POMO = () => ({work: 25, brk: 5, long: 15, every: 4, ...(UI.pomo || {})});  // Settings → Focus timer
+// a Pomodoro round: free focus for POMO().work minutes, then a break (every POMO().every-th one long), then wait for the next
 function pomoStart(title) {
   if (FOC) return toast(tx("f_busy"));
   FOC = {ref: null, kind: "free", pomo: true, title: title || tx("p_free"), start: Date.now(), mins: POMO().work, up: false, n: pomoDone()};
@@ -1302,7 +1340,7 @@ const pomoDone = () => (V.focus_today || []).filter(x => x.result === "pomo").le
 async function pomoRoundEnd() {  // work time is up: log it, then the break starts by itself
   const f = FOC, now = Date.now(), min = Math.max(1, Math.round((now - f.start) / 60e3)), n = (f.n || 0) + 1;
   api("/api/focus/end", {title: f.title, kind: "work"}).catch(() => {});
-  FOC = {kind: "break", pomo: true, brk: true, title: f.title, start: now, mins: n % 4 ? POMO().brk : POMO().long, up: false, n};
+  FOC = {kind: "break", pomo: true, brk: true, title: f.title, start: now, mins: n % POMO().every ? POMO().brk : POMO().long, up: false, n};
   focusSave(); focusDraw();
   try { await api("/api/focus", {title: f.title, start: hhmm(f.start), end: hhmm(now), min, result: "pomo"}); toast(tx("p_round", n, min)); }
   catch (e) { toastErr(e.message); }
@@ -1397,11 +1435,7 @@ const PAGES = {
     if (!SET) { api("/api/settings").then(r => { SET = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return `<p class="note">${tx("loading")}</p>`; }
     const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
     const saved = SET.lang_saved || LANG;
-    if (V.mobile) return `<div class="set ms">` + mobileSec() + sec(ico("i-key") + tx("this_dev"), listOf([
-      `<label class="row"><span class="t"><b>${tx("language")}</b>${saved !== LANG ? `<span class="note">${esc(I18N[saved].restart)}</span>` : ""}</span>
-        <select class="est ms-sel" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>`,
-      `<div class="row"><span class="t"><b>${tx("theme")}</b></span>${themeSeg()}</div>`,
-    ], "")) + `<p class="ms-foot">${tx("this_dev_note")}</p></div>`;
+    if (V.mobile) return `<div class="set ms">` + mobileSec() + msPrefs(saved) + `</div>`;
     return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
       `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
         <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
@@ -1558,8 +1592,8 @@ const PAGES = {
       : `<p class="note">${esc(FOC.brk ? tx("p_brk_note") : wl(FOC.title))}</p><p class="note">${tx("p_bar")}</p>`;
     const timer = `<div class="pomo"><div class="ring" id="pomoring" style="--p:${FOC ? Math.min(1, 1 - left / (FOC.mins * 60)) : 0}"><div><div class="pst">${esc(state)}</div>
         <div class="big" id="pomobig">${fmtMS(left)}</div><div class="note">🍅 ${tx("p_rounds", pomoDone())}</div></div></div><div class="pctl">${ctl}</div></div>`;
-    const sets = `<div class="row"><span class="t"><b>${tx("p_work")}</b></span>${[25, 50].map(v => chip("work", v, P.work)).join("")}</div>
-      <div class="row"><span class="t"><b>${tx("p_break")}</b><br><span class="note">${tx("p_long", P.long)}</span></span>${[5, 10].map(v => chip("brk", v, P.brk)).join("")}</div>`;
+    const sets = `<div class="row"><span class="t"><b>${tx("p_work")}</b></span>${[...new Set([25, 50, P.work])].sort((a, b) => a - b).map(v => chip("work", v, P.work)).join("")}</div>
+      <div class="row"><span class="t"><b>${tx("p_break")}</b><br><span class="note">${tx("p_long", P.long, P.every)}</span></span>${[...new Set([5, 10, P.brk])].sort((a, b) => a - b).map(v => chip("brk", v, P.brk)).join("")}</div>`;
     const days = wk.map(x => ({label: tx("weekdays_s")[d0(x.day).getDay()], min: x.min}));
     return sec(ico("i-run") + tx("nav_focus") + ` <span class="note">${tx("p_note")}</span>`, timer) +
       sec(tx("p_today", tot, list.length), listOf(list.slice().reverse().map(x => `<div class="row"><span class="m">${esc(x.start)}–${esc(x.end)}</span><span class="t">${esc(wl(x.title))}</span><span class="tag">${x.result === "pomo" ? "🍅 " : x.result === "done" ? "✅ " : ""}${tx("p_minn", x.min)}</span></div>`), tx("p_none"))) +
@@ -1664,7 +1698,9 @@ async function loadST() { try { ST = await api("/api/stats"); } catch (e) { toas
 
 const themeSeg = () => `<span class="seg ms-seg" role="radiogroup">${["", "light", "dark"].map(k => `<button role="radio" aria-checked="${(UI.theme || "") === k}" class="${(UI.theme || "") === k ? "on" : ""}" data-settheme="${k}">${tx({"": "t_sys", light: "t_light", dark: "t_dark"}[k])}</button>`).join("")}</span>`;
 // phone: the vault comes through the GitHub API (no git on the phone)
-let mReposAsked = false, mSwitch = "";  // repository list fetched once per app start; switch awaiting a second tap
+let mReposAsked = false, mSwitch = "", mOut = false;  // list fetched once per app start; switch / sign-out awaiting a second tap
+const msGroup = (label, body, extra) => `<div class="ms-gh"><span>${label}</span>${extra || ""}</div>${body}`;
+const msErr = (sentence, detail, retry) => `<div class="row ms-err"><span class="t">${sentence}${detail ? `<span class="note">${esc(detail)}</span>` : ""}</span>${retry}</div>`;
 function mobileSec() {
   const M = V.mobile, L = M.login || {}, inp = (id, v, ph, type) => `<input type="${type || "text"}" id="${id}" value="${esc(v || "")}" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
   const row = (inner, cls) => `<div class="row${cls ? " " + cls : ""}"><span class="t">${inner}</span></div>`;
@@ -1687,31 +1723,61 @@ function mobileSec() {
     : `<button class="row ms-repo${mSwitch === r.repo ? " ask" : ""}" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}"${M.ready ? ` data-mask="${esc(r.repo)}"` : ""}><span class="t">${name(r.repo)}</span><i class="ms-radio"></i></button>` +
       (M.ready && mSwitch === r.repo ? `<div class="row ms-confirm"><span class="t"><span class="note">${esc(tx("m_switch_q", r.repo))}</span><span class="ms-acts"><button class="btn ghost sm" data-mask="">${tx("m_cancel")}</button><button class="btn primary sm" data-mpick="${esc(r.repo)}" data-branch="${esc(r.branch)}">${tx("m_use")}</button></span></span></div>` : ""));
   if (!rs.length && Array.isArray(M.repos)) repoRows.push(row(`<span class="note">${tx("m_none")}</span>`));
-  if (M.repos_error) repoRows.push(row(`<span class="note">⚠️ ${esc(M.repos_error)}</span>`));
+  if (M.repos_error) repoRows.push(msErr(tx("m_repos_err"), M.repos_error, `<button class="btn sm" data-mrepos="1">${tx("m_retry")}</button>`));
   repoRows.push(`<a class="row ms-link${rs.length ? "" : " strong"}" href="${esc(M.install_url)}" target="_blank" rel="noopener"><span class="t">${tx(M.ready ? "m_manage" : "m_install")}</span><i class="ms-ext">↗</i></a>`);
-  const group = (label, rows, extra) => `<div class="ms-gh"><span>${label}</span>${extra || ""}</div><div class="list">${rows.join("")}</div>`;
-  const picker = label => group(label, repoRows, `<button class="ms-txt" data-mrepos="1">${tx("m_recheck")}</button>`);
-  if (M.signed_in && !M.repos && !mReposAsked) { mReposAsked = true; setTimeout(() => api("/api/mobile/repos", {}).then(() => refresh(true)).catch(() => {}), 0); }
+  const picker = label => msGroup(label, `<div class="list">${repoRows.join("")}</div>`, `<button class="ms-txt" data-mrepos="1">${tx("m_recheck")}</button>`);
+  if (M.signed_in && (!M.repos || !M.account) && !mReposAsked) { mReposAsked = true; setTimeout(() => api("/api/mobile/repos", {}).then(() => refresh(true)).catch(() => {}), 0); }
   const code = `<div class="row ms-code"><span class="t"><span class="note">${tx("m_code_sub")}</span><span class="mcode">${esc(L.user_code)}</span>
       <a class="btn primary ms-full" href="${esc(L.uri)}" target="_blank" rel="noopener" data-mcode="${esc(L.user_code)}">${tx("m_open")}</a>
       <span class="note">${tx("m_waiting")}</span></span></div>`;
-  const loginErr = L.state === "expired" ? tx("m_expired") : L.state === "error" ? "⚠️ " + esc(L.error || "") : "";
-  const conflicts = (M.conflicts || []).slice(0, 3).map(c => row(`<span class="note">⚠️ ${tx("m_conflicts")}</span> <code>${esc(c)}</code>`, "ms-warn"));
-  const title = ico("i-home") + tx("m_sec") + `<span class="ms-mode">${tx(V.mode === "home" ? "mode_home" : "mode_work")}</span>`;
+  const loginErr = L.state === "expired" ? tx("m_expired") : L.state === "error" ? tx("m_login_err") : "";
+  const conflicts = (M.conflicts || []).slice(0, 3).map(c => row(`<span class="note">${tx("m_conflicts")}</span> <code>${esc(c)}</code>`, "ms-warn"));
+  const title = label => msGroup(label, "", `<span class="ms-mode">${tx(V.mode === "home" ? "mode_home" : "mode_work")}</span>`);
   const foot = `<p class="ms-foot">${tx("m_mode_note")}</p>`;
   if (M.ready) {
-    const st = M.error ? "err" : "ok";
-    const head = `<div class="row ms-head"><i class="ms-dot ${st}"></i><span class="t"><b class="ms-repo-name">${esc(M.repo)}</b><span class="note">${M.error ? esc(M.error) : `${esc(M.branch)} · ${M.last ? tx("m_last", ago(M.last)) : tx("m_never")}`}</span></span><span class="ms-pill ${st}">${tx(M.error ? "m_st_err" : M.signed_in ? "m_st_ok" : "m_st_token")}</span></div>`;
+    const st = M.error ? "err" : "ok", who = M.account || tx(M.signed_in ? "m_signed" : "m_by_token");
+    const head = `<div class="row ms-head"><i class="ms-ava ${st}" aria-hidden="true">${esc((M.account || "G")[0].toUpperCase())}</i><span class="t"><b>${esc(who)}</b>` +
+      `<span class="note ms-repo-name">${esc(M.repo)}${M.branch !== "main" ? " · " + esc(M.branch) : ""}</span><span class="note">${M.last ? tx("m_last", ago(M.last)) : tx("m_never")}</span></span>` +
+      `<span class="ms-pill ${st}">${tx(M.error ? "m_st_err" : "m_st_ok")}</span></div>`;
+    const err = M.error ? msErr(tx("m_sync_err"), M.error, `<button class="btn sm" data-msync="1">${tx("m_retry")}</button>`) : "";
+    const out = !M.signed_in ? "" : mOut
+      ? `<div class="row ms-confirm"><span class="t"><b>${tx("m_out_q")}</b><span class="note">${esc(tx("m_out_sub", M.repo))}</span><span class="ms-acts"><button class="btn ghost sm" data-mout="">${tx("m_cancel")}</button><button class="btn sm ms-danger-btn" data-mlogout="1">${tx("m_out")}</button></span></span></div>`
+      : `<button class="row ms-danger" data-mout="1"><span class="t">${tx("m_out")}</span></button>`;
     const adv = (M.can_sign_in ? (pending ? code : `<button class="row ms-link" data-mlogin="1"><span class="t">${tx(M.signed_in ? "m_resign" : "m_signin")}${loginErr ? `<br><span class="note">${loginErr}</span>` : ""}</span></button>`) : "") + other + folders;
-    return sec(title, `<div class="list">${head}${conflicts.join("")}</div>` + foot +
+    return title(tx("m_account")) + `<div class="list">${head}${err}${conflicts.join("")}${out}</div>` + foot +
       (M.signed_in && !pending ? picker(tx("m_repos")) : "") +
-      (pending ? group(tx("m_change"), [adv]) : `<div class="list ms-adv">${disc(tx("m_change"), adv, false, "ms-group")}</div>`));
+      (pending ? msGroup(tx("m_change"), `<div class="list">${adv}</div>`) : `<div class="list ms-adv">${disc(tx("m_change"), adv, false, "ms-group")}</div>`);
   }
-  const head = `<div class="row ms-head"><i class="ms-dot off"></i><span class="t"><b>${tx("m_off")}</b><span class="note">${tx("m_sub")}</span></span></div>`;
-  if (M.can_sign_in && pending) return sec(title, `<div class="list">${head}${code}</div>` + foot);
-  if (M.can_sign_in && (L.state === "done" || M.signed_in)) return sec(title, `<div class="list">${head}</div>` + foot + picker(tx("m_pick")) + `<div class="list ms-adv">${other}${folders}</div>`);
-  const start = M.can_sign_in ? `<div class="row ms-cta"><span class="t">${loginErr ? `<span class="note">${loginErr}</span>` : ""}<button class="btn primary ms-full" data-mlogin="1">${tx("m_signin")}</button></span></div>` : "";
-  return sec(title, `<div class="list">${head}${start}</div>` + foot + `<div class="list ms-adv">${other}${folders}</div>`);
+  const head = `<div class="row ms-head"><i class="ms-ava off" aria-hidden="true"></i><span class="t"><b>${tx("m_off")}</b><span class="note">${M.repo ? esc(tx("m_resume", M.repo)) : tx("m_sub")}</span></span></div>`;
+  if (M.can_sign_in && pending) return title(tx("m_account")) + `<div class="list">${head}${code}</div>` + foot;
+  if (M.can_sign_in && (L.state === "done" || M.signed_in)) return title(tx("m_account")) + `<div class="list">${head}</div>` + foot + picker(tx("m_pick")) + `<div class="list ms-adv">${other}${folders}</div>`;
+  const start = M.can_sign_in ? `<div class="row ms-cta"><span class="t">${loginErr ? `<span class="note">${loginErr}${L.state === "error" && L.error ? `<br>${esc(L.error)}` : ""}</span>` : ""}<button class="btn primary ms-full" data-mlogin="1">${tx(loginErr ? "m_retry_signin" : "m_signin")}</button></span></div>` : "";
+  return title(tx("m_account")) + `<div class="list">${head}${start}</div>` + foot + `<div class="list ms-adv">${other}${folders}</div>`;
+}
+// phone Settings below the account: this device, the focus timer, about
+function msPrefs(saved) {
+  const P = POMO(), M = V.mobile;
+  const seg = (opts, cur, attr, unit) => `<span class="seg ms-seg" role="radiogroup">${opts.map(([v, l]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? "on" : ""}" ${attr}="${v}"${unit ? ` aria-label="${esc(unit(l))}"` : ""}>${l}</button>`).join("")}</span>`;
+  const line = (label, sub, right) => `<div class="row"><span class="t"><b>${label}</b>${sub ? `<span class="note">${sub}</span>` : ""}</span>${right}</div>`;
+  const pick = (k, vs, unit) => seg([...new Set([...vs, P[k]])].sort((a, b) => a - b).map(v => [`${k}:${v}`, v]), `${k}:${P[k]}`, "data-pset", unit);
+  const minU = v => tx("p_minn", v);
+  const ext = (href, label, val) => `<a class="row ms-nav" href="${href}" target="_blank" rel="noopener"><span class="t"><b>${label}</b></span>${val ? `<span class="ms-val">${val}</span>` : ""}<i class="ms-ext">↗</i></a>`;
+  const help = `<details class="ms-disc"><summary class="row"><span class="t"><b>${tx("m_help")}</b></span><i class="ms-chev"></i></summary><div class="ms-sheet">
+      <p class="note">${tx("m_help_sub")}</p><p class="ms-ex"><code>${esc(tx("m_help_ex"))}</code></p>
+      <dl>${tx("m_help_rows").map(([k, v]) => `<dt>${esc(v)}</dt><dd>${k.split("  ").map(w => `<code>${esc(w)}</code>`).join(" ")}</dd>`).join("")}</dl></div></details>`;
+  return msGroup(tx("this_dev"), `<div class="list">` +
+      line(tx("language"), saved !== LANG ? esc(I18N[saved].restart) : "", seg([["en", "English"], ["ko", "한국어"]], saved, "data-mlang")) +
+      line(tx("theme"), "", themeSeg()) + `</div>`) + `<p class="ms-foot">${tx("this_dev_note")}</p>` +
+    msGroup(tx("m_timer"), `<div class="list">` +
+      line(tx("m_t_work"), tx("m_t_work_sub"), pick("work", [15, 25, 45, 50], minU)) +
+      line(tx("m_t_brk"), tx("m_t_brk_sub"), pick("brk", [3, 5, 10], minU)) +
+      line(tx("m_t_long"), tx("m_t_long_sub", P.every), pick("long", [10, 15, 20, 30], minU)) +
+      line(tx("m_t_every"), tx("m_t_every_sub"), pick("every", [2, 3, 4, 6], v => tx("m_t_rounds", v))) + `</div>`) +
+    `<p class="ms-foot">${tx("m_t_note")}</p>` +
+    msGroup(tx("m_about"), `<div class="list">` +
+      line(tx("m_version"), "", `<span class="ms-val">${esc(M.version || "")}</span>`) + help +
+      ext("https://github.com/chaereepark/dopa", tx("m_source"), "GitHub") +
+      ext("https://github.com/chaereepark/dopa/blob/main/docs/PRIVACY.md", tx("m_privacy")) + `</div>`);
 }
 
 function render() {
@@ -1869,7 +1935,7 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-pgo],[data-pset],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-mout],[data-mlogout],[data-msync],[data-mlang],[data-later],[data-undismiss],[data-pgo],[data-pset],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
@@ -1881,6 +1947,11 @@ $("#view").onclick = async e => {
   if (d.copy) { navigator.clipboard.writeText(d.copy).then(() => toast(tx("copied"))); return; }
   if (d.gohome) { await api("/api/mode", {mode: "home", default: true}); page = "today"; return refresh(true); }
   if (d.mask !== undefined) { mSwitch = d.mask; return render(); }
+  if (d.mout !== undefined) { mOut = !!d.mout; return render(); }
+  if (d.mlogout) { mOut = false; mReposAsked = false;  // only this tap ends the sign-in
+    try { await api("/api/mobile/logout", {}); toast(tx("m_out_done")); } catch (err) { toastErr(err.message); } return refresh(true); }
+  if (d.msync) { try { await api("/api/sync", {}); } catch (err) { toastErr(err.message); } return refresh(true); }
+  if (d.mlang) { try { await api("/api/settings", {lang: d.mlang}); SET = null; render(); } catch (err) { toastErr(err.message); } return; }
   if (d.mcode) { try { navigator.clipboard.writeText(d.mcode); } catch (_) {} return; }  // the link itself opens GitHub
   if (d.mlogin) { try { await api("/api/mobile/login", {}); } catch (err) { toastErr(err.message); } return refresh(true); }
   if (d.mrepos) { try { await api("/api/mobile/repos", {}); } catch (err) { toastErr(err.message); } return refresh(true); }

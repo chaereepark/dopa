@@ -84,6 +84,8 @@ class FakeGitHub:
                                             "refresh_token_expires_in": 15897600, "token_type": "bearer"})
                 if self.headers["Authorization"].removeprefix("Bearer ") not in gh.tokens:
                     return self._send(401, {"message": "Bad credentials"})
+                if u.path == "/user":
+                    return self._send(200, {"login": "octo-me"})
                 if u.path == "/user/installations":
                     return self._send(200, {"installations": [{"id": 1}]})
                 if u.path == "/user/installations/1/repositories":
@@ -464,6 +466,33 @@ def test_repositories_listed_after_restart_and_switching_needs_no_sign_in(tmp_pa
         other.srv.shutdown()
         other.srv.server_close()
     assert sum(c.endswith("/login/device/code") for c in gh.calls) == logins
+
+
+def test_sign_out_forgets_the_sign_in_and_keeps_the_files(tmp_path, monkeypatch, gh):
+    """Settings -> Sign out: only that tap ends the sign-in; the phone's vault files and repository choice stay."""
+    import time
+    monkeypatch.setenv("DOPA_MOBILE", "1")
+    monkeypatch.setattr(mobile, "API", gh.url)
+    monkeypatch.setattr(mobile, "LOGIN", gh.url)
+    vault = tmp_path / "pv"
+    raw = config.load_raw()
+    raw.update(vault=str(vault), sources={k: False for k in config.DEFAULTS["sources"]})
+    config.save(raw)
+    mobile.login_start()
+    for _ in range(100):
+        if mobile.public()["login"]["state"] != "pending":
+            break
+        time.sleep(0.05)
+    mobile.setup({"repo": "me/vault", "branch": "main"})
+    mobile.run_sync(config.load(), log=lambda *_: None)
+    assert mobile.public()["account"] == "octo-me" and mobile.public(mode="home")["account"] == "octo-me"
+    a = app.App("work")
+    p = a.mobile_logout({})["mobile"]
+    assert not p["signed_in"] and not p["ready"] and p["account"] is None and p["repos"] is None
+    assert p["repo"] == "me/vault" and "oauth" not in mobile.settings() and "account" not in mobile.settings()
+    assert (vault / "TODO.md").read_text(encoding="utf-8") == TODO
+    with pytest.raises(RuntimeError):
+        mobile.run_sync(config.load(), log=lambda *_: None)    # nothing syncs until signed in again
 
 
 def test_two_threads_refreshing_at_once_keep_the_sign_in(phone, gh, monkeypatch):

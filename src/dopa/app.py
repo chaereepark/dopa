@@ -19,7 +19,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
+from . import __version__, config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -169,7 +169,7 @@ class App:
                                 "min": sum(x.get("min", 0) for x in (st.get("focus") or {}).get(d.isoformat(), []))}
                                for n in range(6, -1, -1)],
                 "mobile": {**mobile.public(mode=self.mode), "todo_note": cfg["todo_note"], "daily_dir": cfg.get("daily_dir"),
-                           "weekly_dir": cfg.get("weekly_dir")} if self.pusher else None,
+                           "weekly_dir": cfg.get("weekly_dir"), "version": __version__} if self.pusher else None,
                 "suggestions": [s for s in st["suggestions"].values() if s["status"] == "new"]}
 
     def _holidays(self, cfg, today: dt.date, q: dict) -> dict:
@@ -577,6 +577,11 @@ class App:
         self.start_sync()
         return {"ok": True, "mobile": out}
 
+    def mobile_logout(self, b: dict) -> dict:
+        if not self.pusher:
+            raise ValueError("phone only")
+        return {"ok": True, "mobile": mobile.sign_out(self.mode)}
+
     def parse_due(self, b: dict) -> dict:
         try:
             return {"ok": True, "due": todo.parse_due(b.get("due"))}
@@ -594,10 +599,11 @@ def handler(app: App):
               "/api/todo/child": app.todo_child, "/api/focus": app.focus_log, "/api/focus/end": app.focus_end,
               "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}, "/api/mobile/setup": app.mobile_setup,
               "/api/mobile/login": lambda b: {"ok": True, "login": mobile.login_start()},
-              "/api/mobile/repos": lambda b: {"ok": True, "mobile": mobile.login_status(app.mode)}}
+              "/api/mobile/repos": lambda b: {"ok": True, "mobile": mobile.login_status(app.mode)},
+              "/api/mobile/logout": app.mobile_logout}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
-               "/api/focus/end", "/api/mobile/login", "/api/mobile/repos"}
+               "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child"}
