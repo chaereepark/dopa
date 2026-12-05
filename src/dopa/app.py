@@ -1001,8 +1001,10 @@ def handler(app: App):
             u = urlsplit(self.path)
             if u.path == "/" or u.path == "/index.html":
                 return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
-            if u.path in ("/icon.svg", "/favicon.ico"):
+            if u.path == "/icon.svg":
                 return self._send(200, (WEB / "icon.svg").read_bytes(), "image/svg+xml")
+            if u.path in ("/app-icon.svg", "/favicon.ico"):  # the window icon: the body alone, as on the desktop launcher
+                return self._send(200, (WEB / "app-icon.svg").read_bytes(), "image/svg+xml")
             if u.path == "/auth/callback":  # ChatGPT sign-in, in the system browser: no session token there
                 msg = app.auth_callback(dict(parse_qsl(u.query)))
                 page = (f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
