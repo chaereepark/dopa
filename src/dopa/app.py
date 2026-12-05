@@ -28,7 +28,7 @@ WEB = Path(__file__).with_name("web")
 
 
 # state outside items / suggestions that undoable actions change (the day plan, weekly review marks)
-UNDO_KEYS = ("plan", "reviews", "projects", "xp")
+UNDO_KEYS = ("plan", "reviews", "projects", "xp", "promises")
 
 def _handled_recently(it: dict, now: dt.datetime, days: int = 14) -> bool:
     """A message marked Handled in the last two weeks: the Mail and Slack pages list it, with Undo."""
@@ -172,6 +172,8 @@ class App:
                 "areas": sync.todo_areas(paths["todo"]) if paths else [],
                 "projects": self._projects(paths, st, tasks_all), "inbox": cfg["todo_inbox_heading"].lstrip("#").strip(),
                 "focus_today": (st.get("focus") or {}).get(today.isoformat(), []),
+                "xp": xp.status(st.get("xp") or {}, today, st.get("promises")),
+                "promise": (st.get("promises") or {}).get(today.isoformat()),
                 "focus_week": [{"day": (d := today - dt.timedelta(days=n)).isoformat(),
                                 "min": sum(x.get("min", 0) for x in (st.get("focus") or {}).get(d.isoformat(), []))}
                                for n in range(6, -1, -1)],
@@ -314,8 +316,9 @@ class App:
         day = dt.date.fromisoformat(q.get("day") or util.now().date().isoformat())
         st = store.load(cfg=cfg)
         s = review.day_summary(st, tasks_all, day)
-        return {"ok": True, **s, "xp": {**xp.status(st.get("xp") or {}, day), "types": xp.TYPES,
-                                        "suggest": self._day_type(st, s, day, 0)}}
+        return {"ok": True, **s, "xp": {**xp.status(st.get("xp") or {}, day, st.get("promises")), "types": xp.TYPES,
+                                        "suggest": self._day_type(st, s, day, 0), "promise_bonus": xp.PROMISE,
+                                        "promise": (st.get("promises") or {}).get(xp.next_workday(day).isoformat())}}
 
     @staticmethod
     def _day_type(st: dict, s: dict, day: dt.date, moved: int) -> str:
@@ -709,10 +712,18 @@ class App:
             s = review.day_summary(st, tasks_all, today)
             kind = b.get("day_type") if b.get("day_type") in xp.TYPES else self._day_type(st, s, today, len(moved))
             gained = xp.record(st, today, kind, len(s["done_todos"]), len(s["done_items"]))
+            prom = None
+            if "promise" in b:
+                pt = b.get("promise") or None
+                ok = pt and any(t["id"] == pt.get("id") and not t["done"] for t in tasks_all)
+                xp.promise(st, today, pt if ok else None)
+                prom = pt["title"] if ok else None
             store.save(st, cfg=cfg)
-            lv = xp.status(st["xp"], today)
+            lv = xp.status(st["xp"], today, st.get("promises"))
         lines = review.shutdown_lines(s, moved)
         lines.insert(0, _t("sd_daytype", t=_t("day_" + kind), n=gained["points"]))
+        if prom:
+            lines.insert(1, _t("sd_promise", t=prom))
         if (note := str(b.get("reflection") or "").strip()):
             lines += [_t("sd_reflect")] + [f"\t- {x.strip()}" for x in note.splitlines() if x.strip()][:20]
         files = []
@@ -723,7 +734,8 @@ class App:
             obsidian.set_front(daily, {"type": "daily", "date": today.isoformat(),
                                        "dopa_done": len(s["done_todos"]) + len(s["done_items"]),
                                        "dopa_projects": sorted({t["area"] for t in s["done_todos"] if t.get("area")}),
-                                       "dopa_day_type": kind, "dopa_xp": gained["points"], "dopa_level": lv["level"]},
+                                       "dopa_day_type": kind, "dopa_xp": gained["points"], "dopa_level": lv["level"],
+                                       **({"dopa_next_first": prom} if prom else {})},
                                keep=("type", "date"))
             files = [(str(daily), before_t, daily.read_text(encoding="utf-8"))]
         self._rewrite(cfg)
@@ -758,8 +770,13 @@ class App:
         paths = self._need_vault(cfg)
         with store.edit_lock():
             ok = todo.complete(paths["todo"], b["id"])
+            kept = False
+            if ok:
+                st = store.load(cfg=cfg)
+                if (kept := xp.keep(st, util.now().date(), str(b["id"]))):
+                    store.save(st, cfg=cfg)
         self._rewrite(cfg)
-        return {"ok": ok}
+        return {"ok": ok, "kept": xp.PROMISE if kept else 0}
 
     def item(self, b: dict) -> dict:
         cfg = self.cfg()
@@ -798,7 +815,7 @@ class App:
         """Window preferences (theme, calendar view, folded nav groups), kept on this PC."""
         with self.ui_lock:  # handler threads run in parallel
             cur = util.read_json(self._ui_path(), {})
-            cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local", "tmore", "navmore", "navhide", "navseen", "navsince")})
+            cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local", "tmore", "navmore", "navhide", "navseen", "navsince", "navauto", "hexseen")})
             util.write_json(self._ui_path(), cur)
         return {"ok": True, "ui": cur}
 

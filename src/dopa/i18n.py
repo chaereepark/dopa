@@ -41,7 +41,7 @@ S: dict[str, dict] = {
         "h_sugg": "## ✨ Suggestions ({n}) · `[x]` adopt → TODO.md, `[-]` ignore", "source": "source",
         "h_done": "## ✅ Recently done (7 days)",
         # review (daily note / weekly note lines)
-        "sd_done": "- Done: {n}", "sd_daytype": "- Day: {t} (+{n} XP)", "day_fire": "On fire", "day_steady": "Steady day", "day_step": "One step", "day_rest": "Rest day", "day_tough": "Hung in there", "auto": ", auto", "sd_plan": "- Today's plan: {n}/{total} done",
+        "sd_done": "- Done: {n}", "sd_daytype": "- Day: {t} (+{n} XP)", "sd_promise": "- First thing next workday: {t}", "day_fire": "On fire", "day_steady": "Steady day", "day_step": "One step", "day_rest": "Rest day", "day_tough": "Hung in there", "auto": ", auto", "sd_plan": "- Today's plan: {n}/{total} done",
         "sd_moved": "- Moved: {n}", "sd_left": "- Plan left unfinished: {n}", "sd_meetings": "- Meetings: {n}: ",
         "wk_range": "- Week {a} ~ {b}", "wk_done": "- Tasks done {n} · PRs, tickets, messages handled {m}",
         "wk_slipped": "- Slipped {n} (past due, still open)", "wk_snoozed": "- Snoozed {n}",
@@ -123,7 +123,7 @@ S: dict[str, dict] = {
         "h_projects": "## 📁 프로젝트 남은 일 ({n})",
         "h_sugg": "## ✨ 제안 ({n}) · `[x]` 채택 → TODO.md, `[-]` 무시", "source": "출처",
         "h_done": "## ✅ 최근 완료 (7일)",
-        "sd_done": "- 끝냄 {n}건", "sd_daytype": "- 오늘: {t} (+{n} XP)", "day_fire": "불꽃 데이", "day_steady": "꾸준한 날", "day_step": "한 걸음", "day_rest": "쉰 날", "day_tough": "버틴 날", "auto": ", 자동", "sd_plan": "- 오늘 계획 {n}/{total} 완료",
+        "sd_done": "- 끝냄 {n}건", "sd_daytype": "- 오늘: {t} (+{n} XP)", "sd_promise": "- 내일 첫 할 일: {t}", "day_fire": "불꽃 데이", "day_steady": "꾸준한 날", "day_step": "한 걸음", "day_rest": "쉰 날", "day_tough": "버틴 날", "auto": ", 자동", "sd_plan": "- 오늘 계획 {n}/{total} 완료",
         "sd_moved": "- 미룸 {n}건", "sd_left": "- 못 끝낸 계획 {n}건", "sd_meetings": "- 회의 {n}건: ",
         "wk_range": "- 기간 {a} ~ {b}", "wk_done": "- 끝낸 할 일 {n}건 · 처리한 PR·티켓·메시지 {m}건",
         "wk_slipped": "- 밀린 것 {n}건 (마감 지났는데 열려 있음)", "wk_snoozed": "- 미뤄 둔 것 {n}건",

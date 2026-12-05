@@ -48,3 +48,34 @@ def test_wrapup_writes_xp_front_matter_and_undo(cfg, vault, monkeypatch):
     assert 'dopa_day_type: "tough"' in note and "dopa_xp: 30" in note and "dopa_level: 1" in note
     assert len(store.load(cfg=cfg)["xp"]) == 1
     assert json.dumps(a.shutdown_write({"day_type": "bogus", "moves": []})["xp"]["type"]) == '"rest"'
+
+
+def test_stage_goal_and_status_with_promises():
+    assert [xp.stage(n) for n in (1, 2, 3, 5, 7, 8, 12, 30)] == [0, 0, 1, 2, 2, 3, 4, 4]
+    assert xp.goal(20, False) == 0 and xp.goal(35, False) == 2 and xp.goal(500, False) is None and xp.goal(5, True) is None
+    s = xp.status({}, FRI, {"2026-12-01": {"kept": True}, "2026-12-02": {"kept": False}})
+    assert s["total"] == xp.PROMISE and s["stage"] == 0 and s["next_stage"] == 3 and s["goal"] is None
+
+
+def test_promise_set_on_wrapup_kept_on_done_and_merged(cfg, vault, monkeypatch):
+    from dopa import todo, util
+    monkeypatch.setattr(app_mod.App, "cfg", lambda self: cfg)
+    monkeypatch.setattr(util, "now", lambda: dt.datetime(2026, 12, 4, 20, 0).astimezone())  # Friday
+    a = app_mod.App()
+    t = next(t for t in todo.tasks(vault / "TODO.md") if not t["done"])
+    r = a.shutdown_write({"day_type": "steady", "moves": [], "promise": {"id": t["id"], "title": t["title"]}})
+    assert r["lines"][1] == f"- 내일 첫 할 일: {t['title']}"
+    st = store.load(cfg=cfg)
+    assert st["promises"]["2026-12-07"]["id"] == t["id"]  # Friday's promise is for Monday
+    note = next((vault / "Journal" / "Daily").glob("*.md")).read_text(encoding="utf-8")
+    assert "dopa_next_first:" in note
+    assert a.shutdown_write({"day_type": "steady", "moves": [], "promise": {"id": "nope", "title": "x"}})["lines"][1] != f"- 내일 첫 할 일: {t['title']}"
+    assert "2026-12-07" not in store.load(cfg=cfg).get("promises", {})  # an unknown task clears it
+    a.shutdown_write({"day_type": "steady", "moves": [], "promise": {"id": t["id"], "title": t["title"]}})
+    monkeypatch.setattr(util, "now", lambda: dt.datetime(2026, 12, 7, 9, 0).astimezone())
+    assert a.view()["promise"]["id"] == t["id"]
+    before = a.view()["xp"]["total"]
+    assert a.todo_done({"id": t["id"]})["kept"] == xp.PROMISE
+    assert a.view()["xp"]["total"] == before + xp.PROMISE
+    p = store.load(cfg=cfg)["promises"]
+    assert gitmerge.merge_state({"promises": p}, {"promises": {}}, {"promises": p})["promises"] == {}

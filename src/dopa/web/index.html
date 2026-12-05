@@ -54,7 +54,8 @@ section h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px
 .row .t a{text-decoration:none}.row .t a:hover{text-decoration:underline}
 .row .m{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .row .t .m{max-width:none}
-.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.row input[type=checkbox]:not(.sw){-webkit-appearance:none;appearance:none;flex:none;width:18px;height:18px;margin:0;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.8px var(--mute);cursor:pointer}
+.row input[type=checkbox]:not(.sw):checked{background:var(--accent) no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
 .empty{padding:12px;color:var(--mute)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
@@ -146,12 +147,25 @@ nav .grp b{margin-left:auto}
 .dph{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:10px}.dph b{font-size:16px}
 .dpg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .dpk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border:2px solid var(--line);border-radius:18px;background:none;font:inherit;color:inherit;cursor:pointer;min-height:44px}
-.dpk b{font-size:13.5px}.dpk .note{font-size:11.5px;text-align:center}.dpk.on{border-color:var(--ink);background:var(--sun)}
-.dpk:not(.on) .bud *{animation-play-state:paused}
-.xpbar{margin-top:12px}.xph{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.xph b{font-size:17px}.xps{margin-left:auto;font-weight:700;color:light-dark(#a86f05,#e0a21c);font-size:13.5px}
-.xpt{height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.xpt i{display:block;height:100%;border-radius:999px;background:#2e9a60;transition:width .8s cubic-bezier(.3,.7,.3,1)}
+.dpk{position:relative}.dpk b{font-size:13.5px}.dpk .note{font-size:12px;text-align:center;white-space:nowrap}.dpk.on{border-color:var(--ink);background:var(--sun)}.dpk.on .note{color:var(--ink)}
+.dpk .rec{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.prpick{margin:14px 0 4px}.prg{display:flex;flex-direction:column;gap:8px}
+.prk{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:44px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.prk .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prk.none{color:var(--mute)}
+.prk .dot{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--mute)}.prk.on{border-color:var(--ink);background:var(--sun);font-weight:600;color:var(--ink)}.prk.on .dot{border:6px solid var(--ink)}
+input[type=checkbox]:not(.sw){accent-color:var(--ink)}
+.hxhint{display:flex;align-items:center;gap:10px;margin:-6px 4px 14px;font-size:13.5px;color:var(--mute)}.hxhint span{flex:1}
+.odm{display:none;flex:none;font-size:12.5px;font-weight:600;color:var(--alert);white-space:nowrap}@media(max-width:520px){.odm{display:inline}}  /* wide rows already say it in the meta */
+nav button .nk{margin-left:auto;font:600 11px/1 inherit;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:2px 5px}nav button b+.nk{margin-left:6px}
+.goal{display:flex;gap:10px;align-items:center;margin:2px 0 12px;font-size:14px;color:var(--ink)}.goal .bud{flex:none}.goal .grow{flex:1}.goal .xpt{height:6px;margin-top:5px}
+.prtag{display:inline-block;font-weight:700;color:var(--ink);background:var(--sun);border-radius:99px;padding:1px 10px}
+.grown{animation:bgrown .9s cubic-bezier(.3,1.6,.5,1) both}@keyframes bgrown{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.12)}100%{transform:none}}
+.praise .bud,.closed .bud{flex:none}.praise .note,.closed .note{color:color-mix(in srgb,var(--ink) 74%,transparent)}  /* mute on the warm card is under 4.5:1 in dark */
+.dpk:not(.on) .bud *{animation:none!important}
+.xpbar{margin-top:12px}.xph{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.xph b{font-size:17px}.xph{flex-wrap:wrap}.xps{margin-left:auto;font-weight:600;color:var(--mute);font-size:13.5px}
+.xpt{height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.xpt i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .8s cubic-bezier(.3,.7,.3,1)}
 .xpbox{text-align:center;width:min(380px,92vw)}.xpbox h2{margin:4px 0 2px;font-size:22px}.xpbox .btn{margin-top:16px;min-width:140px}.xpbox .xpbar{text-align:left}
-.xpgain{font-size:28px;font-weight:800;color:#2e7d4f;animation:xpg 1.2s ease-out both}.xpup{font-weight:800;color:light-dark(#a86f05,#e0a21c);margin-top:4px;animation:xpg 1.2s .4s ease-out both}
+.xpgain{font-size:28px;font-weight:800;color:var(--ink);animation:xpg 1.2s ease-out both}.xpup{font-weight:800;color:var(--ink);margin-top:4px;animation:xpg 1.2s .4s ease-out both}
 @keyframes xpg{0%{opacity:0;transform:translateY(14px) scale(.9)}40%{opacity:1;transform:none}}
 .a-fire .bd{animation:bjump 1s cubic-bezier(.3,0,.4,1) infinite;transform-origin:60px 90px}.a-fire .sp{animation:btw 1s ease-in-out infinite}
 .a-steady .bd{animation:bbob 2.2s ease-in-out infinite}.a-steady .ck{animation:bpop 2.2s ease-in-out infinite;transform-origin:96px 88px}
@@ -159,12 +173,13 @@ nav .grp b{margin-left:auto}
 .a-rest .bd{animation:bbr 3.2s ease-in-out infinite;transform-origin:60px 80px}.a-rest .zz text{animation:bfl 3.2s ease-in-out infinite}.a-rest .zz text:nth-child(2){animation-delay:.5s}.a-rest .zz text:nth-child(3){animation-delay:1s}
 .a-tough .sw{animation:bdr 1.6s ease-in infinite}.a-tough .fist{animation:bpu .8s ease-in-out infinite}.a-tough .bd{animation:bsh 1.6s ease-in-out infinite;transform-origin:60px 60px}
 @keyframes bjump{0%,100%{transform:none}15%{transform:scale(1.08,.9)}45%{transform:translateY(-16px) scale(.96,1.05)}75%{transform:scale(1.04,.96)}}
-@keyframes btw{0%,100%{opacity:.3}50%{opacity:1}}@keyframes bbob{0%,100%{transform:none}50%{transform:translateY(-5px)}}
+@keyframes btw{0%{opacity:.2}60%,100%{opacity:1}}@keyframes bbob{0%,100%{transform:none}50%{transform:translateY(-5px)}}
 @keyframes bpop{0%,60%,100%{transform:none}75%{transform:scale(1.25)}}@keyframes bgrow{0%{transform:scale(0)}40%,100%{transform:none}}
-@keyframes bbr{0%,100%{transform:none}50%{transform:scale(1.03,.97)}}@keyframes bfl{0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
-@keyframes bdr{0%{transform:none;opacity:1}80%{transform:translateY(14px);opacity:0}100%{opacity:0}}@keyframes bpu{0%,100%{transform:none}50%{transform:translate(-3px,-8px)}}@keyframes bsh{0%,100%{transform:none}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){.bud *,.xpgain,.xpup{animation:none!important}.xpt i{transition:none}}
-@media(max-width:520px){.dpg{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.dpk{padding:8px 2px 6px;border-radius:14px}.dpk .bud{width:48px;height:48px}.dpk b{font-size:12px}.dpk .note{font-size:10.5px}}
+@keyframes bbr{0%,100%{transform:none}50%{transform:scale(1.03,.97)}}@keyframes bfl{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@keyframes bdr{0%{transform:translateY(-8px);opacity:0}100%{transform:none;opacity:1}}@keyframes bpu{0%,100%{transform:none}50%{transform:translate(-3px,-8px)}}@keyframes bsh{0%,100%{transform:none}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.bud *{animation-iteration-count:1!important;animation-fill-mode:both}  /* the buddy acts once, then rests */
+@media(prefers-reduced-motion:reduce){.bud *,.xpgain,.xpup,.grown{animation:none!important}.xpt i{transition:none}}
+@media(max-width:520px){.dpg{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.dpk{padding:8px 2px 6px;border-radius:14px}.dpk .bud{width:48px;height:48px}.dpk b{font-size:12px}.dpk .note{font-size:12px}.dpk .rec{font-size:11px;padding:0 6px}.dpg{margin-top:6px}}
 .pchat{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.15);z-index:26;display:flex;flex-direction:column}
 .pchat[hidden]{display:none}
 .pc-h{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}.pc-h h2{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -236,7 +251,7 @@ body.loading .bar,body.loading .wrap{visibility:hidden}
 .ms-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .ms-acts .btn{min-height:36px;padding:6px 16px;font-size:13.5px}
 .ms-link .t{color:var(--accent);font-weight:600}
-.ms-danger .t{color:var(--alert);font-weight:600}
+.ms-danger .t{color:var(--mute);font-weight:600}.ms-out{margin-top:12px}
 .ms-danger-btn{background:var(--alert);color:var(--on-alert)}
 .ms-ext{flex:none;font-style:normal;color:var(--mute)}
 .ms-val{flex:none;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -436,6 +451,10 @@ body.adding .addpanel{display:flex}
 .addpanel .opts{display:flex;gap:8px;flex-wrap:wrap}
 .addpanel .opt{display:block;flex:1 1 140px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px}
 body.noadd .addwrap{display:none}
+/* phone: the add bar opens at the bottom, where the + button is (thumb reach); options sit above the input */
+@media(max-width:520px){body.adding:not(.quick) .addwrap{position:fixed;left:0;right:0;bottom:0;z-index:31;margin:0;display:flex;flex-direction:column-reverse;gap:8px;
+  background:var(--bg);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -10px 24px -12px rgb(0 0 0/.3)}
+  body.adding:not(.quick) .addpanel{position:static;box-shadow:none}}
 body.quick .addpanel{position:static;display:flex;box-shadow:none;border:0;padding:6px 0}
 body.quick .addpanel .opts,body.quick .addpanel #duechips{display:none}
 body.quick #moreopt{display:none}
@@ -615,6 +634,7 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 .reflect textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.5;resize:vertical}
 .reflect textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .parkacts{display:flex;gap:6px;flex:none}
+@media(max-width:520px){.row:has(>.parkacts){flex-wrap:wrap}.row:has(>.parkacts)>.t{flex:1 1 100%;white-space:normal}.parkacts{flex:1 1 100%}}  /* the memo's words get their own line */
 @media(max-width:520px){.focusbar{flex-wrap:wrap}.fb-b{width:100%;justify-content:flex-start}.parkacts .btn{padding-inline:8px}}
 body.quick #parkbtn{padding-inline:10px}
 /* the logo's two colours (packaging/logo.svg), a shade deeper on light backgrounds so the wordmark holds up */
@@ -628,7 +648,7 @@ body.quick #parkbtn{padding-inline:10px}
 .ib-seg button{border:0;background:none;color:inherit;font:inherit;font-size:13.5px;padding:6px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .ib-seg button.on{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.12);font-weight:700}
 .ib-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ib-n{font-size:11.5px;font-weight:600;min-width:18px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--mute);font-variant-numeric:tabular-nums}
+.ib-n{font-size:11.5px;font-weight:600;min-width:18px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink2,var(--ink));font-variant-numeric:tabular-nums}
 .ib-seg button.on .ib-n{background:var(--accent);color:#fff}
 .ib-src{display:inline-flex;vertical-align:-4px;margin-right:6px}.ib-src .ico{width:18px;height:18px}
 @media(max-width:520px){
@@ -705,11 +725,11 @@ body.quick #parkbtn{padding-inline:10px}
   #subnav button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
   #subnav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
   /* tap targets: the checkbox keeps its 18 px box, its hit area fills the left gutter */
-  .row input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:-10px -9px -10px -10px;padding:0;
+  .row input[type=checkbox]:not(.sw){-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:-10px -9px -10px -10px;padding:0;
     border:12px solid transparent;border-radius:16px;background:var(--card) padding-box;box-shadow:inset 0 0 0 1.6px var(--mute);cursor:pointer}
   .row.doing input[type=checkbox]{background-color:var(--mint2)}
-  .row input[type=checkbox]:checked{background:var(--accent) padding-box no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
-  .row input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:-12px}
+  .row input[type=checkbox]:not(.sw):checked{background:var(--accent) padding-box no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
+  .row input[type=checkbox]:not(.sw):focus-visible{outline:2px solid var(--accent);outline-offset:-12px}
   .fold{position:relative;z-index:1}
   .row .ib{min-width:44px;min-height:44px;padding:0 6px;font-size:15px;opacity:.75}
   .row .acts{gap:0}
@@ -869,8 +889,8 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
   .navrow .btn.ghost.sm{border-radius:12px}
   .kc{background:var(--bg);border-radius:14px}
   /* checkboxes: round, drawn inside the 44px hit area */
-  .row input[type=checkbox]{border-radius:50%;box-shadow:inset 0 0 0 2px var(--mute)}
-  .row input[type=checkbox]:checked{box-shadow:none}
+  .row input[type=checkbox]:not(.sw){border-radius:50%;box-shadow:inset 0 0 0 2px var(--mute)}
+  .row input[type=checkbox]:not(.sw):checked{box-shadow:none}
   .pick{border-width:2px;border-color:var(--mute)}
   /* floating + */
   body #addbtn,body:not(.noadd) #addbtn{border-radius:20px;box-shadow:0 6px 16px rgb(0 0 0/.16)}
@@ -1111,7 +1131,7 @@ en: {
   plan_sub: "Candidates by urgency · in the order chosen, they go into free time between {0} (skipping {1})",
   no_cands: "No candidates", plan_confirm: "Confirm plan ({0} · {1})", save_no_time: "Save without time slots",
   recalc: "Recompute candidates",
-  tab_today: "Today {0}", tab_upcoming: "Upcoming", tab_someday: "Someday {0}", tab_snoozed: "Snoozed {0}", tab_all: "All",
+  tab_today: "Due today {0}", tab_upcoming: "Upcoming", tab_someday: "Someday {0}", tab_snoozed: "Snoozed {0}", tab_all: "All",
   none_today: "Nothing for today. Tasks without a due date are under 'All'", no_upcoming: "No upcoming due dates",
   someday_empty: "Someday list is empty (send tasks from a task's ⋯ menu)", tasks: "Tasks", none: "None", collected: "Collected items",
   until: "until {0}", show_again: "Show again", g_over: "Overdue", g_today: "Today", g_7: "Within 7 days", g_later: "After that",
@@ -1173,7 +1193,10 @@ en: {
   f_start: "▶ Start", f_start_t: "Start a focus timer (f)", f_left: "{0} left", f_done: "Done", f_stop: "Stop", f_more: "+10 min",
   f_split: "Split", f_split_ph: "The next small step…", f_split_add: "Add step", f_up: "Time's up. How did it go?",
   f_logged: "{0} min of focus logged", f_split_ok: "First step added under the task", f_busy: "A focus timer is already running",
-  xp_q: "How was today?", xp_sub: "Dopa picked one from what you did; tap another if it fits better", xp_pick: "suggested", xp_streak: "{0} days in a row", xp_up: "Level up! Lv {0}", xp_ok: "Nice",
+  xp_q: "How was today?", xp_sub: "Dopa picked one from what you did; tap another if it fits better", xp_pick: "suggested", xp_streak: "{0} days in a row", xp_up: "Level up! Lv {0}", xp_ok: "Nice", hx_hint: "The number is how urgent it is. Tap it to see why.", hx_ok: "Got it", od_days: "{0}d late", xp_rec: "Recorded today: {0}", xp_rec_sub: "Pick another and write again to change it", xp_sub2: "Dopa suggests {0}", xp_next_stage: "{0} in {1} levels", xp_grew: "Grew! Now: {0}",
+  stage_0: "Bud", stage_1: "Sprout", stage_2: "Leaves", stage_3: "Flower", stage_4: "Flower crown",
+  pr_q: "First thing tomorrow", pr_sub: "It goes to the top of Today in the morning; done there = +{0} XP", pr_none: "Decide tomorrow", pr_hero: "Your pick from yesterday · done = +{0} XP", pr_kept: "Promise kept! +{0} XP",
+  goal_wrap: "Lv {0} in {1} XP · tonight's wrap-up gets you there", goal_tasks: "Lv {0} in {1} XP · {2} more done + wrap-up", goal_far: "Lv {0} in {1} XP",
   day_fire: "On fire", day_steady: "Steady day", day_step: "One step", day_rest: "Rest day", day_tough: "Hung in there",
   pc_act: "Plan with AI", pc_kick: "Look at my notes and suggest what to work on next", pc_ph: "Goal, deadline, what to change… (Enter sends)", pc_send: "Send",
   pc_new: "New chat", pc_notes: "Notes sent to AI: {0}", pc_notes_auto: "Matched by the project name", pc_notes_custom: "Your list", pc_notes_edit: "Edit list",
@@ -1184,14 +1207,14 @@ en: {
   cap_sub: "Dopa splits it into tasks and picks the project and due date. You check before anything is added.",
   cap_title: "Add these?", cap_local: "Split by lines and commas (no AI connected)", cap_local_err: "AI did not answer, so it split by lines and commas: {0}",
   cap_add: "Add {0}", cap_back: "Edit note", cap_added: "Added {0}", cap_due: "Due", cap_keep: "Add this one",
-  today_more: "{0} more", l_next: "Next", l_no_next: "No next step: add one", nav_more: "More", g_more: "More", nav_hidden: "{0} hidden: manage in Settings", nav_sec: "Menu", nav_sec_sub: "Auto hides what you have not opened in {0} days", nav_auto: "Auto", nav_show: "Show", nav_hide: "Hide", nav_auto_on: "shown now", nav_auto_off: "hidden now", nav_edit: "Edit menu", nav_edit_sub: "Show or hide each entry · {0} hidden now",
+  today_more: "{0} more", l_next: "Next", l_no_next: "No next step: add one", nav_more: "More", g_more: "More", nav_hidden: "{0} hidden: manage in Settings", nav_sec: "Menu", nav_sec_sub: "Auto hides what you have not opened in {0} days", nav_auto: "Auto", nav_show: "Show", nav_hide: "Hide", nav_auto_on: "shown now", nav_auto_off: "hidden now", nav_auto_t: "Hide menus I do not use", nav_autohid: "Hidden: not opened in {0} days", nav_edit: "Edit menu", nav_edit_sub: "Show or hide each entry · {0} hidden now",
   bd_act: "Break it down", bd_loading: "Breaking it down…", bd_wait: "Breaking it down on your PC…", bd_wait_sub: "Dopa has to be open on your PC",
   bd_wait_close: "You can close this. You'll get a note when it's ready.", bd_q: "A few questions first", bd_own: "Or type it",
   bd_skip: "Skip, just assume", bd_next: "Next", bd_steps: "Here's a split", bd_add: "Add {0}", bd_added: "Added {0} steps",
   bd_ready: "Breakdown ready: {0}", bd_see: "See", bd_view: "See breakdown", bd_drop: "Discard", bd_retry: "Try again", bd_up: "Move up", bd_dn: "Move down",
   bd_keep: "Keep this step", bd_set: "Open Settings", bd_by: "by {0}",
   ai_sec: "AI", ai_using: "In use", ai_use: "Use this", ai_preview: "preview", ai_disconnect: "Disconnect", ai_connect: "Connect",
-  ai_gpt_sub: "Uses your ChatGPT Plus or Pro plan. Preview: may not be open to every account yet.", ai_gpt_noplan: "plan use not granted", ai_gpt_phone: "Not on the phone yet: OpenAI lets phone apps sign in only with a client it registered. Use Gemini here, or ChatGPT in the desktop app.",
+  ai_gpt_sub: "Uses your ChatGPT Plus or Pro plan. Preview: may not be open to every account yet.", ai_gpt_noplan: "plan use not granted", ai_gpt_phone: "Desktop app only for now",
   ai_gpt_in: "Sign in with ChatGPT", ai_gpt_wait: "Finish signing in in your browser", ai_gpt_ok: "ChatGPT connected",
   ai_gem_sub: "Free, no billing needed. On the free tier Google may use what you send to improve its products.",
   ai_gem_ph: "Paste a Gemini API key", ai_gem_get: "Get a key from Google", ai_gem_paste: "Paste one myself", ai_gem_paste_sub: "Or paste the key here:", ai_gem_wait: "Tap Copy on the key page and come back: Dopa connects it", ai_gem_none: "No Gemini key on the clipboard yet", ai_gem_ok: "Gemini connected",
@@ -1240,12 +1263,12 @@ en: {
     ["t", "Make the selected mail · PR · ticket a task"], ["Enter", "Detail panel / open link"], ["/", "Search"], ["Ctrl+K", "Add a task"],
     ["u · Ctrl+Z", "Undo"], ["1–6", "Today · Plan · Tasks · Calendar · Inbox · PRs"], ["Esc", "Close"], ["?", "This help"]],
   quick: "Dopa · Quick add",
-  nav_lists: "Projects", l_inbox: "Inbox", l_today: "Today", l_next7: "Next 7 days", l_all: "All", l_done: "Completed",
+  nav_lists: "Projects", l_inbox: "Unsorted", l_today: "Due today", l_next7: "Next 7 days", l_all: "All", l_done: "Completed",
   l_new: "New project", l_new_ph: "Project name", l_add_task: "Add task", l_add_sec: "+ Add section", l_sec_ph: "Section name",
   l_empty: "Add a task to get started", l_done_n: "Completed {0}", l_archived: "Archived {0}", l_progress: "{0}/{1} done", l_back: "All lists",
   l_edit: "Rename", l_color: "Colour", l_emoji: "Emoji", l_none: "None", l_archive: "Archive", l_unarchive: "Unarchive", l_delete: "Delete",
   l_show_done: "Show completed", l_hide_done: "Hide completed", l_up: "Move up", l_down: "Move down", l_cancel: "Cancel",
-  l_del_q: "Move its {0} tasks to the inbox and delete?", l_del_yes: "Move and delete", l_made: "Project created", l_renamed: "Renamed",
+  l_del_q: "Move its {0} tasks to Unsorted and delete?", l_del_yes: "Move and delete", l_made: "Project created", l_renamed: "Renamed",
   l_deleted: "Deleted", l_archived_t: "Archived", l_unarchived_t: "Back from the archive", l_moved: "Moved to {0}", l_sec_made: "Section added",
   l_sec_rename: "Rename section", l_sec_delete: "Delete section (tasks stay)", l_proj_chip: "Project", move_proj: "Move to project",
   m_pri: "Priority", m_drop: "Delete", p_none: "None",
@@ -1332,7 +1355,7 @@ ko: {
   plan_sub: "긴급도 순 후보 · 고른 순서대로 {0} 사이 빈 시간에 들어갑니다 (점심 등 {1} 제외)",
   no_cands: "후보 없음", plan_confirm: "계획 확정 ({0}건 · {1})", save_no_time: "시간 배치 없이 저장",
   recalc: "후보 다시 계산",
-  tab_today: "오늘 {0}", tab_upcoming: "다가오는", tab_someday: "언젠가 {0}", tab_snoozed: "미룬 것 {0}", tab_all: "전체",
+  tab_today: "오늘 마감 {0}", tab_upcoming: "다가오는", tab_someday: "언젠가 {0}", tab_snoozed: "미룬 것 {0}", tab_all: "전체",
   none_today: "오늘 할 일 없음. 마감 없는 일은 '전체'에 있습니다", no_upcoming: "다가오는 마감 없음",
   someday_empty: "언젠가 목록이 비어 있음 (할 일의 ⋯ 메뉴에서 보냄)", tasks: "할 일", none: "없음", collected: "수집 항목",
   until: "{0}까지", show_again: "다시 보기", g_over: "지남", g_today: "오늘", g_7: "7일 안", g_later: "그 뒤",
@@ -1394,7 +1417,10 @@ ko: {
   f_start: "▶ 시작", f_start_t: "집중 타이머 시작 (f)", f_left: "{0} 남음", f_done: "끝냈어요", f_stop: "그만", f_more: "+10분",
   f_split: "쪼개기", f_split_ph: "다음 작은 한 걸음…", f_split_add: "넣기", f_up: "시간 됐어요. 어땠어요?",
   f_logged: "집중 {0}분 기록했어요", f_split_ok: "첫 단계를 하위 할 일로 넣었어요", f_busy: "이미 집중 타이머가 돌고 있어요",
-  xp_q: "오늘은 어떤 날이었어요?", xp_sub: "한 일을 보고 Dopa가 골랐어요. 다르면 눌러서 바꿔요", xp_pick: "추천", xp_streak: "마무리 연속 {0}일", xp_up: "레벨 업! Lv {0}", xp_ok: "좋아요",
+  xp_q: "오늘은 어떤 날이었어요?", xp_sub: "한 일을 보고 Dopa가 골랐어요. 다르면 눌러서 바꿔요", xp_pick: "추천", xp_streak: "마무리 연속 {0}일", xp_up: "레벨 업! Lv {0}", xp_ok: "좋아요", hx_hint: "숫자는 급한 정도예요. 누르면 이유가 보여요.", hx_ok: "알겠어요", od_days: "{0}일 지남", xp_rec: "오늘 기록: {0}", xp_rec_sub: "다른 걸 고르고 다시 기록하면 바뀌어요", xp_sub2: "Dopa 추천: {0}", xp_next_stage: "{0}까지 {1}레벨", xp_grew: "자랐어요! 이제 {0}",
+  stage_0: "알", stage_1: "새싹", stage_2: "잎", stage_3: "꽃", stage_4: "꽃왕관",
+  pr_q: "내일 첫 번째로 할 것", pr_sub: "아침에 오늘 화면 맨 위에 둘게요. 끝내면 +{0} XP", pr_none: "내일 정할게요", pr_hero: "어제의 내가 고른 일 · 끝내면 +{0} XP", pr_kept: "약속 지켰어요! +{0} XP",
+  goal_wrap: "Lv {0}까지 {1} XP · 오늘 마무리만 하면 돼요", goal_tasks: "Lv {0}까지 {1} XP · 할 일 {2}개 + 마무리면 돼요", goal_far: "Lv {0}까지 {1} XP",
   day_fire: "불꽃 데이", day_steady: "꾸준한 날", day_step: "한 걸음", day_rest: "쉰 날", day_tough: "버틴 날",
   pc_act: "AI와 계획하기", pc_kick: "내 노트를 보고 다음에 할 만한 작업을 제안해줘", pc_ph: "목표, 마감, 바꿀 점… (Enter로 보내기)", pc_send: "보내기",
   pc_new: "새 대화", pc_notes: "AI에 보낸 노트 {0}개", pc_notes_auto: "프로젝트 이름으로 자동으로 찾았어요", pc_notes_custom: "직접 고른 목록", pc_notes_edit: "목록 고치기",
@@ -1405,14 +1431,14 @@ ko: {
   cap_sub: "할 일로 나누고 프로젝트·마감도 알아서 골라요. 넣기 전에 확인할 수 있어요.",
   cap_title: "이렇게 넣을까요?", cap_local: "AI 연결이 없어서 줄·쉼표 기준으로 나눴어요", cap_local_err: "AI가 답하지 않아 줄·쉼표 기준으로 나눴어요: {0}",
   cap_add: "{0}개 넣기", cap_back: "다시 적기", cap_added: "{0}개 넣었어요", cap_due: "마감", cap_keep: "이것 넣기",
-  today_more: "나머지 {0}개", l_next: "다음", l_no_next: "다음 할 일 없음 · 추가하기", nav_more: "더보기", g_more: "더보기", nav_hidden: "숨긴 메뉴 {0}개 · 설정에서 관리", nav_sec: "메뉴", nav_sec_sub: "자동: {0}일 동안 안 연 메뉴는 숨겨요", nav_auto: "자동", nav_show: "보이기", nav_hide: "숨기기", nav_auto_on: "지금 보임", nav_auto_off: "지금 숨김", nav_edit: "메뉴 편집", nav_edit_sub: "메뉴마다 보이기·숨기기 · 지금 {0}개 숨김",
+  today_more: "나머지 {0}개", l_next: "다음", l_no_next: "다음 할 일 없음 · 추가하기", nav_more: "더보기", g_more: "더보기", nav_hidden: "숨긴 메뉴 {0}개 · 설정에서 관리", nav_sec: "메뉴", nav_sec_sub: "{0}일 동안 안 연 메뉴는 알아서 숨겨요", nav_auto: "자동", nav_show: "보이기", nav_hide: "숨기기", nav_auto_on: "지금 보임", nav_auto_off: "지금 숨김", nav_auto_t: "안 쓰는 메뉴 자동 숨김", nav_autohid: "{0}일 동안 안 써서 숨겼어요", nav_edit: "메뉴 편집", nav_edit_sub: "메뉴마다 보이기·숨기기 · 지금 {0}개 숨김",
   bd_act: "잘게 쪼개기", bd_loading: "쪼개는 중…", bd_wait: "PC에서 쪼개는 중…", bd_wait_sub: "PC의 Dopa가 켜져 있어야 해요",
   bd_wait_close: "닫아도 돼요. 결과가 오면 알려 드릴게요.", bd_q: "먼저 몇 가지만 물어볼게요", bd_own: "직접 적기",
   bd_skip: "건너뛰기", bd_next: "다음", bd_steps: "이렇게 쪼개 봤어요", bd_add: "{0}개 추가", bd_added: "단계 {0}개 추가했어요",
   bd_ready: "쪼갠 결과가 왔어요: {0}", bd_see: "보기", bd_view: "쪼갠 결과 보기", bd_drop: "버리기", bd_retry: "다시 해 보기", bd_up: "위로", bd_dn: "아래로",
   bd_keep: "이 단계 넣기", bd_set: "설정 열기", bd_by: "{0}",
   ai_sec: "AI", ai_using: "사용 중", ai_use: "이걸로 쓰기", ai_preview: "미리보기", ai_disconnect: "연결 해제", ai_connect: "연결",
-  ai_gpt_sub: "ChatGPT Plus 이상 요금제로 써요. 미리보기라 아직 모든 계정에 열려 있지 않을 수 있어요.", ai_gpt_noplan: "요금제 사용 권한 없음", ai_gpt_phone: "폰에서는 아직 안 돼요. OpenAI가 폰 앱은 따로 등록한 앱만 로그인을 허용해요. 폰에서는 Gemini를, ChatGPT는 PC 앱에서 써 주세요.",
+  ai_gpt_sub: "ChatGPT Plus 이상 요금제로 써요. 미리보기라 아직 모든 계정에 열려 있지 않을 수 있어요.", ai_gpt_noplan: "요금제 사용 권한 없음", ai_gpt_phone: "지금은 PC 앱에서만 돼요",
   ai_gpt_in: "ChatGPT로 로그인", ai_gpt_wait: "브라우저에서 로그인을 마치세요", ai_gpt_ok: "ChatGPT 연결됨",
   ai_gem_sub: "무료, 결제 정보 필요 없음. 무료 등급에서는 Google이 보낸 내용을 제품 개선에 쓸 수 있어요.",
   ai_gem_ph: "Gemini API 키 붙여넣기", ai_gem_get: "Google에서 키 받기", ai_gem_paste: "직접 붙여넣기", ai_gem_paste_sub: "또는 받은 키를 여기에 붙여넣기:", ai_gem_wait: "키 화면에서 복사를 누르고 돌아오면 자동으로 연결돼요", ai_gem_none: "아직 복사된 Gemini 키가 없어요", ai_gem_ok: "Gemini 연결됨",
@@ -1461,12 +1487,12 @@ ko: {
     ["t", "선택한 메일·PR·티켓을 할 일로"], ["Enter", "상세 패널 / 링크 열기"], ["/", "검색"], ["Ctrl+K", "할 일 추가"],
     ["u · Ctrl+Z", "되돌리기"], ["1~6", "오늘 · 계획 · 할 일 · 캘린더 · 받은 일 · PR"], ["Esc", "닫기"], ["?", "이 도움말"]],
   quick: "Dopa · 빠른 추가",
-  nav_lists: "프로젝트", l_inbox: "받은 일함", l_today: "오늘", l_next7: "다음 7일", l_all: "전체", l_done: "완료",
+  nav_lists: "프로젝트", l_inbox: "미분류", l_today: "오늘 마감", l_next7: "다음 7일", l_all: "전체", l_done: "완료",
   l_new: "새 프로젝트", l_new_ph: "프로젝트 이름", l_add_task: "할 일 추가", l_add_sec: "+ 섹션 추가", l_sec_ph: "섹션 이름",
   l_empty: "할 일을 추가해 보세요", l_done_n: "완료 {0}", l_archived: "보관됨 {0}", l_progress: "{0}/{1} 완료", l_back: "전체 목록",
   l_edit: "이름 바꾸기", l_color: "색", l_emoji: "이모지", l_none: "없음", l_archive: "보관", l_unarchive: "보관 해제", l_delete: "삭제",
   l_show_done: "완료 표시", l_hide_done: "완료 숨기기", l_up: "위로", l_down: "아래로", l_cancel: "취소",
-  l_del_q: "할 일 {0}개를 받은 일함으로 옮기고 삭제할까요?", l_del_yes: "옮기고 삭제", l_made: "프로젝트를 만들었어요", l_renamed: "이름을 바꿨어요",
+  l_del_q: "할 일 {0}개를 미분류로 옮기고 삭제할까요?", l_del_yes: "옮기고 삭제", l_made: "프로젝트를 만들었어요", l_renamed: "이름을 바꿨어요",
   l_deleted: "삭제했어요", l_archived_t: "보관했어요", l_unarchived_t: "보관을 풀었어요", l_moved: "{0}(으)로 옮겼어요", l_sec_made: "섹션을 추가했어요",
   l_sec_rename: "섹션 이름 바꾸기", l_sec_delete: "섹션 삭제 (할 일은 남음)", l_proj_chip: "프로젝트", move_proj: "프로젝트로 이동",
   m_pri: "우선순위", m_drop: "삭제", p_none: "없음",
@@ -1548,6 +1574,7 @@ const md = s => s ? `${+s.slice(5,7)}/${+s.slice(8,10)}` : "";
 function dday(due) { const n = Math.round((d0(due) - today()) / 864e5);
   if (LANG === "ko") return n === 0 ? "D-day" : n > 0 ? `D-${n}` : `D+${-n}`;
   return n === 0 ? tx("dd_today") : n > 0 ? tx("dd_in", n) : tx("dd_late", -n); }
+const odMark = t => { const n = t && t.due ? Math.round((today() - d0(t.due)) / 864e5) : 0; return n > 0 ? `<span class="odm">${esc(tx("od_days", n))}</span>` : ""; };  // the late row says it, not a red badge
 function ddTag(due) { if (!due) return ""; const n = Math.round((d0(due) - today()) / 864e5);
   return `<span class="tag ${n < 0 ? "red" : n <= 1 ? "sun" : ""}">${dday(due)} · ${md(due)}</span>`; }
 function ago(ts) { if (!ts) return ""; const s = (Date.now() - new Date(ts)) / 1e3;
@@ -1627,7 +1654,7 @@ function navShown(k, c) {
   const st = (UI.navhide || {})[k];
   if (st) return st === "show";
   if (c && c[k] && ["inbox", "waiting", "pr", "jira", "sugg"].includes(k)) return true;
-  return daysSince(UI.navsince) < NAV_DAYS || daysSince((UI.navseen || {})[k]) < NAV_DAYS;
+  return UI.navauto === false || daysSince(UI.navsince) < NAV_DAYS || daysSince((UI.navseen || {})[k]) < NAV_DAYS;
 }
 function navSeen() {  // one write a day per page at most
   if (!V || !V.today) return;
@@ -1644,13 +1671,17 @@ function counts() {
           running: open("running").length, projects: open("projects").length, sugg: V.suggestions.length,
           review: V.review_due ? "!" : ""};
 }
+// digits open the menu's entries in the order they are shown (settings excluded)
+const navKeys = () => { const c = counts(); return leaves().filter(n => n[0] !== "settings" && navShown(n[0], c)).slice(0, 9); };
 const overdueN = () => visibleTodos().filter(t => t.due && d0(t.due) < today()).length;
 const UI = {theme: "", cal: "week", folded: [], tmore: false, navmore: false};
 function renderNav() {
   const c = counts();
   const od = overdueN();
+  const nk = navKeys().map(n => n[0]);
   const leaf = ([k, label, ico_], child) => `<button data-p="${k}" class="${page === k ? "on" : ""}${child ? "" : " top"}">${ico(ico_)}${tx(label)}` +
-    (c[k] ? `<b class="${k === "today" && od ? "hot" : ""}"${k === "today" && od ? ` title="${tx("badge_over", od)}"` : ""}>${c[k]}</b>` : "") + "</button>";
+    (c[k] ? `<b${k === "today" && od ? ` aria-label="${esc(tx("badge_over", od))}"` : ""}>${c[k]}</b>` : "") +
+    (nk.includes(k) && !V.mobile ? `<kbd class="nk" aria-hidden="true">${nk.indexOf(k) + 1}</kbd>` : "") + "</button>";
   let hid = 0;
   const ok = k => { if (k[3] && !k[3]()) return false; if (navShown(k[0], c)) return true; hid++; return false; };
   $("#nav").innerHTML = NAV.map(n => {
@@ -1668,7 +1699,8 @@ function renderNav() {
 function renderSub() {
   const c = counts(), vis = n => (!n[3] || n[3]()) && navShown(n[0], c), sn = $("#subnav");
   const g = NAV.find(n => Array.isArray(n[1]) && (n[1].some(k => k[0] === page) || NAV.some(m => m[0] === page && m[4] === n[0])));
-  const kids = g ? [...g[1], ...NAV.filter(m => m[4] === g[0])].filter(vis) : [];
+  const ROUT = ["plan", "shutdown", "review"];  // in "more": the day's routines and the tools are two rows, not one long strip
+  const kids = g ? [...g[1], ...NAV.filter(m => m[4] === g[0])].filter(vis).filter(k => g[0] !== "g_more" || ROUT.includes(k[0]) === ROUT.includes(page)) : [];
   sn.hidden = kids.length < 2;
   if (sn.hidden) return void (sn.innerHTML = "");
   sn.innerHTML = `<div class="sseg" role="group" aria-label="${esc(tx(g[0]))}">` + kids.map(k =>
@@ -1810,6 +1842,7 @@ function scoreParts(c) {
 }
 function scoreSheet(ref) {
   const c = HX[ref]; if (!c) return;
+  if (!UI.hexseen) saveUI({hexseen: 1});
   const parts = scoreParts(c), it = c.kind === "item" && V.items.find(i => i.id === c.ref), R = tx("score_rules");
   const rule = !it ? "" : it.source === "github" ? R[(it.meta || {}).role === "review" ? 3 : 4] : ["gmail", "slack", "jira"].includes(it.source) ? R[4] : "";
   const rows = parts ? parts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>+${Math.round(v * 10) / 10}</td></tr>`).join("")
@@ -1824,15 +1857,15 @@ function scoreSheet(ref) {
   h.onclick = e => { if (e.target.closest("[data-allrules]")) { h.remove(); return showHelp(); } if (e.target === h || e.target.closest(".ib")) h.remove(); };
   document.body.appendChild(h); h.querySelector(".ib").focus();
 }
-function nowCard(c) {  // the one thing: the top of the urgency list, shown large; first stop for j/k
+function nowCard(c, lbl = "") {  // the one thing: the top of the urgency list, shown large; first stop for j/k
   const td = c.kind === "todo" && V.todos.find(t => t.id === c.ref), it = c.kind === "item" && V.items.find(i => i.id === c.ref), id = esc(c.ref), b = [];
   if (!FOC) b.push(`<button class="btn sm primary" data-focus="${id}" title="${tx("f_start_t")}">${tx("f_start")}</button>`);
   if (td) b.push(`<button class="btn sm" data-done="${id}">${tx("mark_done")}</button>`, `<button class="btn sm ghost" data-tmenu="${id}">${tx("snooze")}</button>`);
   if (it && ["gmail", "slack", "projects"].includes(it.source)) b.push(`<button class="btn sm" data-dismiss="${id}" title="${tx("hide_tip")}">${tx("hide")}</button>`, laterBtn(c.ref));
   if (it) b.push(`<button class="btn sm ghost" data-imenu="${id}">${tx("snooze")}</button>`);
   if (safeUrl(c.url)) b.push(`<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${tx("open_it")}</a>`);
-  return `<div class="now"${td ? ` data-todo="${id}"` : it ? ` data-item="${id}"` : ""}>${hexScore(c)}<div class="nt"><div class="lbl">${tx("start_here")}</div><div class="tt">${esc(wl(c.title))}</div>
-    <div class="why">${esc(c.why.join(" · "))}</div></div><div class="na">${b.join("")}</div></div>`;
+  return `<div class="now"${td ? ` data-todo="${id}"` : it ? ` data-item="${id}"` : ""}>${hexScore(c)}<div class="nt"><div class="lbl">${lbl ? `<span class="prtag">${esc(lbl)}</span>` : tx("start_here")}</div><div class="tt">${esc(wl(c.title))}</div>
+    ${c.why.length ? `<div class="why">${esc(c.why.join(" · "))}</div>` : ""}</div><div class="na">${b.join("")}</div></div>`;
 }
 const SRC_ICO = {gmail: "i-mail", slack: "i-chat", github: "i-pr", jira: "i-ticket", projects: "i-folder", calendar: "i-cal", running: "i-run"};
 function topRow(c) {
@@ -1842,7 +1875,7 @@ function topRow(c) {
     : si ? `<span class="cbsp" role="img" aria-label="${esc(SRC()[it.source] || it.source)}">${ico(si)}</span>` : `<span class="cbsp"></span>`;
   const acts = it ? snoozeBtn(it, true) : td ? `<span class="acts ic">${ib("clock", "snooze_due_e", `data-tmenu="${esc(c.ref)}"`, "", "act_snooze")}</span>` : "";
   return `<div class="row"${attr}>${box}${hexScore(c)}
-    <span class="t">${link(c.title, c.url)}</span>
+    <span class="t">${link(c.title, c.url)}</span>${odMark(td)}
     <span class="m">${esc(c.why.join(" · "))}</span>${acts}</div>`;
 }
 const listOf = (rows, empty) => `<div class="list">${rows.length ? rows.join("") : `<div class="empty">${empty}</div>`}</div>`;
@@ -1893,9 +1926,18 @@ function sdSummary() {  // the wrap-up button says what it will do before it doe
 let planMore = false, planDraftDay = null;
 const SDN = day => "dopa-sdnote-" + day;  // the wrap-up reflection draft, kept on this PC until written
 // ---- day types + XP (wrap-up): the buddy acts out the day ----
-let SDT = null;  // the day type the person picked on the wrap-up page (null = Dopa's suggestion)
+let SDT = null, SDP, PRC = null;  // SDT: day type picked; SDP: tomorrow's first task picked (undefined = default, "" = none); PRC: what will be sent
 const DAY_KINDS = ["fire", "steady", "step", "rest", "tough"];
-function buddy(kind, size = 72) {
+const STAGE_AT = [1, 3, 5, 8, 12];  // xp.STAGES: the level each buddy look starts at
+const stageOf = lv => STAGE_AT.slice(1).filter(s => lv >= s).length;
+const petals = (cx, cy, r, ry, col) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${cx}" cy="${cy - ry}" rx="${r}" ry="${ry}" fill="${col}" transform="rotate(${a} ${cx} ${cy})"/>`).join("") +
+  `<circle cx="${cx}" cy="${cy}" r="${r * .9}" fill="#ffcf55" stroke="#f2b632" stroke-width="1.4"/>`;
+const STAGE_TOP = ["",
+  '<path d="M60 22V9" stroke="#2e7d4f" stroke-width="3.4" stroke-linecap="round"/><path d="M60 13c-8-1-12-6-12-10 6 0 11 4 12 10z" fill="#5cc98a"/>',
+  '<path d="M60 22V6" stroke="#2e7d4f" stroke-width="3.6" stroke-linecap="round"/><path d="M60 14c-11-1-17-8-17-13 9 0 16 5 17 13z" fill="#5cc98a"/><path d="M60 11c10-1 15-7 15-11-8 0-14 4-15 11z" fill="#2e9a60"/>',
+  '<path d="M60 22V8" stroke="#2e7d4f" stroke-width="3.6" stroke-linecap="round"/><path d="M60 18c-9-1-13-6-13-10 7 0 12 4 13 10z" fill="#5cc98a"/>' + petals(60, 4, 5, 7, "#ff8fab"),
+  '<path d="M30 20q30-12 60 0" stroke="#2e9a60" stroke-width="3" fill="none"/>' + petals(32, 14, 4.2, 6, "#ffb3c6") + petals(60, 2, 5, 7, "#ff8fab") + petals(88, 14, 4.2, 6, "#ffb3c6")];
+function buddy(kind, size = 72, stage = 0) {
   const eyes = '<ellipse cx="48" cy="52" rx="5.5" ry="7" fill="#1f2430"/><ellipse cx="72" cy="52" rx="5.5" ry="7" fill="#1f2430"/><circle cx="50" cy="49" r="2" fill="#fff"/><circle cx="74" cy="49" r="2" fill="#fff"/>';
   const face = {fire: '<path d="M42 52q6-7 12 0M66 52q6-7 12 0" stroke="#1f2430" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M50 64q10 12 20 0Z" fill="#1f2430"/>',
     steady: eyes + '<path d="M53 66q7 7 14 0" stroke="#1f2430" stroke-width="3.4" fill="none" stroke-linecap="round"/>',
@@ -1907,36 +1949,67 @@ function buddy(kind, size = 72) {
     step: '<g class="sr"><path d="M60 22V8" stroke="#2e9a60" stroke-width="3.4" stroke-linecap="round"/><path d="M60 12c-8-1-12-6-12-10 6 0 11 4 12 10z" fill="#5cc98a"/><path d="M60 10c7-1 11-6 11-9-6 0-10 3-11 9z" fill="#2e9a60"/></g>',
     rest: '<g class="zz" font-family="system-ui" font-weight="800" fill="#8b8ba0"><text x="88" y="30" font-size="16">z</text><text x="98" y="16" font-size="12">z</text><text x="106" y="6" font-size="9">z</text></g>',
     tough: '<g class="sw"><path d="M90 30c0 0-6 8-6 12a6 6 0 0012 0c0-4-6-12-6-12z" fill="#7cc4ff"/></g><g class="fist"><circle cx="20" cy="40" r="9" fill="#4a5468"/></g>'}[kind];
-  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true" class="bud a-${kind}"><g class="bd"><path d="M38 60L49 41H71L82 60L71 79H49Z" fill="#ffcf55" stroke="#ffcf55" stroke-width="40" stroke-linejoin="round"/>` +
-    `<ellipse cx="34" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity=".75"/><ellipse cx="86" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity=".75"/>${face}</g>${extra}</svg>`;
+  const glow = stage >= 3 ? `<circle cx="60" cy="60" r="56" fill="#ffcf55" opacity="${stage > 3 ? .24 : .15}"/>` : "";
+  return `<svg viewBox="0 -10 120 132" width="${size}" height="${size}" aria-hidden="true" class="bud a-${kind}">${glow}<g class="bd"><path d="M38 60L49 41H71L82 60L71 79H49Z" fill="#ffcf55" stroke="#ffcf55" stroke-width="40" stroke-linejoin="round"/>` +
+    `<ellipse cx="34" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity="${stage >= 2 ? .95 : .75}"/><ellipse cx="86" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity="${stage >= 2 ? .95 : .75}"/>${face}${STAGE_TOP[stage] || ""}</g>` +
+    `${stage && kind === "step" ? "" : extra}</svg>`;
 }
-const xpBar = X => `<div class="xpbar"><div class="xph"><b>Lv ${X.level}</b><span class="note">${X.into} / ${X.need} XP</span>${X.streak ? `<span class="xps">${esc(tx("xp_streak", X.streak))}</span>` : ""}</div>` +
+const xpBar = X => `<div class="xpbar"><div class="xph"><b>Lv ${X.level}</b><span class="note">${X.into} / ${X.need} XP</span>` +
+  `${X.next_stage ? `<span class="note">· ${esc(tx("xp_next_stage", tx("stage_" + (stageOf(X.next_stage))), X.next_stage - X.level))}</span>` : ""}` +
+  `${X.streak ? `<span class="xps">${esc(tx("xp_streak", X.streak))}</span>` : ""}</div>` +
   `<div class="xpt" role="progressbar" aria-valuemin="0" aria-valuemax="${X.need}" aria-valuenow="${X.into}" aria-label="Lv ${X.level}"><i style="width:${Math.round(100 * X.into / X.need)}%"></i></div></div>`;
+const focusMin = () => (V.focus_today || []).reduce((a, x) => a + (x.min || 0), 0);
 function dayPicker() {
   const X = SD.xp; if (!X) return "";
-  const cur = SDT || (X.today && X.today.type) || X.suggest;
-  return `<div class="daypick"><div class="dph"><b>${tx("xp_q")}</b><span class="note">${tx("xp_sub")}</span></div><div class="dpg" role="radiogroup" aria-label="${esc(tx("xp_q"))}">` +
-    DAY_KINDS.map(k => `<button role="radio" aria-checked="${cur === k}" class="dpk${cur === k ? " on" : ""}" data-daytype="${k}">${buddy(k, 64)}<b>${tx("day_" + k)}</b>` +
-      `<span class="note">+${X.types[k]} XP${k === X.suggest ? ` · ${tx("xp_pick")}` : ""}</span></button>`).join("") + `</div>${xpBar(X)}</div>`;
+  const rec = X.today && X.today.type, cur = SDT || rec || X.suggest, doneN = SD.done_todos.length + SD.done_items.length, fm = focusMin();
+  const ev = [tx("done_n", doneN), fm ? tx("focus_today", fm) : "", SD.plan.length ? tx("plan_n", `${SD.plan.filter(e => e.done).length}/${SD.plan.length}`) : ""].filter(Boolean).join(" · ");
+  const head = rec ? `<b>${esc(tx("xp_rec", tx("day_" + rec)))}</b><span class="note">${tx("xp_rec_sub")}</span>`
+    : `<b>${tx("xp_q")}</b><span class="note">${esc(ev)} → ${esc(tx("xp_sub2", tx("day_" + X.suggest)))}</span>`;
+  return `<div class="daypick"><div class="dph">${head}</div><div class="dpg" role="radiogroup" aria-label="${esc(tx("xp_q"))}">` +
+    DAY_KINDS.map(k => `<button role="radio" aria-checked="${cur === k}" tabindex="${cur === k ? 0 : -1}" class="dpk${cur === k ? " on" : ""}" data-daytype="${k}">` +
+      `${k === X.suggest ? `<i class="rec">${tx("xp_pick")}</i>` : ""}${buddy(k, 64, X.stage || 0)}<b>${tx("day_" + k)}</b><span class="note">+${X.types[k]} XP</span></button>`).join("") +
+    `</div>${xpBar(X)}</div>`;
 }
-function xpReward(r) {  // after the wrap-up: the day's buddy, the points flying up, the bar filling
+function promisePick(left) {  // the wrap-up's last question: what tomorrow starts with
+  const X = SD.xp; if (!X) return "";
+  const ids = new Set(), c = [];
+  for (const e of [...left.filter(e => e.k === "todo").map(e => ({id: e.ref || e.id, title: e.title})), ...visibleTodos().filter(t => !t.park).map(t => ({id: t.id, title: t.title}))])
+    if (!ids.has(e.id) && c.length < 4) { ids.add(e.id); c.push(e); }
+  if (!c.length) { PRC = null; return ""; }
+  const cur = SDP !== undefined ? SDP : X.promise && ids.has(X.promise.id) ? X.promise.id : c[0].id;
+  PRC = c.find(x => x.id === cur) || null;
+  return `<div class="prpick"><div class="dph"><b>${tx("pr_q")}</b><span class="note">${esc(tx("pr_sub", X.promise_bonus || 10))}</span></div>` +
+    `<div class="prg" role="radiogroup" aria-label="${esc(tx("pr_q"))}">` +
+    [...c, {id: "", title: tx("pr_none")}].map(x => `<button role="radio" aria-checked="${cur === x.id}" tabindex="${cur === x.id ? 0 : -1}" class="prk${cur === x.id ? " on" : ""}${x.id ? "" : " none"}" data-promise="${esc(x.id)}"><span class="dot"></span><span class="t">${esc(wl(x.title))}</span></button>`).join("") +
+    `</div></div>`;
+}
+function xpReward(r) {  // after the wrap-up: the day's buddy, the points, the bar filling; a new look once per stage
   const X = r.xp; if (!X) return;
-  const before = SD && SD.xp, up = before && X.level > before.level;
+  const before = SD && SD.xp, up = before && X.level > before.level, grew = before && X.stage > (before.stage || 0);
+  const back = document.activeElement;
   const h = document.createElement("div"); h.className = "help"; h.id = "xpwin"; h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.tabIndex = -1;
-  h.setAttribute("aria-label", tx("day_" + X.type));
-  h.innerHTML = `<div class="helpbox xpbox">${buddy(X.type, 132)}<h2>${tx("day_" + X.type)}</h2><div class="xpgain" aria-live="polite">+${X.gained} XP</div>` +
+  h.setAttribute("aria-label", tx(grew ? "xp_grew" : "day_" + X.type));
+  h.innerHTML = `<div class="helpbox xpbox"><div class="${grew ? "grown" : ""}">${buddy(X.type, 132, X.stage || 0)}</div>` +
+    `<h2>${esc(grew ? tx("xp_grew", tx("stage_" + X.stage)) : tx("day_" + X.type))}</h2><div class="xpgain" aria-live="polite">+${X.gained} XP</div>` +
     (up ? `<div class="xpup">${esc(tx("xp_up", X.level))}</div>` : "") + xpBar(X) +
     `<button class="btn primary" data-xpok="1">${tx("xp_ok")}</button></div>`;
-  h.onclick = e => { if (e.target === h || e.target.closest("[data-xpok]")) h.remove(); };
+  const close = () => { h.remove(); const t = back && back.isConnected ? back : $("#sdbtn") || $("#view h2"); if (t) { if (!t.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1; t.focus(); } };
+  h.onclick = e => { if (e.target === h || e.target.closest("[data-xpok]")) close(); };
+  h.onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
   document.body.appendChild(h); h.querySelector("[data-xpok]").focus();
   const bar = h.querySelector(".xpt i"); if (bar) bar.style.width = (before && !up ? Math.round(100 * before.into / before.need) : 0) + "%";  // fills from where it was
   requestAnimationFrame(() => setTimeout(() => { const i = h.querySelector(".xpt i"); if (i) i.style.width = Math.round(100 * X.into / X.need) + "%"; }, 350));
 }
 function praise(doneN) {  // kind words for the day, from what actually happened
-  const fm = (V.focus_today || []).reduce((a, x) => a + (x.min || 0), 0), ex = tx("praise_extra");
+  const fm = focusMin(), ex = tx("praise_extra");
   const main = doneN >= 5 ? tx("praise_many", doneN) : doneN ? tx("praise_some", doneN) : fm ? tx("praise_focus", fm) : tx("praise_zero");
   const k = [...V.today].reduce((a, c) => a + c.charCodeAt(0), 0) % ex.length;  // one line per day, not a new one per redraw
-  return `<div class="praise"><img src="/icon.svg" alt=""><div><b>${esc(main)}</b><div class="note">${esc(ex[k])}${fm && doneN ? " · " + esc(tx("focus_today", fm)) : ""}</div></div></div>`;
+  return `<div class="praise">${buddy("steady", 56, (SD && SD.xp && SD.xp.stage) || 0)}<div><b>${esc(main)}</b><div class="note">${esc(ex[k])}${fm && doneN ? " · " + esc(tx("focus_today", fm)) : ""}</div></div></div>`;
+}
+function goalLine() {  // today: how far the next level is, in things doable today
+  const X = V.xp; if (!X) return "";
+  const rem = X.need - X.into, msg = X.goal === 0 ? tx("goal_wrap", X.level + 1, rem) : X.goal ? tx("goal_tasks", X.level + 1, rem, X.goal) : tx("goal_far", X.level + 1, rem);
+  return `<div class="goal">${buddy("steady", 30, X.stage || 0)}<div class="grow"><div>${esc(msg)}</div><div class="xpt"><i style="width:${Math.round(100 * X.into / X.need)}%"></i></div></div></div>`;
 }
 const parkRows = ts => ts.map(t => `<div class="row" data-todo="${esc(t.id)}"><span class="t">${esc(wl(t.title))}</span><span class="parkacts">
   <button class="btn sm" data-unpark="${esc(t.id)}">${tx("park_task")}</button><button class="btn sm ghost" data-psome="${esc(t.id)}">${tx("park_someday")}</button>
@@ -2081,7 +2154,7 @@ const PAGES = {
     const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
     const saved = SET.lang_saved || LANG;
     if (SETV === "menu") return `<div class="set${V.mobile ? " ms" : ""}"><div class="lhead"><button class="ib lback" data-setv="" aria-label="${esc(tx("l_back"))}" title="${esc(tx("l_back"))}">‹</button><h1 class="ltitle">${tx("nav_edit")}</h1></div>` +
-      `<p class="note" style="margin:0 4px 12px">${tx("nav_sec_sub", NAV_DAYS)}</p><div class="list">${navSettings().join("")}</div></div>`;
+      `<div class="list">${tog("navauto", UI.navauto !== false, tx("nav_auto_t"), tx("nav_sec_sub", NAV_DAYS))}</div><div class="list" style="margin-top:12px">${navSettings().join("")}</div></div>`;
     const nHid = leaves().filter(n => !NAV_CORE.has(n[0]) && !navShown(n[0], counts())).length;
     const navRow = `<button class="row ms-nav navedit" data-setv="menu"><span class="t"><b>${tx("nav_edit")}</b><span class="note">${tx("nav_edit_sub", nHid)}</span></span><i class="ms-ext">›</i></button>`;
     const navS = `<div id="navset">` + msGroup(tx("nav_sec"), `<div class="list">${navRow}</div>`) + `</div>`;
@@ -2110,6 +2183,8 @@ const PAGES = {
     const t0 = today(), ev = eventsOn(t0);
     // the hero stays put until it is acted on or the page is left: a later, higher score must not swap it under the thumb
     let h0 = heroPin && heroPin.mode === V.mode && V.top.find(c => c.ref === heroPin.ref) || V.top[0];
+    const pr = V.promise && !V.promise.kept && V.todos.find(t => t.id === V.promise.id);  // yesterday's pick comes before the score order
+    if (pr) h0 = V.top.find(c => c.ref === pr.id) || {kind: "todo", ref: pr.id, title: pr.title, score: 0, why: [], url: null};
     if (h0 && !document.body.classList.contains("loading")) heroPin = {ref: h0.ref, mode: V.mode};
     const top = h0 ? [h0, ...V.top.filter(c => c !== h0)].slice(0, 5) : [], shown = new Set(top.map(c => c.ref));
     const timing = FOC && !FOC.brk && h0 && FOC.ref === h0.ref;  // the timer bar is this task's card: no second one
@@ -2134,7 +2209,8 @@ const PAGES = {
       ((on("gmail") || on("slack")) && replies.length ? sec(tx("replies5"), listOf(replies.map(i => itemRow(i, {dismiss: true})), "")) : "");
     const nMore = (V.plan.length ? 1 : 0) + rest.length + dueRest.length + replies.length;
     const fold = more ? `<details class="tmore"${UI.tmore ? " open" : ""}><summary>${tx("today_more", nMore)}</summary>${V.review_due ? "" : banner}${more}</details>` : "";
-    return connect + hero + (top.length && !timing ? nowCard(top[0]) : "") + (V.review_due ? banner : "") +
+    const hxHint = top.length && !timing && !UI.hexseen ? `<p class="hxhint"><span>${tx("hx_hint")}</span><button class="btn sm ghost" data-hexok="1">${tx("hx_ok")}</button></p>` : "";
+    return connect + hero + goalLine() + (top.length && !timing ? nowCard(top[0], pr ? tx("pr_hero", 10) : "") : "") + hxHint + (V.review_due ? banner : "") +
       (next.length ? sec(tx("then"), listOf(next.map(topRow), "")) : top.length ? "" : sec(tx("do_now"), listOf([], tx("nothing_urgent")))) +
       (on("calendar") && ev.length ? sec(tx("today_events"), `<div class="tl">${ev.map(e => {
         const nowOn = !e.all_day && new Date(e.start) <= new Date() && new Date() < new Date(e.end);
@@ -2296,15 +2372,16 @@ const PAGES = {
     const left = [...SD.left.map(e => ({...e, k: e.kind})), ...SD.overdue.map(t => ({...t, ref: t.id, k: "todo", why: tx("due_md", md(t.due))}))];
     const doneN = SD.done_todos.length + SD.done_items.length;
     // what is left comes first: it is the part that needs a decision
-    const closed = SDdone && SDdone.day === SD.day ? `<div class="closed"><img src="/icon.svg" alt=""><div class="grow"><b>${tx("day_closed")}</b>
+    const closed = SDdone && SDdone.day === SD.day ? `<div class="closed">${buddy((SD.xp && SD.xp.today && SD.xp.today.type) || "steady", 48, (SD.xp && SD.xp.stage) || 0)}<div class="grow"><b>${tx("day_closed")}</b>
       <div class="note">${esc(tx("day_closed_sub", SDdone.note || dailyDir()))}</div></div><button class="btn sm ghost" data-go="today">${tx("back_today")}</button></div>` : "";
     const parked = V.todos.filter(t => t.park);
-    return sec(`${ico("i-moon")}${tx("wrapup")} <span class="note">${md(SD.day)}</span>`, (closed || praise(doneN)) + dayPicker() +
+    return sec(`${ico("i-moon")}${tx("wrapup")} <span class="note">${md(SD.day)}</span>`, (closed || praise(doneN)) +
       `<div class="grid2"><div>` +
       sec(`${tx("left_n", left.length)} <span class="note">${tx("left_sub")}</span>`, listOf(left.map(e => `<div class="row"><span class="t">${esc(wl(e.title))} ${e.why ? `<span class="m">· ${esc(e.why)}</span>` : ""}</span>${moveSel(e, e.k)}</div>`), tx("none_left"))) +
       (parked.length ? sec(`${tx("park_title", parked.length)} <span class="note">${tx("park_sub")}</span>`, listOf(parkRows(parked), "")) : "") +
       `<div class="reflect"><label for="sdnote"><b>${tx("reflect")}</b> <span class="note">${tx("reflect_saved")}</span></label>
         <textarea id="sdnote" rows="3" placeholder="${esc(tx("reflect_ph"))}">${esc(localStorage.getItem(SDN(SD.day)) || "")}</textarea></div>` +
+      promisePick(left) + dayPicker() +  // decide after seeing the day: what is left, notes, then tomorrow and the day's type
       `<div class="planbar"><button class="btn primary" data-shutdown="1" id="sdbtn">${tx("shutdown_btn")}</button><span class="note" id="sdsum"></span></div>` +
       `</div><div>` +
       sec(tx("done_n", doneN), listOf([...SD.done_todos.map(t => `<div class="row done"><span class="t">${esc(wl(t.title))}</span></div>`),
@@ -2562,9 +2639,10 @@ function mobileSec() {
       ? `<div class="row ms-confirm"><span class="t"><b>${tx("m_out_q")}</b><span class="note">${esc(tx("m_out_sub", M.repo))}</span><span class="ms-acts"><button class="btn ghost sm" data-mout="">${tx("m_cancel")}</button><button class="btn sm ms-danger-btn" data-mlogout="1">${tx("m_out")}</button></span></span></div>`
       : `<button class="row ms-danger" data-mout="1"><span class="t">${tx("m_out")}</span></button>`;
     const adv = (M.can_sign_in ? (pending ? code : `<button class="row ms-link" data-mlogin="1"><span class="t">${tx(M.signed_in ? "m_resign" : "m_signin")}${loginErr ? `<br><span class="note">${loginErr}</span>` : ""}</span></button>`) : "") + other + folders;
-    return title(tx("m_account")) + `<div class="list">${head}${err}${conflicts.join("")}${out}</div>` + foot +
+    return title(tx("m_account")) + `<div class="list">${head}${err}${conflicts.join("")}</div>` + foot +
       (M.signed_in && !pending ? picker(tx("m_repos")) : "") +
-      (pending ? msGroup(tx("m_change"), `<div class="list">${adv}</div>`) : `<div class="list ms-adv">${disc(tx("m_change"), adv, false, "ms-group")}</div>`);
+      (pending ? msGroup(tx("m_change"), `<div class="list">${adv}</div>`) : `<div class="list ms-adv">${disc(tx("m_change"), adv, false, "ms-group")}</div>`) +
+      (out ? `<div class="list ms-out">${out}</div>` : "");  // sign-out sits last and quiet; the confirm step is where it turns red
   }
   const head = `<div class="row ms-head"><i class="ms-ava off" aria-hidden="true"></i><span class="t"><b>${tx("m_off")}</b><span class="note">${M.repo ? esc(tx("m_resume", M.repo)) : tx("m_sub")}</span></span></div>`;
   if (M.can_sign_in && pending) return title(tx("m_account")) + `<div class="list">${head}${code}</div>` + foot;
@@ -2573,12 +2651,11 @@ function mobileSec() {
   return title(tx("m_account")) + `<div class="list">${head}${start}</div>` + foot + `<div class="list ms-adv">${other}${folders}</div>`;
 }
 // phone Settings below the account: this device, the focus timer, about
-function navSettings() {  // every menu entry: auto / shown / hidden; the name opens it
+function navSettings() {  // one switch per entry; a note only on what auto-hide is hiding right now
   const st = UI.navhide || {}, c = counts();
-  return leaves().filter(n => !NAV_CORE.has(n[0])).map(n => { const cur = st[n[0]] || "";
-    const state = cur ? "" : `<span class="note">${tx(navShown(n[0], c) ? "nav_auto_on" : "nav_auto_off")}</span>`;
-    return `<div class="row"><span class="t"><button class="lnk" data-go="${n[0]}">${esc(tx(n[1]))}</button>${state}</span><span class="seg ms-seg" role="radiogroup" aria-label="${esc(tx(n[1]))}">` +
-      [["", "nav_auto"], ["show", "nav_show"], ["hide", "nav_hide"]].map(([v, l]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? "on" : ""}" data-navset="${n[0]}:${v}">${tx(l)}</button>`).join("") + `</span></div>`; });
+  return leaves().filter(n => !NAV_CORE.has(n[0])).map(n => { const shown = navShown(n[0], c), auto = !st[n[0]] && !shown;
+    return `<div class="row"><span class="t"><button class="lnk" data-go="${n[0]}">${esc(tx(n[1]))}</button>${auto ? `<span class="note">${esc(tx("nav_autohid", NAV_DAYS))}</span>` : ""}</span>` +
+      `<input type="checkbox" class="sw" role="switch" aria-label="${esc(tx(n[1]))}" data-navsw="${n[0]}" ${shown ? "checked" : ""}></div>`; });
 }
 function msPrefs(saved) {
   const P = POMO(), M = V.mobile;
@@ -2722,7 +2799,7 @@ const addBox = () => $("#addwrap").contains(document.activeElement);
 $("#addwrap").addEventListener("focusin", () => document.body.classList.add("adding"));
 $("#duechips").addEventListener("mousedown", e => { if (e.target.dataset.d !== undefined) e.preventDefault(); });  // keep focus in the input
 document.addEventListener("focusout", () => setTimeout(() => { if (!addBox() && !$("#a-text").value.trim()) document.body.classList.remove("adding", "addopts"); if (!$("#a-text").value.trim() && !addBox()) document.body.classList.toggle("noadd", addShut()); }, 120));
-const openAdd = () => { aProjDefault(); document.body.classList.remove("noadd"); if (phoneW()) $("main").scrollTop = 0; $("#a-text").focus(); };
+const openAdd = () => { aProjDefault(); document.body.classList.remove("noadd"); $("#a-text").focus(); };
 $("#addbtn").addEventListener("mousedown", e => e.preventDefault());
 $("#addbtn").onclick = openAdd;
 $("#moreopt").addEventListener("mousedown", e => e.preventDefault());
@@ -2816,16 +2893,23 @@ $("#add").onsubmit = async e => { e.preventDefault();
   catch (err) { toastErr(err.message); } };
 
 async function doUndo() { try { const r = await api("/api/undo", {}); toast(tx("undone", r.label)); } catch (e) { toastErr(e.message); } refresh(true); }
+const refocus = sel => requestAnimationFrame(() => { const el = document.querySelector(sel); if (el) el.focus(); });
+// radio groups: one Tab stop, arrows move and pick
+document.addEventListener("keydown", e => {
+  const g = e.target.closest && e.target.closest('[role="radiogroup"]'); if (!g || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+  const rs = [...g.querySelectorAll('[role="radio"]')], i = rs.indexOf(e.target.closest('[role="radio"]')); if (i < 0) return;
+  e.preventDefault(); rs[(i + (/Right|Down/.test(e.key) ? 1 : rs.length - 1)) % rs.length].click();
+});
 async function act(fn, msg, cheer) {
   if (cheer) msg = cheerMsg();
-  try { const r = await fn(); if (r && r.undo) toast(msg || r.undo, [tx("undo"), doUndo], cheer); else if (msg) toast(msg, null, cheer); }
+  try { const r = await fn(); if (r && r.kept) { msg = tx("pr_kept", r.kept); cheer = true; } if (r && r.undo) toast(msg || r.undo, [tx("undo"), doUndo], cheer); else if (msg) toast(msg, null, cheer); }
   catch (err) { toastErr(err.message); }
   refresh(true);
 }
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-setv],[data-daytype],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-navsw],[data-hexok],[data-setv],[data-daytype],[data-promise],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
   if (d.aigem === "get") { gemSet(Date.now()); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
@@ -2845,10 +2929,14 @@ $("#view").onclick = async e => {
     return menu(t, [["t", tx("to_todo_t").replace(/\s*\([a-z]\)$/, "")], ["#", tx("snooze")], ...SNOOZE(), ["@", tx("pick_date")]], v =>
       v === "t" ? act(() => api("/api/item/todo", {id}), tx("made_task")) : act(() => api("/api/item/snooze", {id, until: v}), snoozeMsg(v))); }
   if (d.totodo) return act(() => api("/api/item/todo", {id: d.totodo}), tx("made_task"));
+  if (d.hexok) { saveUI({hexseen: 1}); return render(); }
+  if (d.navsw) { const m = {...(UI.navhide || {})}; m[d.navsw] = t.checked ? "show" : "hide"; saveUI({navhide: m}); renderNav(); return render(); }
   if (d.set) { const on = t.checked; if (d.set === "auto_local") { saveUI({auto_local: on}); return; }
+    if (d.set === "navauto") { saveUI({navauto: on}); renderNav(); return render(); }
     return act(() => api("/api/settings", {[d.set]: on}), tx(on ? "on" : "off")).then(() => { SET = null; render(); }); }
   if (d.sethotkey) return act(() => api("/api/settings", {hotkey: true}).then(r => (toast(tx("registered") + r.hotkey), null)), null);
-  if (d.daytype) { SDT = d.daytype; return render(); }
+  if (d.daytype) { SDT = d.daytype; render(); return refocus(`[data-daytype="${d.daytype}"]`); }
+  if (d.promise !== undefined) { SDP = d.promise; render(); return refocus(`[data-promise="${CSS.escape(d.promise)}"]`); }
   if (d.setv !== undefined) { SETV = d.setv; $("main").scrollTop = 0; window.scrollTo(0, 0); return render(); }
   if (d.navset) { const [k, v] = d.navset.split(":"), m = {...(UI.navhide || {})}; if (v) m[k] = v; else delete m[k]; saveUI({navhide: m}); renderNav(); return render(); }
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
@@ -2904,9 +2992,9 @@ $("#view").onclick = async e => {
   if (d.shutdown) { const moves = [...document.querySelectorAll("[data-mv]")].filter(s => s.value).map(s => ({ref: s.dataset.mv, kind: s.dataset.kind, title: s.dataset.title, to: s.value}));
     const reflection = ($("#sdnote") || {}).value || "", day = SD.day;
     const day_type = SDT || (SD.xp && ((SD.xp.today && SD.xp.today.type) || SD.xp.suggest)) || null;
-    return act(async () => { const r = await api("/api/shutdown", {moves, reflection, day_type}); const m = r.note ? tx("daily_written") + r.note : tx("moved_no_daily");
+    return act(async () => { const r = await api("/api/shutdown", {moves, reflection, day_type, promise: PRC}); const m = r.note ? tx("daily_written") + r.note : tx("moved_no_daily");
       SDdone = {day, note: r.note}; Object.keys(SDM).forEach(k => delete SDM[k]); localStorage.removeItem(SDN(day));
-      xpReward(r); SDT = null; loadSD();
+      xpReward(r); SDT = null; SDP = undefined; loadSD();
       if (r.undo) r.undo = m; else toast(m); return r; }, null); }
   if (d.tmenu) return taskMenu(t, d.tmenu);
   if (d.imenu) return menu(t, [...SNOOZE(), ["@", tx("pick_date")]], v => act(() => api("/api/item/snooze", {id: d.imenu, until: v}), snoozeMsg(v)));
@@ -3303,7 +3391,7 @@ const selRow = () => document.querySelector("#view .sel");
 function showHelp() {
   const h = document.createElement("div"); h.className = "help";
   h.innerHTML = `<div class="helpbox"><button class="ib" style="float:right" aria-label="${tx("close")}" title="${tx("close")}">✕</button>
-    <h2>${tx("shortcuts")}</h2><table>${[...tx("keys"), ...tx("keys2")].map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join("")}</table>
+    <h2>${tx("shortcuts")}</h2><table>${[...tx("keys"), ...tx("keys2")].map(r => /^1[~–]6$/.test(r[0]) ? [`1–${navKeys().length}`, navKeys().map(n => tx(n[1])).join(" · ")] : r).map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join("")}</table>
     <h2>${tx("help_add")}</h2><table>${tx("add_words").map(([k, v]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(v)}</td></tr>`).join("")}</table>
     <h2>${tx("help_score")}</h2><ul>${tx("score_rules").map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="note">${esc(tx("help_kanban"))}</p></div>`;
   h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.setAttribute("aria-label", tx("shortcuts")); h.tabIndex = -1;
@@ -3344,7 +3432,7 @@ document.addEventListener("keydown", e => {
     case "/": e.preventDefault(); $("#q").focus(); break;
     case "u": doUndo(); break;
     case "?": showHelp(); break;
-    default: { const p = {1: "today", 2: "plan", 3: "todo", 4: "cal", 5: "inbox", 6: "pr"}[K]; if (p) go(p); }
+    default: { const p = /^[1-9]$/.test(K) && navKeys()[+K - 1]; if (p) go(p[0]); }
   }
 });
 // calendar: drag a 📝 task to another day (8)
