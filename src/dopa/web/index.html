@@ -128,6 +128,8 @@ nav .grp .car{display:inline-block;transition:transform .15s;font-size:10px}
 nav .grp.folded .car{transform:rotate(-90deg)}
 nav .kids{margin-left:10px;border-left:1px solid var(--line);padding-left:4px}
 nav .kids button{padding:5px 9px}
+nav .navhid{border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;padding:12px 9px;cursor:pointer;text-align:left;width:100%}
+.lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;display:block}
 .tmore{margin-top:14px}.tmore>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--mute);font-weight:600;font-size:14px}
 .tmore>summary::-webkit-details-marker{display:none}.tmore>summary::before{content:"▸";font-size:11px;transition:transform .15s}.tmore[open]>summary::before{transform:rotate(90deg)}
 nav .grp b{margin-left:auto}
@@ -872,7 +874,7 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
 .bdsheet .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .bderr{margin:6px 0 4px;line-height:1.5}.bdby{margin:-6px 0 10px}
 .aiact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.aikey{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.aikey input{flex:1;min-width:160px}
+.row.aipaste{border-top:0;padding-top:0}.row.aipaste .t{width:100%}.aikey{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.aikey input{flex:1;min-width:160px}
 @media(max-width:860px){.bdsheet{width:auto}.bdsheet .btns .btn{flex:1;min-height:48px;border-radius:14px}
   .bdstep{gap:4px}.bdtitle{padding:10px}.bdq .chip{min-height:40px}}
 @media(max-width:860px) and (prefers-reduced-motion:no-preference){
@@ -1128,17 +1130,17 @@ en: {
   cap_sub: "Dopa splits it into tasks and picks the project and due date. You check before anything is added.",
   cap_title: "Add these?", cap_local: "Split by lines and commas (no AI connected)", cap_local_err: "AI did not answer, so it split by lines and commas: {0}",
   cap_add: "Add {0}", cap_back: "Edit note", cap_added: "Added {0}", cap_due: "Due", cap_keep: "Add this one",
-  today_more: "{0} more", l_next: "Next", l_no_next: "No next step: add one", nav_more: "More", g_more: "More",
+  today_more: "{0} more", l_next: "Next", l_no_next: "No next step: add one", nav_more: "More", g_more: "More", nav_hidden: "{0} hidden: manage in Settings", nav_sec: "Menu", nav_sec_sub: "Auto hides what you have not opened in {0} days", nav_auto: "Auto", nav_show: "Show", nav_hide: "Hide", nav_auto_on: "shown now", nav_auto_off: "hidden now",
   bd_act: "Break it down", bd_loading: "Breaking it down…", bd_wait: "Breaking it down on your PC…", bd_wait_sub: "Dopa has to be open on your PC",
   bd_wait_close: "You can close this. You'll get a note when it's ready.", bd_q: "A few questions first", bd_own: "Or type it",
   bd_skip: "Skip, just assume", bd_next: "Next", bd_steps: "Here's a split", bd_add: "Add {0}", bd_added: "Added {0} steps",
   bd_ready: "Breakdown ready: {0}", bd_see: "See", bd_view: "See breakdown", bd_drop: "Discard", bd_retry: "Try again", bd_up: "Move up", bd_dn: "Move down",
   bd_keep: "Keep this step", bd_set: "Open Settings", bd_by: "by {0}",
   ai_sec: "AI", ai_using: "In use", ai_use: "Use this", ai_preview: "preview", ai_disconnect: "Disconnect", ai_connect: "Connect",
-  ai_gpt_sub: "Uses your ChatGPT Plus or Pro plan. Preview: may not be open to every account yet.", ai_gpt_noplan: "plan use not granted",
+  ai_gpt_sub: "Uses your ChatGPT Plus or Pro plan. Preview: may not be open to every account yet.", ai_gpt_noplan: "plan use not granted", ai_gpt_phone: "Not on the phone yet: OpenAI lets phone apps sign in only with a client it registered. Use Gemini here, or ChatGPT in the desktop app.",
   ai_gpt_in: "Sign in with ChatGPT", ai_gpt_wait: "Finish signing in in your browser", ai_gpt_ok: "ChatGPT connected",
   ai_gem_sub: "Free, no billing needed. On the free tier Google may use what you send to improve its products.",
-  ai_gem_ph: "Paste a Gemini API key", ai_gem_get: "Get a key from Google", ai_gem_paste: "Paste one myself", ai_gem_wait: "Tap Copy on the key page and come back: Dopa connects it", ai_gem_none: "No Gemini key on the clipboard yet", ai_gem_ok: "Gemini connected",
+  ai_gem_ph: "Paste a Gemini API key", ai_gem_get: "Get a key from Google", ai_gem_paste: "Paste one myself", ai_gem_paste_sub: "Or paste the key here:", ai_gem_wait: "Tap Copy on the key page and come back: Dopa connects it", ai_gem_none: "No Gemini key on the clipboard yet", ai_gem_ok: "Gemini connected",
   ai_claude: "Claude on your PC (Pro or higher)", ai_ok: "Using the claude CLI on this PC", ai_nologin: "claude CLI found, not logged in.",
   ai_none: "claude CLI not found.", ai_how: "Install Claude Code, run claude in a terminal, then type /login.", ai_phone: "Uses the claude login on your PC",
   ai_pc_last: "last handled by {0}, {1}", ai_pc_never: "no PC has handled one yet",
@@ -1342,17 +1344,17 @@ ko: {
   cap_sub: "할 일로 나누고 프로젝트·마감도 알아서 골라요. 넣기 전에 확인할 수 있어요.",
   cap_title: "이렇게 넣을까요?", cap_local: "AI 연결이 없어서 줄·쉼표 기준으로 나눴어요", cap_local_err: "AI가 답하지 않아 줄·쉼표 기준으로 나눴어요: {0}",
   cap_add: "{0}개 넣기", cap_back: "다시 적기", cap_added: "{0}개 넣었어요", cap_due: "마감", cap_keep: "이것 넣기",
-  today_more: "나머지 {0}개", l_next: "다음", l_no_next: "다음 할 일 없음 · 추가하기", nav_more: "더보기", g_more: "더보기",
+  today_more: "나머지 {0}개", l_next: "다음", l_no_next: "다음 할 일 없음 · 추가하기", nav_more: "더보기", g_more: "더보기", nav_hidden: "숨긴 메뉴 {0}개 · 설정에서 관리", nav_sec: "메뉴", nav_sec_sub: "자동: {0}일 동안 안 연 메뉴는 숨겨요", nav_auto: "자동", nav_show: "보이기", nav_hide: "숨기기", nav_auto_on: "지금 보임", nav_auto_off: "지금 숨김",
   bd_act: "잘게 쪼개기", bd_loading: "쪼개는 중…", bd_wait: "PC에서 쪼개는 중…", bd_wait_sub: "PC의 Dopa가 켜져 있어야 해요",
   bd_wait_close: "닫아도 돼요. 결과가 오면 알려 드릴게요.", bd_q: "먼저 몇 가지만 물어볼게요", bd_own: "직접 적기",
   bd_skip: "건너뛰기", bd_next: "다음", bd_steps: "이렇게 쪼개 봤어요", bd_add: "{0}개 추가", bd_added: "단계 {0}개 추가했어요",
   bd_ready: "쪼갠 결과가 왔어요: {0}", bd_see: "보기", bd_view: "쪼갠 결과 보기", bd_drop: "버리기", bd_retry: "다시 해 보기", bd_up: "위로", bd_dn: "아래로",
   bd_keep: "이 단계 넣기", bd_set: "설정 열기", bd_by: "{0}",
   ai_sec: "AI", ai_using: "사용 중", ai_use: "이걸로 쓰기", ai_preview: "미리보기", ai_disconnect: "연결 해제", ai_connect: "연결",
-  ai_gpt_sub: "ChatGPT Plus 이상 요금제로 써요. 미리보기라 아직 모든 계정에 열려 있지 않을 수 있어요.", ai_gpt_noplan: "요금제 사용 권한 없음",
+  ai_gpt_sub: "ChatGPT Plus 이상 요금제로 써요. 미리보기라 아직 모든 계정에 열려 있지 않을 수 있어요.", ai_gpt_noplan: "요금제 사용 권한 없음", ai_gpt_phone: "폰에서는 아직 안 돼요. OpenAI가 폰 앱은 따로 등록한 앱만 로그인을 허용해요. 폰에서는 Gemini를, ChatGPT는 PC 앱에서 써 주세요.",
   ai_gpt_in: "ChatGPT로 로그인", ai_gpt_wait: "브라우저에서 로그인을 마치세요", ai_gpt_ok: "ChatGPT 연결됨",
   ai_gem_sub: "무료, 결제 정보 필요 없음. 무료 등급에서는 Google이 보낸 내용을 제품 개선에 쓸 수 있어요.",
-  ai_gem_ph: "Gemini API 키 붙여넣기", ai_gem_get: "Google에서 키 받기", ai_gem_paste: "직접 붙여넣기", ai_gem_wait: "키 화면에서 복사를 누르고 돌아오면 자동으로 연결돼요", ai_gem_none: "아직 복사된 Gemini 키가 없어요", ai_gem_ok: "Gemini 연결됨",
+  ai_gem_ph: "Gemini API 키 붙여넣기", ai_gem_get: "Google에서 키 받기", ai_gem_paste: "직접 붙여넣기", ai_gem_paste_sub: "또는 받은 키를 여기에 붙여넣기:", ai_gem_wait: "키 화면에서 복사를 누르고 돌아오면 자동으로 연결돼요", ai_gem_none: "아직 복사된 Gemini 키가 없어요", ai_gem_ok: "Gemini 연결됨",
   ai_claude: "PC의 Claude (Pro 이상)", ai_ok: "이 PC의 claude CLI 사용 중", ai_nologin: "claude CLI는 있지만 로그인 안 됨.",
   ai_none: "claude CLI를 찾지 못했어요.", ai_how: "Claude Code를 설치하고 터미널에서 claude 실행 후 /login 하세요.", ai_phone: "PC의 claude 로그인을 사용해요",
   ai_pc_last: "마지막 처리 {0}, {1}", ai_pc_never: "아직 PC가 처리한 적 없어요",
@@ -1556,6 +1558,23 @@ const NAV = [  // [key, label key, icon, shown?] or [group key, children]
 // a source counts when it is on, or (the phone, whose sources are off) when the desktop's sync brought its rows
 const has = src => on(src) || V.items.some(i => i.source === src);
 const leaves = () => NAV.flatMap(n => Array.isArray(n[1]) ? n[1] : [n]).filter(n => !n[3] || n[3]());
+// menu entries: auto (hidden after NAV_DAYS unopened, unless they have something new), or pinned shown / hidden in Settings
+const NAV_CORE = new Set(["today", "todo", "lists", "settings"]), NAV_DAYS = 14;
+const daysSince = d => d ? (today() - d0(d)) / 864e5 : Infinity;
+function navShown(k, c) {
+  if (NAV_CORE.has(k) || k === page) return true;
+  const st = (UI.navhide || {})[k];
+  if (st) return st === "show";
+  if (c && c[k] && ["inbox", "waiting", "pr", "jira", "sugg"].includes(k)) return true;
+  return daysSince(UI.navsince) < NAV_DAYS || daysSince((UI.navseen || {})[k]) < NAV_DAYS;
+}
+function navSeen() {  // one write a day per page at most
+  if (!V || !V.today) return;
+  const seen = UI.navseen || {}, patch = {};
+  if (seen[page] !== V.today) patch.navseen = {...seen, [page]: V.today};
+  if (!UI.navsince) patch.navsince = V.today;
+  if (Object.keys(patch).length) saveUI(patch);
+}
 function counts() {
   const due = visibleTodos().filter(t => t.due && d0(t.due) <= today()).length, od = overdueN();
   return {today: od || due || "", plan: V.plan.length ? `${V.plan.filter(e => e.done).length}/${V.plan.length}` : "",
@@ -1571,20 +1590,22 @@ function renderNav() {
   const od = overdueN();
   const leaf = ([k, label, ico_], child) => `<button data-p="${k}" class="${page === k ? "on" : ""}${child ? "" : " top"}">${ico(ico_)}${tx(label)}` +
     (c[k] ? `<b class="${k === "today" && od ? "hot" : ""}"${k === "today" && od ? ` title="${tx("badge_over", od)}"` : ""}>${c[k]}</b>` : "") + "</button>";
+  let hid = 0;
+  const ok = k => { if (k[3] && !k[3]()) return false; if (navShown(k[0], c)) return true; hid++; return false; };
   $("#nav").innerHTML = NAV.map(n => {
-    if (!Array.isArray(n[1])) return (!n[3] || n[3]()) ? leaf(n) : "";
-    const kids = n[1].filter(k => !k[3] || k[3]());
+    if (!Array.isArray(n[1])) return ok(n) ? leaf(n) : "";
+    const kids = n[1].filter(ok);
     if (!kids.length) return "";
     if (n[0] === "g_more") { const open = UI.navmore || kids.some(k => k[0] === page);
       return `<button class="grp${open ? "" : " folded"}" data-navmore="1" aria-expanded="${!!open}"><span class="car" aria-hidden="true">▾</span>${tx("g_more")}</button>` +
         (open ? `<div class="kids" role="group" aria-label="${esc(tx("g_more"))}">${kids.map(k => leaf(k, true)).join("")}</div>` : ""); }
     // group names are quiet section labels, not buttons: every clickable entry carries an icon
     return `<div class="grp" role="presentation">${tx(n[0])}</div><div class="kids" role="group" aria-label="${esc(tx(n[0]))}">${kids.map(k => leaf(k, true)).join("")}</div>`;
-  }).join("");
+  }).join("") + (hid ? `<button class="navhid" data-navhid="1">${esc(tx("nav_hidden", hid))}</button>` : "");
 }
 // phone: the current page's drawer group as a row under the header (top-level pages join a group by NAV's 5th field)
 function renderSub() {
-  const vis = n => !n[3] || n[3](), sn = $("#subnav");
+  const c = counts(), vis = n => (!n[3] || n[3]()) && navShown(n[0], c), sn = $("#subnav");
   const g = NAV.find(n => Array.isArray(n[1]) && (n[1].some(k => k[0] === page) || NAV.some(m => m[0] === page && m[4] === n[0])));
   const kids = g ? [...g[1], ...NAV.filter(m => m[4] === g[0])].filter(vis) : [];
   sn.hidden = kids.length < 2;
@@ -1958,7 +1979,8 @@ const PAGES = {
     if (!SET) { api("/api/settings").then(r => { SET = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return `<p class="note">${tx("loading")}</p>`; }
     const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
     const saved = SET.lang_saved || LANG;
-    if (V.mobile) return `<div class="set ms">` + mobileSec() + msGroup(tx("ai_sec"), `<div class="list" id="ai">${aiRows().join("")}</div>`) + msPrefs(saved) + `</div>`;
+    const navS = `<div id="navset">` + msGroup(tx("nav_sec"), `<p class="note" style="margin:0 4px 8px">${tx("nav_sec_sub", NAV_DAYS)}</p><div class="list">${navSettings().join("")}</div>`) + `</div>`;
+    if (V.mobile) return `<div class="set ms">` + mobileSec() + msGroup(tx("ai_sec"), `<div class="list" id="ai">${aiRows().join("")}</div>`) + navS + msPrefs(saved) + `</div>`;
     return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
       `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
         <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
@@ -1970,7 +1992,7 @@ const PAGES = {
       `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${themeSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("color")}</b></span>${colorSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("keyboard")}</b><br><span class="note">${tx("kbd_sub")}</span></span></div>`,
-    ], "")) + `<div id="ai">` + sec(ico("i-spark") + tx("ai_sec"), listOf(aiRows(), "")) + `</div>` + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
+    ], "")) + `<div id="ai">` + sec(ico("i-spark") + tx("ai_sec"), listOf(aiRows(), "")) + `</div>` + `<div id="navset">` + sec(`${ico("i-check")}${tx("nav_sec")} <span class="note">${esc(tx("nav_sec_sub", NAV_DAYS))}</span>`, listOf(navSettings(), "")) + `</div>` + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
     sec(ico("i-home") + tx("home_sec"), listOf([
       `<div class="row"><span class="t">${H.ready ? "✅" : "1️⃣"} <b>${tx("h_folder")}</b> ${H.ready ? `<span class="note">${esc(H.vault)}</span>` : `<span class="note">${tx("h_folder_sub")}</span>`}</span></div>`,
       H.ready ? "" : `<div class="row"><span class="t"><input type="text" id="h-folder" placeholder="${tx("h_folder_ph")}"><br><input type="text" id="h-emails" placeholder="${tx("h_emails_ph")}" style="margin-top:6px"></span><button class="btn primary sm" data-homesetup="1">${tx("create")}</button></div>`,
@@ -2445,6 +2467,13 @@ function mobileSec() {
   return title(tx("m_account")) + `<div class="list">${head}${start}</div>` + foot + `<div class="list ms-adv">${other}${folders}</div>`;
 }
 // phone Settings below the account: this device, the focus timer, about
+function navSettings() {  // every menu entry: auto / shown / hidden; the name opens it
+  const st = UI.navhide || {}, c = counts();
+  return leaves().filter(n => !NAV_CORE.has(n[0])).map(n => { const cur = st[n[0]] || "";
+    const state = cur ? "" : `<span class="note">${tx(navShown(n[0], c) ? "nav_auto_on" : "nav_auto_off")}</span>`;
+    return `<div class="row"><span class="t"><button class="lnk" data-go="${n[0]}">${esc(tx(n[1]))}</button>${state}</span><span class="seg ms-seg" role="radiogroup" aria-label="${esc(tx(n[1]))}">` +
+      [["", "nav_auto"], ["show", "nav_show"], ["hide", "nav_hide"]].map(([v, l]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? "on" : ""}" data-navset="${n[0]}:${v}">${tx(l)}</button>`).join("") + `</span></div>`; });
+}
 function msPrefs(saved) {
   const P = POMO(), M = V.mobile;
   const seg = (opts, cur, attr, unit) => `<span class="seg ms-seg" role="radiogroup">${opts.map(([v, l]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? "on" : ""}" ${attr}="${v}"${unit ? ` aria-label="${esc(unit(l))}"` : ""}>${l}</button>`).join("")}</span>`;
@@ -2475,6 +2504,7 @@ let shownPage = null;
 const hist = []; let histAt = null, histBack = false;
 function render() {
   if (!V) return;
+  navSeen();
   if (!FOC) document.title = baseTitle(); $("#title").textContent = V.title;
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === V.mode));
   const s = V.sync || {};
@@ -2542,12 +2572,13 @@ async function refresh(force) {
 let loopT;
 // phone in the background: no polling (on the desktop the polls are the window's heartbeat)
 const asleep = () => document.hidden && V && V.mobile;
-let aiPullAt = 0, aiSignin = 0, gemWait = 0;
+let aiPullAt = 0, aiSignin = 0, gemWait = +localStorage.getItem("dopa-gemwait") || 0;  // kept: Android may reload the page while the key page is open
+const gemSet = v => { gemWait = v; if (v) localStorage.setItem("dopa-gemwait", v); else localStorage.removeItem("dopa-gemwait"); };
 const GEM_KEYS = "https://aistudio.google.com/apikey", GEM_RE = /^AIza[0-9A-Za-z_-]{35}$/;
 // back from the key page: the phone hands over a copied key (only text shaped like one), the desktop asks its server
 window.dopaClip = text => {
   if (!gemWait || Date.now() - gemWait > 15 * 60e3 || !GEM_RE.test(text || "")) return false;
-  gemWait = 0; aiSet({provider: "gemini", key: text}, tx("ai_gem_ok")); return true;
+  gemSet(0); aiSet({provider: "gemini", key: text}, tx("ai_gem_ok")); return true;
 };
 window.addEventListener("focus", () => {
   if (!gemWait || V.mobile) return;
@@ -2635,6 +2666,7 @@ document.addEventListener("visibilitychange", () => {
 $("#modes").onclick = async e => { const m = e.target.dataset.m; if (!m || m === V.mode) return;
   await api("/api/mode", {mode: m, default: true}); page = "today"; hist.length = 0; planDraft = null; refresh(true); toast(tx(m === "home" ? "home_toast" : "work_toast")); };
 $("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.navhid) { document.body.classList.remove("navopen"); page = "settings"; SET = null; saveUI({page}); render(); return setTimeout(() => $("#navset") && $("#navset").scrollIntoView({block: "start"}), 50); }
   if (b.dataset.navmore) { saveUI({navmore: !(UI.navmore || b.getAttribute("aria-expanded") === "true")}); return renderNav(); }
   document.body.classList.remove("navopen");
   page = b.dataset.p; selIdx = -1; if (page === "settings") SET = null;
@@ -2687,10 +2719,10 @@ async function act(fn, msg, cheer) {
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
-  if (d.aigem === "get") { gemWait = Date.now(); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
+  if (d.aigem === "get") { gemSet(Date.now()); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
   if (d.aigem) return aiSet({provider: "gemini", key: d.aigem === "in" ? ($("#ai-gkey") || {}).value || "" : ""}, d.aigem === "in" ? tx("ai_gem_ok") : tx("off"));
   if (d.aigpt === "out") return aiSet({provider: "chatgpt", logout: true}, tx("off"));
   if (d.aigpt === "in") { try { const r = await api("/api/ai/connect", {provider: "chatgpt"}); if (V.mobile) openOut(r.url); aiSignin = Date.now(); toast(tx("ai_gpt_wait")); }
@@ -2710,6 +2742,7 @@ $("#view").onclick = async e => {
   if (d.set) { const on = t.checked; if (d.set === "auto_local") { saveUI({auto_local: on}); return; }
     return act(() => api("/api/settings", {[d.set]: on}), tx(on ? "on" : "off")).then(() => { SET = null; render(); }); }
   if (d.sethotkey) return act(() => api("/api/settings", {hotkey: true}).then(r => (toast(tx("registered") + r.hotkey), null)), null);
+  if (d.navset) { const [k, v] = d.navset.split(":"), m = {...(UI.navhide || {})}; if (v) m[k] = v; else delete m[k]; saveUI({navhide: m}); renderNav(); return render(); }
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
   if (d.setcolor !== undefined) { saveUI({accent: d.setcolor}); applyTheme(); return render(); }
   if (d.copy) { navigator.clipboard.writeText(d.copy).then(() => toast(tx("copied"))); return; }
@@ -2804,11 +2837,11 @@ function aiRows() {
   const use = k => on[k] ? (A.use === k ? `<span class="tag sun">${tx("ai_using")}</span>` : `<button class="btn sm ghost" data-aiuse="${k}">${tx("ai_use")}</button>`) : "";
   const pc = A.pc && A.pc.at ? tx("ai_pc_last", A.pc.by || "PC", ago(A.pc.at)) : tx("ai_pc_never");
   return [
-    `<div class="row"><span class="t"><b>ChatGPT</b> <span class="tag">${tx("ai_preview")}</span><br><span class="note">${G.connected ? esc(G.email || "") + (G.plan ? "" : " · " + tx("ai_gpt_noplan")) : tx("ai_gpt_sub")}</span></span>
-      <span class="aiact">${use("chatgpt")}${G.connected ? `<button class="btn sm ghost" data-aigpt="out">${tx("ai_disconnect")}</button>` : `<button class="btn sm" data-aigpt="in">${tx("ai_gpt_in")}</button>`}</span></div>`,
+    `<div class="row"><span class="t"><b>ChatGPT</b> <span class="tag">${tx("ai_preview")}</span><br><span class="note">${G.connected ? esc(G.email || "") + (G.plan ? "" : " · " + tx("ai_gpt_noplan")) : A.phone ? tx("ai_gpt_phone") : tx("ai_gpt_sub")}</span></span>
+      <span class="aiact">${use("chatgpt")}${G.connected ? `<button class="btn sm ghost" data-aigpt="out">${tx("ai_disconnect")}</button>` : A.phone ? "" : `<button class="btn sm" data-aigpt="in">${tx("ai_gpt_in")}</button>`}</span></div>`,
     `<div class="row"><span class="t"><b>Gemini</b><br><span class="note">${M.connected ? esc(M.key || "") + (M.model ? " · " + esc(M.model) : "") : tx("ai_gem_sub")}</span>` +
-      (M.connected ? "" : `<details class="aipaste"><summary class="note">${tx("ai_gem_paste")}</summary><span class="aikey"><input type="password" id="ai-gkey" placeholder="${esc(tx("ai_gem_ph"))}" aria-label="${esc(tx("ai_gem_ph"))}" autocomplete="off" spellcheck="false"><button class="btn sm" data-aigem="in">${tx("ai_connect")}</button></span></details>`) +
-      `</span><span class="aiact">${use("gemini")}${M.connected ? `<button class="btn sm ghost" data-aigem="out">${tx("ai_disconnect")}</button>` : `<button class="btn sm" data-aigem="get">${tx("ai_gem_get")}</button>`}</span></div>`,
+      `</span><span class="aiact">${use("gemini")}${M.connected ? `<button class="btn sm ghost" data-aigem="out">${tx("ai_disconnect")}</button>` : `<button class="btn sm" data-aigem="get">${tx("ai_gem_get")}</button>`}</span></div>` +
+      (M.connected ? "" : `<div class="row aipaste"><span class="t"><span class="note">${tx("ai_gem_paste_sub")}</span><span class="aikey"><input type="text" id="ai-gkey" placeholder="${esc(tx("ai_gem_ph"))}" aria-label="${esc(tx("ai_gem_ph"))}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" data-aigem="in">${tx("ai_connect")}</button></span></span></div>`),
     `<div class="row"><span class="t"><b>${tx("ai_claude")}</b><br><span class="note">${A.phone ? tx("ai_phone") + " · " + pc
       : (C.logged_in ? tx("ai_ok") : (C.found ? tx("ai_nologin") : tx("ai_none")) + " " + tx("ai_how")) + (A.pc && A.pc.at ? " · " + pc : "")}</span></span><span class="aiact">${use("claude")}</span></div>`,
     `<div class="row"><span class="t"><span class="note">${tx("ai_privacy")}</span></span></div>`];

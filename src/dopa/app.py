@@ -540,8 +540,8 @@ class App:
         try:
             ai.gpt_callback(q)
             return _t("ai_gpt_done")
-        except breakdown.BreakdownError as e:
-            return breakdown.message(e)
+        except breakdown.BreakdownError as e:  # the detail (never a secret) helps when the user reports it
+            return breakdown.message(e) + (f" ({e.detail})" if e.detail else "")
 
     def ai_done(self, b: dict) -> dict:
         """A job's result was used or dismissed: drop it."""
@@ -742,7 +742,7 @@ class App:
         """Window preferences (theme, calendar view, folded nav groups), kept on this PC."""
         with self.ui_lock:  # handler threads run in parallel
             cur = util.read_json(self._ui_path(), {})
-            cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local", "tmore", "navmore")})
+            cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local", "tmore", "navmore", "navhide", "navseen", "navsince")})
             util.write_json(self._ui_path(), cur)
         return {"ok": True, "ui": cur}
 
