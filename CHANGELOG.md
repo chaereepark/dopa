@@ -5,6 +5,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Phone: the page area fills the screen height; the Plan confirm bar is pinned to the bottom (opaque, safe-area padding) and each plan row shows its duration and ↑/↓ only when tapped (selected); List filters are one scrolling row and hide empty ones; the month calendar has a colour legend; the Focus title box uses the app's input style; Kanban drops the column heading the switch already names; Waiting rows put their chips under the title.
 - Header logo: the buddy (no antenna) holding up a checklist note, larger on the phone (52 px).
 
 - Settings: colour choice next to the theme: honey yellow + charcoal (default), green + charcoal, mono; the focus-timer choices are now kept between launches.
