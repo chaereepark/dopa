@@ -21,14 +21,14 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, projchat, review, store, sync, todo, util
+from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, projchat, review, store, sync, todo, util, xp
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
 
 
 # state outside items / suggestions that undoable actions change (the day plan, weekly review marks)
-UNDO_KEYS = ("plan", "reviews", "projects")
+UNDO_KEYS = ("plan", "reviews", "projects", "xp")
 
 def _handled_recently(it: dict, now: dt.datetime, days: int = 14) -> bool:
     """A message marked Handled in the last two weeks: the Mail and Slack pages list it, with Undo."""
@@ -312,7 +312,15 @@ class App:
         cfg = self.cfg()
         paths, tasks_all = self._tasks(cfg)
         day = dt.date.fromisoformat(q.get("day") or util.now().date().isoformat())
-        return {"ok": True, **review.day_summary(store.load(cfg=cfg), tasks_all, day)}
+        st = store.load(cfg=cfg)
+        s = review.day_summary(st, tasks_all, day)
+        return {"ok": True, **s, "xp": {**xp.status(st.get("xp") or {}, day), "types": xp.TYPES,
+                                        "suggest": self._day_type(st, s, day, 0)}}
+
+    @staticmethod
+    def _day_type(st: dict, s: dict, day: dt.date, moved: int) -> str:
+        return xp.suggest(len(s["done_todos"]) + len(s["done_items"]), sum(1 for e in s["plan"] if e.get("done")),
+                          len(s["plan"]), xp.meeting_minutes(st["items"], day), moved)
 
     def review_view(self, q: dict) -> dict:
         cfg = self.cfg()
@@ -696,8 +704,15 @@ class App:
                         moved.append(f"{m['title']} → {to}")
                     store.save(st, cfg=cfg)
         tasks_all = todo.tasks(paths["todo"])
-        s = review.day_summary(store.load(cfg=cfg), tasks_all, today)
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            s = review.day_summary(st, tasks_all, today)
+            kind = b.get("day_type") if b.get("day_type") in xp.TYPES else self._day_type(st, s, today, len(moved))
+            gained = xp.record(st, today, kind, len(s["done_todos"]), len(s["done_items"]))
+            store.save(st, cfg=cfg)
+            lv = xp.status(st["xp"], today)
         lines = review.shutdown_lines(s, moved)
+        lines.insert(0, _t("sd_daytype", t=_t("day_" + kind), n=gained["points"]))
         if (note := str(b.get("reflection") or "").strip()):
             lines += [_t("sd_reflect")] + [f"\t- {x.strip()}" for x in note.splitlines() if x.strip()][:20]
         files = []
@@ -707,11 +722,13 @@ class App:
             obsidian.write_block(daily, today, lines, _t("shutdown_heading"), key="shutdown", at_end=True)
             obsidian.set_front(daily, {"type": "daily", "date": today.isoformat(),
                                        "dopa_done": len(s["done_todos"]) + len(s["done_items"]),
-                                       "dopa_projects": sorted({t["area"] for t in s["done_todos"] if t.get("area")})},
+                                       "dopa_projects": sorted({t["area"] for t in s["done_todos"] if t.get("area")}),
+                                       "dopa_day_type": kind, "dopa_xp": gained["points"], "dopa_level": lv["level"]},
                                keep=("type", "date"))
             files = [(str(daily), before_t, daily.read_text(encoding="utf-8"))]
         self._rewrite(cfg)
-        return {"ok": True, "lines": lines, "note": f"{cfg.get('daily_dir')}/{today}.md" if paths.get("daily") else None,
+        return {"ok": True, "lines": lines, "xp": {**lv, "gained": gained["points"], "type": kind},
+                "note": f"{cfg.get('daily_dir')}/{today}.md" if paths.get("daily") else None,
                 "_files": files}
 
     def review_write(self, b: dict) -> dict:

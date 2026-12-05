@@ -142,6 +142,29 @@ nav .grp b{margin-left:auto}
 .kids-t{border-left:2px solid var(--line);margin-left:22px}
 .t input.edit{width:100%;border:1px solid var(--accent);border-radius:6px;padding:2px 6px;background:var(--bg)}
 .search{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;width:220px}
+.daypick{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin:12px 0 18px}
+.dph{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:10px}.dph b{font-size:16px}
+.dpg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dpk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border:2px solid var(--line);border-radius:18px;background:none;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.dpk b{font-size:13.5px}.dpk .note{font-size:11.5px;text-align:center}.dpk.on{border-color:var(--ink);background:var(--sun)}
+.dpk:not(.on) .bud *{animation-play-state:paused}
+.xpbar{margin-top:12px}.xph{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.xph b{font-size:17px}.xps{margin-left:auto;font-weight:700;color:light-dark(#a86f05,#e0a21c);font-size:13.5px}
+.xpt{height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.xpt i{display:block;height:100%;border-radius:999px;background:#2e9a60;transition:width .8s cubic-bezier(.3,.7,.3,1)}
+.xpbox{text-align:center;width:min(380px,92vw)}.xpbox h2{margin:4px 0 2px;font-size:22px}.xpbox .btn{margin-top:16px;min-width:140px}.xpbox .xpbar{text-align:left}
+.xpgain{font-size:28px;font-weight:800;color:#2e7d4f;animation:xpg 1.2s ease-out both}.xpup{font-weight:800;color:light-dark(#a86f05,#e0a21c);margin-top:4px;animation:xpg 1.2s .4s ease-out both}
+@keyframes xpg{0%{opacity:0;transform:translateY(14px) scale(.9)}40%{opacity:1;transform:none}}
+.a-fire .bd{animation:bjump 1s cubic-bezier(.3,0,.4,1) infinite;transform-origin:60px 90px}.a-fire .sp{animation:btw 1s ease-in-out infinite}
+.a-steady .bd{animation:bbob 2.2s ease-in-out infinite}.a-steady .ck{animation:bpop 2.2s ease-in-out infinite;transform-origin:96px 88px}
+.a-step .sr{animation:bgrow 2.6s ease-out infinite;transform-origin:60px 24px}.a-step .bd{animation:bbob 2.6s ease-in-out infinite}
+.a-rest .bd{animation:bbr 3.2s ease-in-out infinite;transform-origin:60px 80px}.a-rest .zz text{animation:bfl 3.2s ease-in-out infinite}.a-rest .zz text:nth-child(2){animation-delay:.5s}.a-rest .zz text:nth-child(3){animation-delay:1s}
+.a-tough .sw{animation:bdr 1.6s ease-in infinite}.a-tough .fist{animation:bpu .8s ease-in-out infinite}.a-tough .bd{animation:bsh 1.6s ease-in-out infinite;transform-origin:60px 60px}
+@keyframes bjump{0%,100%{transform:none}15%{transform:scale(1.08,.9)}45%{transform:translateY(-16px) scale(.96,1.05)}75%{transform:scale(1.04,.96)}}
+@keyframes btw{0%,100%{opacity:.3}50%{opacity:1}}@keyframes bbob{0%,100%{transform:none}50%{transform:translateY(-5px)}}
+@keyframes bpop{0%,60%,100%{transform:none}75%{transform:scale(1.25)}}@keyframes bgrow{0%{transform:scale(0)}40%,100%{transform:none}}
+@keyframes bbr{0%,100%{transform:none}50%{transform:scale(1.03,.97)}}@keyframes bfl{0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes bdr{0%{transform:none;opacity:1}80%{transform:translateY(14px);opacity:0}100%{opacity:0}}@keyframes bpu{0%,100%{transform:none}50%{transform:translate(-3px,-8px)}}@keyframes bsh{0%,100%{transform:none}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.bud *,.xpgain,.xpup{animation:none!important}.xpt i{transition:none}}
+@media(max-width:520px){.dpg{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.dpk{padding:8px 2px 6px;border-radius:14px}.dpk .bud{width:48px;height:48px}.dpk b{font-size:12px}.dpk .note{font-size:10.5px}}
 .pchat{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.15);z-index:26;display:flex;flex-direction:column}
 .pchat[hidden]{display:none}
 .pc-h{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}.pc-h h2{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1150,6 +1173,8 @@ en: {
   f_start: "▶ Start", f_start_t: "Start a focus timer (f)", f_left: "{0} left", f_done: "Done", f_stop: "Stop", f_more: "+10 min",
   f_split: "Split", f_split_ph: "The next small step…", f_split_add: "Add step", f_up: "Time's up. How did it go?",
   f_logged: "{0} min of focus logged", f_split_ok: "First step added under the task", f_busy: "A focus timer is already running",
+  xp_q: "How was today?", xp_sub: "Dopa picked one from what you did; tap another if it fits better", xp_pick: "suggested", xp_streak: "{0} days in a row", xp_up: "Level up! Lv {0}", xp_ok: "Nice",
+  day_fire: "On fire", day_steady: "Steady day", day_step: "One step", day_rest: "Rest day", day_tough: "Hung in there",
   pc_act: "Plan with AI", pc_kick: "Look at my notes and suggest what to work on next", pc_ph: "Goal, deadline, what to change… (Enter sends)", pc_send: "Send",
   pc_new: "New chat", pc_notes: "Notes sent to AI: {0}", pc_notes_auto: "Matched by the project name", pc_notes_custom: "Your list", pc_notes_edit: "Edit list",
   pc_notes_save: "Save", pc_notes_reset: "Back to automatic", pc_notes_ph: "One vault path per line, e.g. Projects/x/STATUS.md", pc_thinking: "Thinking… (reading your notes)",
@@ -1369,6 +1394,8 @@ ko: {
   f_start: "▶ 시작", f_start_t: "집중 타이머 시작 (f)", f_left: "{0} 남음", f_done: "끝냈어요", f_stop: "그만", f_more: "+10분",
   f_split: "쪼개기", f_split_ph: "다음 작은 한 걸음…", f_split_add: "넣기", f_up: "시간 됐어요. 어땠어요?",
   f_logged: "집중 {0}분 기록했어요", f_split_ok: "첫 단계를 하위 할 일로 넣었어요", f_busy: "이미 집중 타이머가 돌고 있어요",
+  xp_q: "오늘은 어떤 날이었어요?", xp_sub: "한 일을 보고 Dopa가 골랐어요. 다르면 눌러서 바꿔요", xp_pick: "추천", xp_streak: "마무리 연속 {0}일", xp_up: "레벨 업! Lv {0}", xp_ok: "좋아요",
+  day_fire: "불꽃 데이", day_steady: "꾸준한 날", day_step: "한 걸음", day_rest: "쉰 날", day_tough: "버틴 날",
   pc_act: "AI와 계획하기", pc_kick: "내 노트를 보고 다음에 할 만한 작업을 제안해줘", pc_ph: "목표, 마감, 바꿀 점… (Enter로 보내기)", pc_send: "보내기",
   pc_new: "새 대화", pc_notes: "AI에 보낸 노트 {0}개", pc_notes_auto: "프로젝트 이름으로 자동으로 찾았어요", pc_notes_custom: "직접 고른 목록", pc_notes_edit: "목록 고치기",
   pc_notes_save: "저장", pc_notes_reset: "자동으로 되돌리기", pc_notes_ph: "볼트 안 경로를 한 줄에 하나씩. 예: Projects/x/STATUS.md", pc_thinking: "생각하는 중… (노트를 읽고 있어요)",
@@ -1865,6 +1892,46 @@ function sdSummary() {  // the wrap-up button says what it will do before it doe
 }
 let planMore = false, planDraftDay = null;
 const SDN = day => "dopa-sdnote-" + day;  // the wrap-up reflection draft, kept on this PC until written
+// ---- day types + XP (wrap-up): the buddy acts out the day ----
+let SDT = null;  // the day type the person picked on the wrap-up page (null = Dopa's suggestion)
+const DAY_KINDS = ["fire", "steady", "step", "rest", "tough"];
+function buddy(kind, size = 72) {
+  const eyes = '<ellipse cx="48" cy="52" rx="5.5" ry="7" fill="#1f2430"/><ellipse cx="72" cy="52" rx="5.5" ry="7" fill="#1f2430"/><circle cx="50" cy="49" r="2" fill="#fff"/><circle cx="74" cy="49" r="2" fill="#fff"/>';
+  const face = {fire: '<path d="M42 52q6-7 12 0M66 52q6-7 12 0" stroke="#1f2430" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M50 64q10 12 20 0Z" fill="#1f2430"/>',
+    steady: eyes + '<path d="M53 66q7 7 14 0" stroke="#1f2430" stroke-width="3.4" fill="none" stroke-linecap="round"/>',
+    step: eyes + '<ellipse cx="60" cy="68" rx="3.5" ry="2.6" fill="#1f2430"/>',
+    rest: '<path d="M42 53q6 5 12 0M66 53q6 5 12 0" stroke="#1f2430" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M54 68h12" stroke="#1f2430" stroke-width="3.2" stroke-linecap="round"/>',
+    tough: eyes + '<path d="M54 68h12" stroke="#1f2430" stroke-width="3.2" stroke-linecap="round"/>'}[kind];
+  const extra = {fire: '<g class="sp"><path d="M14 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f2b632"/><path d="M100 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#2e9a60"/><path d="M106 72l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ff8fab"/></g>',
+    steady: '<g class="ck"><circle cx="96" cy="88" r="13" fill="#2e9a60"/><path d="M90 88l4 4 8-8" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>',
+    step: '<g class="sr"><path d="M60 22V8" stroke="#2e9a60" stroke-width="3.4" stroke-linecap="round"/><path d="M60 12c-8-1-12-6-12-10 6 0 11 4 12 10z" fill="#5cc98a"/><path d="M60 10c7-1 11-6 11-9-6 0-10 3-11 9z" fill="#2e9a60"/></g>',
+    rest: '<g class="zz" font-family="system-ui" font-weight="800" fill="#8b8ba0"><text x="88" y="30" font-size="16">z</text><text x="98" y="16" font-size="12">z</text><text x="106" y="6" font-size="9">z</text></g>',
+    tough: '<g class="sw"><path d="M90 30c0 0-6 8-6 12a6 6 0 0012 0c0-4-6-12-6-12z" fill="#7cc4ff"/></g><g class="fist"><circle cx="20" cy="40" r="9" fill="#4a5468"/></g>'}[kind];
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true" class="bud a-${kind}"><g class="bd"><path d="M38 60L49 41H71L82 60L71 79H49Z" fill="#ffcf55" stroke="#ffcf55" stroke-width="40" stroke-linejoin="round"/>` +
+    `<ellipse cx="34" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity=".75"/><ellipse cx="86" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity=".75"/>${face}</g>${extra}</svg>`;
+}
+const xpBar = X => `<div class="xpbar"><div class="xph"><b>Lv ${X.level}</b><span class="note">${X.into} / ${X.need} XP</span>${X.streak ? `<span class="xps">${esc(tx("xp_streak", X.streak))}</span>` : ""}</div>` +
+  `<div class="xpt" role="progressbar" aria-valuemin="0" aria-valuemax="${X.need}" aria-valuenow="${X.into}" aria-label="Lv ${X.level}"><i style="width:${Math.round(100 * X.into / X.need)}%"></i></div></div>`;
+function dayPicker() {
+  const X = SD.xp; if (!X) return "";
+  const cur = SDT || (X.today && X.today.type) || X.suggest;
+  return `<div class="daypick"><div class="dph"><b>${tx("xp_q")}</b><span class="note">${tx("xp_sub")}</span></div><div class="dpg" role="radiogroup" aria-label="${esc(tx("xp_q"))}">` +
+    DAY_KINDS.map(k => `<button role="radio" aria-checked="${cur === k}" class="dpk${cur === k ? " on" : ""}" data-daytype="${k}">${buddy(k, 64)}<b>${tx("day_" + k)}</b>` +
+      `<span class="note">+${X.types[k]} XP${k === X.suggest ? ` · ${tx("xp_pick")}` : ""}</span></button>`).join("") + `</div>${xpBar(X)}</div>`;
+}
+function xpReward(r) {  // after the wrap-up: the day's buddy, the points flying up, the bar filling
+  const X = r.xp; if (!X) return;
+  const before = SD && SD.xp, up = before && X.level > before.level;
+  const h = document.createElement("div"); h.className = "help"; h.id = "xpwin"; h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.tabIndex = -1;
+  h.setAttribute("aria-label", tx("day_" + X.type));
+  h.innerHTML = `<div class="helpbox xpbox">${buddy(X.type, 132)}<h2>${tx("day_" + X.type)}</h2><div class="xpgain" aria-live="polite">+${X.gained} XP</div>` +
+    (up ? `<div class="xpup">${esc(tx("xp_up", X.level))}</div>` : "") + xpBar(X) +
+    `<button class="btn primary" data-xpok="1">${tx("xp_ok")}</button></div>`;
+  h.onclick = e => { if (e.target === h || e.target.closest("[data-xpok]")) h.remove(); };
+  document.body.appendChild(h); h.querySelector("[data-xpok]").focus();
+  const bar = h.querySelector(".xpt i"); if (bar) bar.style.width = (before && !up ? Math.round(100 * before.into / before.need) : 0) + "%";  // fills from where it was
+  requestAnimationFrame(() => setTimeout(() => { const i = h.querySelector(".xpt i"); if (i) i.style.width = Math.round(100 * X.into / X.need) + "%"; }, 350));
+}
 function praise(doneN) {  // kind words for the day, from what actually happened
   const fm = (V.focus_today || []).reduce((a, x) => a + (x.min || 0), 0), ex = tx("praise_extra");
   const main = doneN >= 5 ? tx("praise_many", doneN) : doneN ? tx("praise_some", doneN) : fm ? tx("praise_focus", fm) : tx("praise_zero");
@@ -2232,7 +2299,7 @@ const PAGES = {
     const closed = SDdone && SDdone.day === SD.day ? `<div class="closed"><img src="/icon.svg" alt=""><div class="grow"><b>${tx("day_closed")}</b>
       <div class="note">${esc(tx("day_closed_sub", SDdone.note || dailyDir()))}</div></div><button class="btn sm ghost" data-go="today">${tx("back_today")}</button></div>` : "";
     const parked = V.todos.filter(t => t.park);
-    return sec(`${ico("i-moon")}${tx("wrapup")} <span class="note">${md(SD.day)}</span>`, (closed || praise(doneN)) +
+    return sec(`${ico("i-moon")}${tx("wrapup")} <span class="note">${md(SD.day)}</span>`, (closed || praise(doneN)) + dayPicker() +
       `<div class="grid2"><div>` +
       sec(`${tx("left_n", left.length)} <span class="note">${tx("left_sub")}</span>`, listOf(left.map(e => `<div class="row"><span class="t">${esc(wl(e.title))} ${e.why ? `<span class="m">· ${esc(e.why)}</span>` : ""}</span>${moveSel(e, e.k)}</div>`), tx("none_left"))) +
       (parked.length ? sec(`${tx("park_title", parked.length)} <span class="note">${tx("park_sub")}</span>`, listOf(parkRows(parked), "")) : "") +
@@ -2758,7 +2825,7 @@ async function act(fn, msg, cheer) {
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-setv],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-setv],[data-daytype],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
   if (d.aigem === "get") { gemSet(Date.now()); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
@@ -2781,6 +2848,7 @@ $("#view").onclick = async e => {
   if (d.set) { const on = t.checked; if (d.set === "auto_local") { saveUI({auto_local: on}); return; }
     return act(() => api("/api/settings", {[d.set]: on}), tx(on ? "on" : "off")).then(() => { SET = null; render(); }); }
   if (d.sethotkey) return act(() => api("/api/settings", {hotkey: true}).then(r => (toast(tx("registered") + r.hotkey), null)), null);
+  if (d.daytype) { SDT = d.daytype; return render(); }
   if (d.setv !== undefined) { SETV = d.setv; $("main").scrollTop = 0; window.scrollTo(0, 0); return render(); }
   if (d.navset) { const [k, v] = d.navset.split(":"), m = {...(UI.navhide || {})}; if (v) m[k] = v; else delete m[k]; saveUI({navhide: m}); renderNav(); return render(); }
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
@@ -2835,8 +2903,10 @@ $("#view").onclick = async e => {
     if (r.undo) r.undo = m; else toast(m); return r; }, null).then(() => { RV = null; });
   if (d.shutdown) { const moves = [...document.querySelectorAll("[data-mv]")].filter(s => s.value).map(s => ({ref: s.dataset.mv, kind: s.dataset.kind, title: s.dataset.title, to: s.value}));
     const reflection = ($("#sdnote") || {}).value || "", day = SD.day;
-    return act(async () => { const r = await api("/api/shutdown", {moves, reflection}); const m = r.note ? tx("daily_written") + r.note : tx("moved_no_daily");
+    const day_type = SDT || (SD.xp && ((SD.xp.today && SD.xp.today.type) || SD.xp.suggest)) || null;
+    return act(async () => { const r = await api("/api/shutdown", {moves, reflection, day_type}); const m = r.note ? tx("daily_written") + r.note : tx("moved_no_daily");
       SDdone = {day, note: r.note}; Object.keys(SDM).forEach(k => delete SDM[k]); localStorage.removeItem(SDN(day));
+      xpReward(r); SDT = null; loadSD();
       if (r.undo) r.undo = m; else toast(m); return r; }, null); }
   if (d.tmenu) return taskMenu(t, d.tmenu);
   if (d.imenu) return menu(t, [...SNOOZE(), ["@", tx("pick_date")]], v => act(() => api("/api/item/snooze", {id: d.imenu, until: v}), snoozeMsg(v)));

@@ -4,6 +4,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 [`dev` build](https://github.com/chaereepark/dopa/releases/tag/dev).
 
 ## Unreleased
+- 하루 마무리: day types and XP. Dopa proposes the day's type from what happened (불꽃 데이 5+ done or 80% of the plan, 버틴 날 when 4h+ of meetings or 3+ moves but something done, 꾸준한 날 2–4, 한 걸음 1, 쉰 날 0); the five animated buddies let you pick another. Writing the wrap-up records base points + 5 per task + 2 per handled item (max +30) + a streak bonus (2 per day, max +20); nothing is ever taken away and weekends do not break the streak. A reward sheet shows the buddy, the points and the level bar filling (level n→n+1 costs 100 + 50 n). Points sync between devices (newer per day), undo removes them, and the daily note gets `dopa_day_type`, `dopa_xp`, `dopa_level`. Reduced motion stops the animations.
 - Settings: menu visibility moved to its own 메뉴 편집 screen (one row in Settings says how many are hidden; the drawer's hidden-count link opens it; back returns to Settings).
 - Notes Dopa writes are easier for an LLM wiki or Dataview to read: the daily note gets front matter `type`, `date`, `dopa_done`, `dopa_projects` on wrap-up and the weekly note `type`, `week`, `start`, `end`, `dopa_done`, `dopa_projects` (existing keys kept; `type`/`date` never overwritten); finished tasks carry `(project: …)` and the weekly review a per-project count line.
 - Fixed: on Windows' coarse clock a phone's second breakdown request could carry the same time as the PC's answer and be lost in the merge.

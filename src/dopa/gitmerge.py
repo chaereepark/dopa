@@ -102,6 +102,13 @@ def merge_state(base: dict, a: dict, b: dict) -> dict:
     out["focus"] = {d: (fa.get(d) or []) + [e for e in fb.get(d) or [] if e not in (fa.get(d) or [])] for d in set(fa) | set(fb)}
     ra, rb = a.get("reviews") or {}, b.get("reviews") or {}
     out["reviews"] = {d: _newer_at(ra.get(d), rb.get(d)) for d in set(ra) | set(rb)}
+    xa, xb, xo = a.get("xp") or {}, b.get("xp") or {}, base.get("xp") or {}  # wrap-up points: newer per day; an undo is kept
+    out["xp"] = {}
+    for d in set(xa) | set(xb):
+        x, y = xa.get(d), xb.get(d)
+        if (x is None or y is None) and xo.get(d) is not None and (x or y) == xo.get(d):
+            continue
+        out["xp"][d] = _newer_at(x, y)
     # project colour / emoji / order / archive: newer edit per project; a removal on one side is kept
     pa, pb, po = a.get("projects") or {}, b.get("projects") or {}, base.get("projects") or {}
     out["projects"] = {}

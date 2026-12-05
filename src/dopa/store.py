@@ -49,7 +49,7 @@ def edit_lock(timeout: float = 20):
     return util.file_lock(config.state_dir() / "state.lock", timeout)
 
 
-SHARED = ("items", "suggestions", "plan", "reviews", "notified", "seen_text", "projects", "ai")
+SHARED = ("items", "suggestions", "plan", "reviews", "notified", "seen_text", "projects", "ai", "xp")
 
 
 def merge3(base: dict, mine: dict, disk: dict) -> dict:
