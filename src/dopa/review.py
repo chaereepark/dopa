@@ -9,7 +9,7 @@ import re
 import statistics
 from pathlib import Path
 
-from . import planner, timelog, todo, util
+from . import planner, timelog, todo, util, wiki
 from .i18n import t as _t
 
 
@@ -45,9 +45,11 @@ def day_summary(st: dict, tasks_all: list[dict], day: dt.date) -> dict:
                          and _d(e.get("start")) == day]}
 
 
-def shutdown_lines(s: dict, moved: list[str]) -> list[str]:
+def shutdown_lines(s: dict, moved: list[str], pages: dict | None = None) -> list[str]:
+    """`pages`: {project: wiki page} (wiki.pages); a project with a page is written as a link to it."""
     L = [_t("sd_done", n=len(s["done_todos"]) + len(s["done_items"]))]
-    L += [f"\t- ✅ {t['title']}" + (f" (project: {t['area']})" if t.get("area") else "") for t in s["done_todos"]]
+    L += [f"\t- ✅ {t['title']}" + (f" (project: {wiki.link(t['area'], pages or {})})" if t.get("area") else "")
+          for t in s["done_todos"]]
     L += [f"\t- ✅ {i['title']} ({i['source']}{_t('auto') if i['by'] == 'auto' else ''})" for i in s["done_items"]]
     if s["plan"]:
         n = sum(1 for e in s["plan"] if e.get("done"))
@@ -104,10 +106,10 @@ def weekly(st: dict, tasks_all: list[dict], start: dt.date, end: dt.date) -> dic
             "time": timelog.totals(st, start, end)}
 
 
-def weekly_lines(w: dict) -> list[str]:
+def weekly_lines(w: dict, pages: dict | None = None) -> list[str]:
     L = [_t("wk_range", a=w["start"], b=w["end"]), _t("wk_done", n=len(w["done"]), m=w["done_items_count"])]
     if w.get("by_project"):
-        L.append("- projects: " + ", ".join(f"{p} {n}" for p, n in w["by_project"].items()))
+        L.append("- projects: " + ", ".join(f"{wiki.link(p, pages or {})} {n}" for p, n in w["by_project"].items()))
     L += [f"\t- ✅ {t}" for t in w["done"]]
     L += [f"\t- ✅ {t}" for t in w["done_items"][:20]]
     if w["slipped"]:

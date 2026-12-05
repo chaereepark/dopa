@@ -38,6 +38,11 @@ plain Markdown, and stays out of the way until you press sync.
 - ✨ **Break it down**: AI splits a task into 3–8 small steps (the first one tiny), asking up to three
   questions first when the task is vague; you edit, reorder and add them as sub-tasks. Connect ChatGPT
   (Plus/Pro, preview), a free Gemini key, or the `claude` CLI on your PC (the phone relays through the vault).
+- 🗺️ **Plan a project with AI** (desktop): a chat on each project's page reads that project's notes in your
+  vault, suggests what to do next citing the note, and splits the work into 5–60 minute steps placed in your
+  free time. Nothing is added until you say so.
+- 🧠 **Feeds your LLM wiki**: every note Dopa writes is linked, structured Markdown, so the wiki you (or an
+  LLM) keep in the vault gets a work log for free. [More below](#with-an-llm-wiki).
 - 🔒 **Read-only by design**: never sends mail or Slack, never changes PRs or tickets, no telemetry.
 
 ## Compared with
@@ -47,6 +52,7 @@ plain Markdown, and stays out of the way until you press sync.
 | Pulls PRs, tickets, mail, Slack in | ✅ (read-only) | ❌ (manual or Zapier) | ✅ | ❌ |
 | One ranked list across them | ✅ | ❌ | partly | ❌ |
 | Data as Markdown in your vault | ✅ | ❌ | ❌ | ✅ |
+| Feeds an LLM / Obsidian wiki (links, front matter) | ✅ | ❌ | ❌ | partly |
 | Works offline / local only | ✅ (sync needs network) | ❌ | ❌ | ✅ |
 | Mobile app | Android (no sources) | ✅ | ✅ | via Obsidian |
 | Team sharing | ❌ | ✅ | ✅ | ❌ |
@@ -125,6 +131,27 @@ Quick-add syntax (English and Korean words both work): `today`, `tomorrow`, `fri
 Config: `~/.config/dopa/config.json` (Windows `%APPDATA%\dopa\config.json`). Useful keys: `lang`,
 `work_hours`, `breaks`, `default_est_min`, `plan_size`, `daily_dir`, `weekly_dir`, `okr_note`, `hotkey`.
 `holiday_country`: public holidays on the calendar (`"KR"`, `"US"`, ... or `null`; default KR for Korean, none for English).
+
+## With an LLM wiki
+
+Many people now keep an "LLM wiki": a folder of Markdown pages (one per project, person or topic) that an
+LLM reads and keeps up to date. Dopa writes into the same vault, so the two help each other:
+
+- **Your work log lands on the right page.** When a project has its own page (same file name, or listed in
+  its `aliases` / `title`), the wrap-up and the weekly review write the project as a link, `(project: [[Importer-v2]])`.
+  The page's backlinks become a dated record of every day you worked on it, with no extra step.
+- **Structured fields, not prose to parse.** Daily notes get front matter `type`, `date`, `dopa_done`,
+  `dopa_projects`, `dopa_project_pages`, `dopa_day_type`, `dopa_xp`, `dopa_next_first`; weekly notes `week`,
+  `start`, `end`, `dopa_done`, `dopa_projects`. An LLM (or Dataview) can answer "what did I ship on X this
+  month?" from fields instead of guessing from text. Your own keys are left alone.
+- **The AI planner reads the wiki.** "AI와 계획하기" picks the notes for a project from the wiki: its page, notes
+  tagged with it (`project:` or `tags:`) and notes that link `[[project]]`, STATUS / README style pages first.
+  Its suggestions cite the page they came from, and the panel shows (and lets you edit) which notes it sent.
+- **Tasks stay plain text.** `TODO.md` is [Obsidian Tasks](https://publish.obsidian.md/tasks/) syntax with
+  projects as `###` headings, so an LLM can read and edit it like any other page, and Dopa reads its edits
+  back at the next sync.
+- **Nothing leaves the vault on its own.** Notes go only to the AI you connected, and only when you open the
+  planner or ask for a breakdown.
 
 ## How it works
 

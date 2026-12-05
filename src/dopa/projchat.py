@@ -7,16 +7,14 @@ The conversation stays on this PC (state dir); only the AI provider sees the not
 import datetime as dt
 import hashlib
 import json
-import os
 import re
 from pathlib import Path
 
-from . import breakdown, claude, config, obsidian, todo, util
+from . import breakdown, claude, config, obsidian, todo, util, wiki
 from .ai import AIError
 
-SKIP_DIRS = {".git", ".obsidian", ".trash", "node_modules", ".workboard", "_archive", ".venv"}
 FIRST = re.compile(r"^(status|progress|readme|plan|overview|index|notes?)\b", re.I)
-MAX_FILES, PER_FILE, MAX_WALK = 8, 6000, 30000
+MAX_FILES, PER_FILE = 8, 6000
 BUDGET = {"claude": 40000}  # chars of notes; others get DEFAULT_BUDGET
 DEFAULT_BUDGET = 16000
 MAX_TURNS = 30
@@ -59,29 +57,23 @@ def norm(s: str) -> str:
 
 
 def find_notes(vault: Path, project: str, todo_note: str = "TODO.md") -> list[str]:
-    """Vault-relative paths of notes about the project: a folder or file named like it, else a path containing
-    its name. STATUS / README style files first, then the most recently changed."""
+    """Vault-relative paths of notes about the project. Strong: a folder or file named like it, or a wiki page whose
+    `aliases` / `title` name it. Then notes tagged with it (`project:`, `tags:`) or linking `[[project]]`; only when
+    there are none, any path containing its name. STATUS / README style files first, then the most recently changed."""
     key = norm(project)
-    if len(key) < 2 or not vault.is_dir():
+    if len(key) < 2:
         return []
-    strong, weak, n = [], [], 0
-    for root, dirs, files in os.walk(vault):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
-        rel_root = Path(root).relative_to(vault)
-        parts = [norm(p) for p in rel_root.parts]
-        for f in files:
-            n += 1
-            if n > MAX_WALK:
-                break
-            if not f.endswith(".md") or f == todo_note:
-                continue
-            rel = (rel_root / f).as_posix()
-            stem = norm(f[:-3])
-            if key in parts or stem == key:
-                strong.append(rel)
-            elif key in norm(rel):
-                weak.append(rel)
-    picked = strong or weak
+    strong, about, weak = [], [], []
+    for rel, head in wiki.scan(vault, skip=todo_note):
+        parts = [norm(p) for p in Path(rel).parts[:-1]]
+        m = wiki.match(project, rel, head)
+        if key in parts or m == "page":
+            strong.append(rel)
+        elif m == "about":
+            about.append(rel)
+        elif key in norm(rel):
+            weak.append(rel)
+    picked = strong + about if strong or about else weak
 
     def order(rel: str):
         p = vault / rel
@@ -89,7 +81,7 @@ def find_notes(vault: Path, project: str, todo_note: str = "TODO.md") -> list[st
             m = p.stat().st_mtime
         except OSError:
             m = 0
-        return (not FIRST.match(Path(rel).name), -m)
+        return (rel not in strong, not FIRST.match(Path(rel).name), -m)
     return sorted(picked, key=order)[:MAX_FILES]
 
 

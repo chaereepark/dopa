@@ -21,7 +21,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, prefs, projchat, review, store, sync, todo, util, xp
+from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, prefs, projchat, review, store, sync, todo, util, wiki, xp
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -749,7 +749,9 @@ class App:
                 prom = pt["title"] if ok else None
             store.save(st, cfg=cfg)
             lv = xp.status(st["xp"], today, st.get("promises"))
-        lines = review.shutdown_lines(s, moved)
+        areas = sorted({t["area"] for t in s["done_todos"] if t.get("area")})
+        pages = wiki.pages(Path(cfg["vault"]), areas) if areas else {}  # projects with their own wiki page get a link
+        lines = review.shutdown_lines(s, moved, pages)
         lines.insert(0, _t("sd_daytype", t=_t("day_" + kind), n=gained["points"]))
         if prom:
             lines.insert(1, _t("sd_promise", t=prom))
@@ -764,7 +766,8 @@ class App:
             obsidian.write_block(daily, today, lines, _t("shutdown_heading"), key="shutdown", at_end=True)
             obsidian.set_front(daily, {"type": "daily", "date": today.isoformat(),
                                        "dopa_done": len(s["done_todos"]) + len(s["done_items"]),
-                                       "dopa_projects": sorted({t["area"] for t in s["done_todos"] if t.get("area")}),
+                                       "dopa_projects": areas,
+                                       **({"dopa_project_pages": [f"[[{v}]]" for v in pages.values()]} if pages else {}),
                                        "dopa_day_type": kind, "dopa_xp": gained["points"], "dopa_level": lv["level"],
                                        **({"dopa_next_first": prom} if prom else {})},
                                keep=("type", "date"))
@@ -787,9 +790,11 @@ class App:
             before_t = note.read_text(encoding="utf-8") if note.exists() else None
             if not note.exists():
                 util.write_atomic(note, f"# {y}-W{wk:02d}\n")
-            obsidian.write_block(note, start, review.weekly_lines(w), _t("review_heading"), key="review", at_end=True)
+            pages = wiki.pages(Path(cfg["vault"]), list(w.get("by_project") or {}))
+            obsidian.write_block(note, start, review.weekly_lines(w, pages), _t("review_heading"), key="review", at_end=True)
             obsidian.set_front(note, {"type": "weekly", "week": f"{y}-W{wk:02d}", "start": w["start"], "end": w["end"],
-                                      "dopa_done": len(w["done"]), "dopa_projects": list(w.get("by_project") or {})},
+                                      "dopa_done": len(w["done"]), "dopa_projects": list(w.get("by_project") or {}),
+                                      **({"dopa_project_pages": [f"[[{v}]]" for v in pages.values()]} if pages else {})},
                                keep=("type", "week", "start", "end"))
             files = [(str(note), before_t, note.read_text(encoding="utf-8"))]
             st.setdefault("reviews", {})[start.isoformat()] = {"at": util.iso(), "note": str(note.relative_to(cfg["vault"]))}
