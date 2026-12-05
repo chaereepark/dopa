@@ -5,6 +5,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Android: the back gesture closes the open menu, dialog, task panel, add sheet, search or page list first, then returns to the previous page; at the first page it asks "한 번 더 누르면 종료" and a second back within 2 s leaves the app.
 - Phone: the running timer is a honey card with large time and a filled 끝냈어요; inbox rows show 처리함 + 내일로 with the rest under ⋯; "to task" icon is a plus-list and Today rows show their source icon; one word for snoozing (미루기 / 미룬 것) and the toast says where it went; menus and plain toasts close on page change.
 - Phone: tap the urgency hexagon to see how its score adds up; the add sheet has a short placeholder, a tappable syntax hint, "메모" instead of "주차" and a scrolling row of due chips; the 회사/집 switch in the header is lighter.
 

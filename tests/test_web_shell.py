@@ -35,3 +35,12 @@ def test_keyboard_hints_have_touch_variants_in_both_languages():
 
 def test_sibling_row_is_built_from_nav():
     assert "function renderSub()" in HTML and "NAV.find(" in HTML.split("function renderSub()", 1)[1][:400]
+
+
+def test_android_back_goes_through_the_page():
+    # dopaBack(): close what is open, else the previous page, else "press again" (both languages)
+    assert "window.dopaBack = " in HTML and len(re.findall(r"\bback_exit: \"", HTML)) == 2
+    root = Path(__file__).parents[1] / "android/app/src/main"
+    kt = (root / "java/io/github/chaereepark/dopa/MainActivity.kt").read_text(encoding="utf-8")
+    assert "dopaBack()" in kt and "registerOnBackInvokedCallback" in kt and "canGoBack" not in kt
+    assert 'android:enableOnBackInvokedCallback="true"' in (root / "AndroidManifest.xml").read_text(encoding="utf-8")

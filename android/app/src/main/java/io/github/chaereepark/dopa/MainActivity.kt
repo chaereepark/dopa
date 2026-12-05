@@ -11,6 +11,7 @@ import android.view.WindowInsets
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
@@ -45,6 +46,10 @@ class MainActivity : Activity() {
             }
         }
         setContentView(root)
+        // Android 13+: the back gesture (predictive back; onBackPressed is no longer called with targetSdk 36)
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
+        }
         Thread {  // the server may be gone (process restarted): start() is idempotent and hands out a fresh nonce
             if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
             val url = Python.getInstance().getModule("dopa.mobile")
@@ -69,8 +74,15 @@ class MainActivity : Activity() {
         }
     }
 
+    /** The page closes its open sheet or goes to the previous page; when it has nothing left, leave (server stays warm). */
+    private fun back() {
+        web.evaluateJavascript("typeof dopaBack == 'function' && dopaBack()") { handled ->
+            if (handled != "true") moveTaskToBack(true)
+        }
+    }
+
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+    override fun onBackPressed() {  // Android 12 and older
+        back()
     }
 }
