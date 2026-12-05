@@ -12,6 +12,7 @@ def test_suggest():
     assert xp.suggest(1, 0, 0, 300, 0) == "tough" and xp.suggest(2, 0, 0, 0, 3) == "tough"
     assert xp.suggest(3, 0, 0, 0, 0) == "steady" and xp.suggest(1, 0, 0, 0, 0) == "step"
     assert xp.suggest(0, 0, 0, 600, 5) == "rest"
+    assert xp.suggest(0, 0, 0, 0, 0, focus_min=25) == "step" and xp.suggest(0, 0, 0, 0, 0, focus_min=24) == "rest"
 
 
 def test_streak_skips_weekends_and_points_cap():
@@ -43,7 +44,7 @@ def test_wrapup_writes_xp_front_matter_and_undo(cfg, vault, monkeypatch):
     v = a.shutdown_view({})
     assert v["xp"]["suggest"] == "rest" and v["xp"]["level"] == 1 and set(v["xp"]["types"]) == set(xp.TYPES)
     r = a.shutdown_write({"day_type": "tough", "moves": []})
-    assert r["xp"]["type"] == "tough" and r["xp"]["gained"] == 30 and r["lines"][0] == "- 오늘: 버틴 날 (+30 XP)"
+    assert r["xp"]["type"] == "tough" and r["xp"]["gained"] == 30 and r["xp"]["parts"] == {"base": 30, "work": 0, "streak": 0} and r["lines"][0] == "- 오늘: 버틴 날 (+30 XP)"
     note = next((vault / "Journal" / "Daily").glob("*.md")).read_text(encoding="utf-8")
     assert 'dopa_day_type: "tough"' in note and "dopa_xp: 30" in note and "dopa_level: 1" in note
     assert len(store.load(cfg=cfg)["xp"]) == 1
@@ -79,3 +80,9 @@ def test_promise_set_on_wrapup_kept_on_done_and_merged(cfg, vault, monkeypatch):
     assert a.view()["xp"]["total"] == before + xp.PROMISE
     p = store.load(cfg=cfg)["promises"]
     assert gitmerge.merge_state({"promises": p}, {"promises": {}}, {"promises": p})["promises"] == {}
+
+
+def test_breakdown_splits_points():
+    log = {"2026-12-03": {}, "2026-12-04": {}}
+    e = xp.points("steady", 2, 1, xp.streak(log, MON))
+    assert xp.breakdown(log, MON, "steady", e) == {"base": 25, "work": 12, "streak": 4}

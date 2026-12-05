@@ -323,7 +323,8 @@ class App:
     @staticmethod
     def _day_type(st: dict, s: dict, day: dt.date, moved: int) -> str:
         return xp.suggest(len(s["done_todos"]) + len(s["done_items"]), sum(1 for e in s["plan"] if e.get("done")),
-                          len(s["plan"]), xp.meeting_minutes(st["items"], day), moved)
+                          len(s["plan"]), xp.meeting_minutes(st["items"], day), moved,
+                          sum(int(x.get("min") or 0) for x in (st.get("focus") or {}).get(day.isoformat(), []) if isinstance(x, dict)))
 
     def review_view(self, q: dict) -> dict:
         cfg = self.cfg()
@@ -712,6 +713,7 @@ class App:
             s = review.day_summary(st, tasks_all, today)
             kind = b.get("day_type") if b.get("day_type") in xp.TYPES else self._day_type(st, s, today, len(moved))
             gained = xp.record(st, today, kind, len(s["done_todos"]), len(s["done_items"]))
+            parts = xp.breakdown(st["xp"], today, kind, gained["points"])
             prom = None
             if "promise" in b:
                 pt = b.get("promise") or None
@@ -739,7 +741,7 @@ class App:
                                keep=("type", "date"))
             files = [(str(daily), before_t, daily.read_text(encoding="utf-8"))]
         self._rewrite(cfg)
-        return {"ok": True, "lines": lines, "xp": {**lv, "gained": gained["points"], "type": kind},
+        return {"ok": True, "lines": lines, "xp": {**lv, "gained": gained["points"], "type": kind, "parts": parts},
                 "note": f"{cfg.get('daily_dir')}/{today}.md" if paths.get("daily") else None,
                 "_files": files}
 

@@ -14,6 +14,7 @@ TYPES = {"fire": 40, "steady": 25, "step": 15, "rest": 10, "tough": 30}  # base 
 TASK, ITEM, EXTRA_MAX = 5, 2, 30
 STREAK, STREAK_MAX = 2, 20
 PROMISE = 10
+FOCUS_STEP = 25  # focus minutes that make a day with nothing done a step, not a rest
 STAGES = (1, 3, 5, 8, 12)  # buddy growth: the level each look starts at
 
 
@@ -28,15 +29,15 @@ def meeting_minutes(items: dict, day: dt.date) -> int:
     return mins
 
 
-def suggest(done: int, plan_done: int, plan_total: int, meeting_min: int, moved: int) -> str:
-    """The day type Dopa proposes; the person can pick another."""
+def suggest(done: int, plan_done: int, plan_total: int, meeting_min: int, moved: int, focus_min: int = 0) -> str:
+    """The day type Dopa proposes; the person can pick another. A focus session of 25 min or more is a step even with nothing done."""
     if done >= 5 or (plan_total and plan_done / plan_total >= 0.8 and done):
         return "fire"
     if done and (meeting_min >= 240 or moved >= 3):
         return "tough"
     if done >= 2:
         return "steady"
-    return "step" if done == 1 else "rest"
+    return "step" if done == 1 or focus_min >= FOCUS_STEP else "rest"
 
 
 def next_workday(d: dt.date) -> dt.date:
@@ -115,6 +116,12 @@ def keep(st: dict, day: dt.date, task_id: str) -> bool:
         return False
     p.update(kept=True, at=util.iso())
     return True
+
+
+def breakdown(log: dict, day: dt.date, kind: str, points_total: int) -> dict:
+    """What the day's points are made of, for the reward sheet (call after record: the streak counts days before `day`)."""
+    base, st = TYPES[kind], min(STREAK_MAX, STREAK * streak(log, day))
+    return {"base": base, "work": max(0, points_total - base - st), "streak": st}
 
 
 def record(st: dict, day: dt.date, kind: str, todos: int, items: int) -> dict:

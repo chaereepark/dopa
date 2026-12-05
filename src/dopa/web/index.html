@@ -433,8 +433,9 @@ nav b.hot{background:var(--alert);color:var(--on-alert)}
 .row .acts{position:static;transform:none;padding:0;background:none;flex:none}
 .row.doing .acts{background:none}
 /* checkbox = done only; hide is a button, plan picks are toggles, settings are switches */
-.pick{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);background:none;cursor:pointer;padding:0;display:grid;place-items:center;color:transparent;font-size:12px;font-weight:700}
-.pick[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* plan inclusion is a chip, not a circle: circles mean "done" everywhere else */
+.pick{flex:none;min-width:58px;height:26px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);background:none;cursor:pointer;padding:0 8px;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600}
+.pick[aria-pressed=true]{border-style:solid;background:color-mix(in srgb,var(--accent) 14%,var(--card));border-color:color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--ink)}
 .row input.sw,input.sw{appearance:none;flex:none;width:34px;height:20px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;cursor:pointer;margin:0;transition:background .15s}
 .row input.sw::after,input.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--card);transition:transform .15s}
 .row input.sw:checked,input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:translateX(14px)}
@@ -465,6 +466,7 @@ body.quick #moreopt{display:none}
   .addhint{display:block;flex:1;min-width:0;min-height:44px;margin:-6px 0;padding:0 2px;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;text-align:left;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
   .addtop .preview:not(:empty)~.addhint,body.quick .addhint{display:none}
+  .addtop{flex-wrap:wrap}.addtop .preview:not(:empty){flex:1 1 100%;order:-1}  /* typed: the parsed values get their own line above the chips */
   .addpanel #duechips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
   .addpanel #duechips::-webkit-scrollbar{display:none}
   .addpanel #duechips>*,.addpanel #duechips .chip{flex:none;white-space:nowrap}
@@ -541,7 +543,10 @@ section h2{flex-wrap:wrap;row-gap:2px}
 .addtop{display:flex;gap:8px;align-items:center}.addtop .preview{flex:1;min-width:0}
 .addmore{display:none}body.addopts .addmore{display:block}
 .closed{display:flex;gap:14px;align-items:center;padding:14px 16px;margin-bottom:14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
-.closed img{width:40px;height:40px}.closed .grow{flex:1}
+.closed img{width:40px;height:40px}.closed .grow{flex:1;min-width:0}.closed .note{overflow-wrap:anywhere}
+.closedacts{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.closed{flex-wrap:wrap}.closedacts{flex:1 1 100%;justify-content:flex-end}}
+.xpparts{margin:-4px 0 12px;text-align:center}
 .helpbox{max-width:min(560px,92vw);max-height:86vh;overflow:auto}.helpbox h2{font-size:15px;margin:14px 0 6px}.helpbox h2:first-of-type{margin-top:0}
 .helpbox ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
 #navbg{display:none}
@@ -708,7 +713,7 @@ body.quick #parkbtn{padding-inline:10px}
   .row[data-pidx] .estv{display:inline;margin-left:auto;font-size:12.5px;color:var(--mute);white-space:nowrap}
   .row[data-pidx]:is(.sel,:focus-within) .estv{display:none}
   .row[data-pidx]:not(.sel):not(:focus-within) .t{flex-basis:0}
-  .toast{bottom:calc(88px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none;width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;display:flex;align-items:center;gap:4px}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none;width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;display:flex;align-items:center;gap:4px}
   .focusbar .fb-b .btn{min-height:44px;padding-inline:16px}
   .toast:has(>button:not(.x)){padding:4px 4px 4px 16px}
   .toast>button:not(.x){min-height:44px;padding:0 16px;margin-left:8px;flex:none}
@@ -736,7 +741,10 @@ body.quick #parkbtn{padding-inline:10px}
   .row .acts{gap:0}
   .now .na .btn{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;font-size:14px}
 }
-@media(max-width:520px){.trow>.acts{margin-block:-8px}}
+@media(max-width:520px){.trow>.acts{margin-block:-8px}
+  /* phone: title, then meta and actions on one line under it; no empty fold gutter, start is an icon */
+  .trow>.fold0{display:none}.trow>.t+*{margin-left:44px}.trow .acts .ib .lb{display:none}.trow .acts .ib:has(.lb){padding:0 6px}}
+.fold0{width:18px;display:inline-block;flex:none}
 /* row actions: line icons; on the phone the primary keeps a short label and the rest sit behind ⋯ */
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--ink)}
 .li{width:18px;height:18px;flex:none}.tag .li{width:13px;height:13px;vertical-align:-2px}
@@ -892,7 +900,7 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
   /* checkboxes: round, drawn inside the 44px hit area */
   .row input[type=checkbox]:not(.sw){border-radius:50%;box-shadow:inset 0 0 0 2px var(--mute)}
   .row input[type=checkbox]:not(.sw):checked{box-shadow:none}
-  .pick{border-width:2px;border-color:var(--mute)}
+  .pick{min-height:36px}
   /* floating + */
   body #addbtn,body:not(.noadd) #addbtn{border-radius:20px;box-shadow:0 6px 16px rgb(0 0 0/.16)}
   /* menus, details and help open as bottom sheets with a grab handle; the shadow is the scrim */
@@ -1132,7 +1140,7 @@ en: {
   plan_sub: "Candidates by urgency · in the order chosen, they go into free time between {0} (skipping {1})",
   no_cands: "No candidates", plan_confirm: "Confirm plan ({0} · {1})", save_no_time: "Save without time slots",
   recalc: "Recompute candidates",
-  tab_today: "Due today {0}", tab_upcoming: "Upcoming", tab_someday: "Someday {0}", tab_snoozed: "Snoozed {0}", tab_all: "All",
+  tab_today: "Today {0}", tab_upcoming: "Upcoming", tab_someday: "Someday {0}", tab_snoozed: "Snoozed {0}", tab_all: "All",
   none_today: "Nothing for today. Tasks without a due date are under 'All'", no_upcoming: "No upcoming due dates",
   someday_empty: "Someday list is empty (send tasks from a task's ⋯ menu)", tasks: "Tasks", none: "None", collected: "Collected items",
   until: "until {0}", show_again: "Show again", g_over: "Overdue", g_today: "Today", g_7: "Within 7 days", g_later: "After that",
@@ -1197,7 +1205,10 @@ en: {
   xp_q: "How was today?", xp_sub: "Dopa picked one from what you did; tap another if it fits better", xp_pick: "suggested", xp_streak: "{0} days in a row", xp_up: "Level up! Lv {0}", xp_ok: "Nice", hx_hint: "The number is how urgent it is. Tap it to see why.", hx_ok: "Got it", od_days: "{0}d late", xp_rec: "Recorded today: {0}", xp_rec_sub: "Pick another and write again to change it", xp_sub2: "Dopa suggests {0}", xp_next_stage: "{0} in {1} levels", xp_grew: "Grew! Now: {0}",
   stage_0: "Bud", stage_1: "Sprout", stage_2: "Leaves", stage_3: "Flower", stage_4: "Flower crown",
   pr_q: "First thing tomorrow", pr_sub: "It goes to the top of Today in the morning; done there = +{0} XP", pr_none: "Decide tomorrow", pr_hero: "Your pick from yesterday · done = +{0} XP", pr_kept: "Promise kept! +{0} XP",
-  goal_wrap: "Lv {0} in {1} XP · tonight's wrap-up gets you there", goal_tasks: "Lv {0} in {1} XP · {2} more done + wrap-up", goal_far: "Lv {0} in {1} XP",
+  goal_wrap: "{1} XP to go to Lv {0} · tonight's wrap-up gets you there", goal_tasks: "{1} XP to go to Lv {0} · {2} more done + wrap-up", goal_far: "{1} XP to go to Lv {0} · each wrap-up +10–40",
+  sd_sum_pr: "first tomorrow: {0}", xp_work: "done +{0}", xp_streak_b: "streak +{0}", do_later: "More, by urgency", plan_in: "✓ In", plan_add: "+ Add",
+  nav_pin_show: "Always shown (you set this)", nav_pin_hide: "Always hidden (you set this)", nav_to_auto: "Back to auto",
+  day_closed_note: "Written to {0}", undo_u: "u to undo", sd_redo: "Edit and write again", sd_moved: "{0} moved",
   day_fire: "On fire", day_steady: "Steady day", day_step: "One step", day_rest: "Rest day", day_tough: "Hung in there",
   pc_act: "Plan with AI", pc_kick: "Look at my notes and suggest what to work on next", pc_ph: "Goal, deadline, what to change… (Enter sends)", pc_send: "Send",
   pc_new: "New chat", pc_notes: "Notes sent to AI: {0}", pc_notes_auto: "Matched by the project name", pc_notes_custom: "Your list", pc_notes_edit: "Edit list",
@@ -1356,7 +1367,7 @@ ko: {
   plan_sub: "긴급도 순 후보 · 고른 순서대로 {0} 사이 빈 시간에 들어갑니다 (점심 등 {1} 제외)",
   no_cands: "후보 없음", plan_confirm: "계획 확정 ({0}건 · {1})", save_no_time: "시간 배치 없이 저장",
   recalc: "후보 다시 계산",
-  tab_today: "오늘 마감 {0}", tab_upcoming: "다가오는", tab_someday: "언젠가 {0}", tab_snoozed: "미룬 것 {0}", tab_all: "전체",
+  tab_today: "오늘 할 일 {0}", tab_upcoming: "다가오는", tab_someday: "언젠가 {0}", tab_snoozed: "미룬 것 {0}", tab_all: "전체",
   none_today: "오늘 할 일 없음. 마감 없는 일은 '전체'에 있습니다", no_upcoming: "다가오는 마감 없음",
   someday_empty: "언젠가 목록이 비어 있음 (할 일의 ⋯ 메뉴에서 보냄)", tasks: "할 일", none: "없음", collected: "수집 항목",
   until: "{0}까지", show_again: "다시 보기", g_over: "지남", g_today: "오늘", g_7: "7일 안", g_later: "그 뒤",
@@ -1421,7 +1432,10 @@ ko: {
   xp_q: "오늘은 어떤 날이었어요?", xp_sub: "한 일을 보고 Dopa가 골랐어요. 다르면 눌러서 바꿔요", xp_pick: "추천", xp_streak: "마무리 연속 {0}일", xp_up: "레벨 업! Lv {0}", xp_ok: "좋아요", hx_hint: "숫자는 급한 정도예요. 누르면 이유가 보여요.", hx_ok: "알겠어요", od_days: "{0}일 지남", xp_rec: "오늘 기록: {0}", xp_rec_sub: "다른 걸 고르고 다시 기록하면 바뀌어요", xp_sub2: "Dopa 추천: {0}", xp_next_stage: "{0}까지 {1}레벨", xp_grew: "자랐어요! 이제 {0}",
   stage_0: "알", stage_1: "새싹", stage_2: "잎", stage_3: "꽃", stage_4: "꽃왕관",
   pr_q: "내일 첫 번째로 할 것", pr_sub: "아침에 오늘 화면 맨 위에 둘게요. 끝내면 +{0} XP", pr_none: "내일 정할게요", pr_hero: "어제의 내가 고른 일 · 끝내면 +{0} XP", pr_kept: "약속 지켰어요! +{0} XP",
-  goal_wrap: "Lv {0}까지 {1} XP · 오늘 마무리만 하면 돼요", goal_tasks: "Lv {0}까지 {1} XP · 할 일 {2}개 + 마무리면 돼요", goal_far: "Lv {0}까지 {1} XP",
+  goal_wrap: "Lv {0}까지 {1} XP 남음 · 오늘 마무리만 하면 돼요", goal_tasks: "Lv {0}까지 {1} XP 남음 · 할 일 {2}개 + 마무리면 돼요", goal_far: "Lv {0}까지 {1} XP 남음 · 마무리마다 +10~40",
+  sd_sum_pr: "내일 첫 일: {0}", xp_work: "끝낸 일 +{0}", xp_streak_b: "연속 +{0}", do_later: "그 밖에, 급한 순", plan_in: "✓ 넣음", plan_add: "+ 넣기",
+  nav_pin_show: "항상 보이기로 정함", nav_pin_hide: "항상 숨기기로 정함", nav_to_auto: "자동으로",
+  day_closed_note: "{0} 에 기록했어요", undo_u: "u로 되돌리기", sd_redo: "고쳐서 다시 쓰기", sd_moved: "{0}개 옮김",
   day_fire: "불꽃 데이", day_steady: "꾸준한 날", day_step: "한 걸음", day_rest: "쉰 날", day_tough: "버틴 날",
   pc_act: "AI와 계획하기", pc_kick: "내 노트를 보고 다음에 할 만한 작업을 제안해줘", pc_ph: "목표, 마감, 바꿀 점… (Enter로 보내기)", pc_send: "보내기",
   pc_new: "새 대화", pc_notes: "AI에 보낸 노트 {0}개", pc_notes_auto: "프로젝트 이름으로 자동으로 찾았어요", pc_notes_custom: "직접 고른 목록", pc_notes_edit: "목록 고치기",
@@ -1471,7 +1485,7 @@ ko: {
   in_note: "Dopa는 읽기만 해요: 읽음 처리나 전송은 안 해요", brand_t: "설정", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
   m_due_g: "마감 바꾸기", m_hide_g: "미루기 (그날까지 숨김)", badge_over: "{0}개 밀림",
   no_results_sub: "할 일·메일·Slack·PR·Jira·일정·제안에서 찾았습니다. 단어를 줄여 보세요.", add_as_task: "\"{0}\" 할 일로 추가",
-  day_closed: "하루를 닫았습니다", day_closed_sub: "{0} 에 기록했습니다. u로 되돌릴 수 있어요.", back_today: "오늘로",
+  day_closed: "하루를 닫았어요", day_closed_sub: "{0} 에 기록했어요. u로 되돌릴 수 있어요.", back_today: "오늘로",
   help_add: "빠른 추가 단어", help_score: "긴급도 (육각형)", help_kanban: "칸반의 칸은 TODO.md의 체크박스입니다: [ ] 할 일 · [/] 진행 중 · [x] 완료",
   add_words: [["내일, 금, 다음주 월, 12/24", "마감"], ["3시, 15:00", "시각"], ["#영역", "영역 (TODO.md의 ### 제목)"], ["!high  !mid  !low", "우선순위"],
     ["~30m, ~1h", "예상 시간"], ["매일, 매주 월", "반복"], ["언젠가", "언젠가 목록"]],
@@ -1666,14 +1680,14 @@ function navSeen() {  // one write a day per page at most
 }
 function counts() {
   const due = visibleTodos().filter(t => t.due && d0(t.due) <= today()).length, od = overdueN();
-  return {today: od || due || "", plan: V.plan.length ? `${V.plan.filter(e => e.done).length}/${V.plan.length}` : "",
+  return {today: due || "",  // the same number as Today's "due N" plan: V.plan.length ? `${V.plan.filter(e => e.done).length}/${V.plan.length}` : "",
           todo: visibleTodos().filter(t => !t.someday).length, kanban: V.todos.filter(t => t.status === "doing").length || "",
           inbox: open("gmail").length + open("slack").length || "", waiting: waitingAll().n || "", pr: open("github").length, jira: open("jira").length,
           running: open("running").length, projects: open("projects").length, sugg: V.suggestions.length,
           review: V.review_due ? "!" : ""};
 }
-// digits open the menu's entries in the order they are shown (settings excluded)
-const navKeys = () => { const c = counts(); return leaves().filter(n => n[0] !== "settings" && navShown(n[0], c)).slice(0, 9); };
+// digits open the menu's entries in menu order (settings excluded); a hidden entry keeps its digit, so the others never move
+const navKeys = () => leaves().filter(n => n[0] !== "settings").slice(0, 9);
 const overdueN = () => visibleTodos().filter(t => t.due && d0(t.due) < today()).length;
 const UI = {theme: "", cal: "week", folded: [], tmore: false, navmore: false};
 function renderNav() {
@@ -1731,7 +1745,7 @@ function todoRow(t, {plain = false, depth = 0, kids = 0, noArea = false} = {}) {
     ...(t.okr || []).map(o => `<span class="tag lav">#${esc(o)}</span>`),
     t.area && !depth && !noArea ? `<span class="tag lav">${esc(t.area)}</span>` : "", ddTag(t.due)].join("");
   const folded = (UI.tfold || []).includes(t.id);
-  const fold = kids ? `<button class="fold" data-tfold="${esc(t.id)}" title="${tx(folded ? "sub_unfold" : "sub_fold", kids)}">${folded ? "▶" : "▼"}</button>` : `<span style="width:18px;display:inline-block"></span>`;
+  const fold = kids ? `<button class="fold" data-tfold="${esc(t.id)}" title="${tx(folded ? "sub_unfold" : "sub_fold", kids)}">${folded ? "▶" : "▼"}</button>` : `<span class="fold0"></span>`;
   return `<div class="row trow ${t.status === "doing" ? "doing" : ""}" data-todo="${esc(t.id)}">${fold}<input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
     <span class="t" title="${esc(wl(t.title))}${tx("dbl_rename")}" data-rename="${esc(t.id)}">${pri} ${t.time ? `<span class="slot">${t.time}</span> ` : ""}${esc(wl(t.title))}${folded && kids ? ` <span class="note">+${kids}</span>` : ""}</span>${tags}
     ${plain ? "" : `<span class="acts">${ib("edit", "rename_r", `data-edit="${esc(t.id)}"`, "sec")}${t.status === "doing" ? ib("pause", "doing_off", `data-doing="${esc(t.id)}"`, "", "act_pause") : ib("play", "doing_on", `data-doing="${esc(t.id)}"`, "", "act_start")}${ib("clock", "snooze_due_e", `data-tmenu="${esc(t.id)}"`, "sec")}${ib(t.someday ? "sun" : "cloud", t.someday ? "someday_off" : "someday_on", `data-someday="${esc(t.id)}" data-v="${t.someday ? "" : "1"}"`, "sec")}${ib("more", "act_more", `data-tmore="${esc(t.id)}" aria-haspopup="menu"`, "more")}</span>`}</div>`;
@@ -1922,7 +1936,12 @@ function sdSummary() {  // the wrap-up button says what it will do before it doe
   const n = Object.values(cnt).reduce((a, x) => a + x, 0), lab = {tomorrow: tx("to_tomorrow"), "next mon": tx("next_mon"), "+7": tx("in_1w")};
   b.textContent = n ? tx("sd_btn", n) : tx("sd_btn0");
   $("#sdsum").textContent = [...Object.entries(cnt).map(([k, v]) => `${lab[k]} ${v}`), sel.length > n ? `${tx("keep")} ${sel.length - n}` : ""]
-    .filter(Boolean).join(" · ") + (sel.length ? " → " : "") + tx("shutdown_where", `${dailyDir()}/${SD.day}.md`);
+    .filter(Boolean).join(" · ") + (sel.length ? " → " : "") + tx("shutdown_where", `${dailyDir()}/${SD.day}.md`) + sdPicks();
+}
+function sdPicks() {  // what the wrap-up also records: the day's type and tomorrow's first task
+  const X = SD.xp; if (!X) return "";
+  const k = SDT || (X.today && X.today.type) || X.suggest;
+  return ` · ${tx("day_" + k)}` + (PRC ? ` · ${tx("sd_sum_pr", wl(PRC.title))}` : "");
 }
 let planMore = false, planDraftDay = null;
 const SDN = day => "dopa-sdnote-" + day;  // the wrap-up reflection draft, kept on this PC until written
@@ -1974,14 +1993,14 @@ function dayPicker() {
 function promisePick(left) {  // the wrap-up's last question: what tomorrow starts with
   const X = SD.xp; if (!X) return "";
   const ids = new Set(), c = [];
-  for (const e of [...left.filter(e => e.k === "todo").map(e => ({id: e.ref || e.id, title: e.title})), ...visibleTodos().filter(t => !t.park).map(t => ({id: t.id, title: t.title}))])
-    if (!ids.has(e.id) && c.length < 4) { ids.add(e.id); c.push(e); }
+  for (const e of [...left.filter(e => e.k === "todo").map(e => ({id: e.ref || e.id, title: e.title, due: e.due})), ...visibleTodos().filter(t => !t.park).map(t => ({id: t.id, title: t.title, due: t.due, area: t.area}))])
+    if (!ids.has(e.id) && c.length < 4) { ids.add(e.id); c.push(e); }  // nothing is promised until picked
   if (!c.length) { PRC = null; return ""; }
-  const cur = SDP !== undefined ? SDP : X.promise && ids.has(X.promise.id) ? X.promise.id : c[0].id;
+  const cur = SDP !== undefined ? SDP : X.promise && ids.has(X.promise.id) ? X.promise.id : "";
   PRC = c.find(x => x.id === cur) || null;
   return `<div class="prpick"><div class="dph"><b>${tx("pr_q")}</b><span class="note">${esc(tx("pr_sub", X.promise_bonus || 10))}</span></div>` +
     `<div class="prg" role="radiogroup" aria-label="${esc(tx("pr_q"))}">` +
-    [...c, {id: "", title: tx("pr_none")}].map(x => `<button role="radio" aria-checked="${cur === x.id}" tabindex="${cur === x.id ? 0 : -1}" class="prk${cur === x.id ? " on" : ""}${x.id ? "" : " none"}" data-promise="${esc(x.id)}"><span class="dot"></span><span class="t">${esc(wl(x.title))}</span></button>`).join("") +
+    [...c, {id: "", title: tx("pr_none")}].map(x => `<button role="radio" aria-checked="${cur === x.id}" tabindex="${cur === x.id ? 0 : -1}" class="prk${cur === x.id ? " on" : ""}${x.id ? "" : " none"}" data-promise="${esc(x.id)}"><span class="dot"></span><span class="t">${esc(wl(x.title))}${x.due || x.area ? ` <span class="m">${esc([x.due ? tx("due_md", md(x.due)) : "", x.area || ""].filter(Boolean).join(" · "))}</span>` : ""}</span></button>`).join("") +
     `</div></div>`;
 }
 function xpReward(r) {  // after the wrap-up: the day's buddy, the points, the bar filling; a new look once per stage
@@ -1991,7 +2010,8 @@ function xpReward(r) {  // after the wrap-up: the day's buddy, the points, the b
   const h = document.createElement("div"); h.className = "help"; h.id = "xpwin"; h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.tabIndex = -1;
   h.setAttribute("aria-label", tx(grew ? "xp_grew" : "day_" + X.type));
   h.innerHTML = `<div class="helpbox xpbox"><div class="${grew ? "grown" : ""}">${buddy(X.type, 132, X.stage || 0)}</div>` +
-    `<h2>${esc(grew ? tx("xp_grew", tx("stage_" + X.stage)) : tx("day_" + X.type))}</h2><div class="xpgain" aria-live="polite">+${X.gained} XP</div>` +
+    `<h2>${esc(grew ? tx("xp_grew", tx("stage_" + X.stage)) : tx("day_" + X.type))}</h2><div class="xpgain" aria-live="polite">+${X.gained} XP</div>` + (X.parts && (X.parts.work || X.parts.streak) ? `<div class="xpparts note">${esc([`${tx("day_" + X.type)} ${X.parts.base}`,
+      X.parts.work ? tx("xp_work", X.parts.work) : "", X.parts.streak ? tx("xp_streak_b", X.parts.streak) : ""].filter(Boolean).join(" · "))}</div>` : "") +
     (up ? `<div class="xpup">${esc(tx("xp_up", X.level))}</div>` : "") + xpBar(X) +
     `<button class="btn primary" data-xpok="1">${tx("xp_ok")}</button></div>`;
   const close = () => { h.remove(); const t = back && back.isConnected ? back : $("#sdbtn") || $("#view h2"); if (t) { if (!t.hasAttribute("tabindex") && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1; t.focus(); } };
@@ -2010,7 +2030,8 @@ function praise(doneN) {  // kind words for the day, from what actually happened
 function goalLine() {  // today: how far the next level is, in things doable today
   const X = V.xp; if (!X) return "";
   const rem = X.need - X.into, msg = X.goal === 0 ? tx("goal_wrap", X.level + 1, rem) : X.goal ? tx("goal_tasks", X.level + 1, rem, X.goal) : tx("goal_far", X.level + 1, rem);
-  return `<div class="goal">${buddy("steady", 30, X.stage || 0)}<div class="grow"><div>${esc(msg)}</div><div class="xpt"><i style="width:${Math.round(100 * X.into / X.need)}%"></i></div></div></div>`;
+  const bar = X.into ? `<div class="xpt" role="progressbar" aria-valuemin="0" aria-valuemax="${X.need}" aria-valuenow="${X.into}" aria-label="Lv ${X.level}"><i style="width:${Math.round(100 * X.into / X.need)}%"></i></div>` : "";
+  return `<div class="goal">${buddy("step", 30, X.stage || 0)}<div class="grow"><div>${esc(msg)}</div>${bar}</div></div>`;
 }
 const parkRows = ts => ts.map(t => `<div class="row" data-todo="${esc(t.id)}"><span class="t">${esc(wl(t.title))}</span><span class="parkacts">
   <button class="btn sm" data-unpark="${esc(t.id)}">${tx("park_task")}</button><button class="btn sm ghost" data-psome="${esc(t.id)}">${tx("park_someday")}</button>
@@ -2102,7 +2123,7 @@ $("#focusbar").onclick = e => {
   if (d.fsplitgo) { const v = $("#fsplit").value.trim(); if (v) focusEnd("split", v); }
 };
 const SDM = {};  // wrap-up choices by ref: kept across redraws and syncs until written
-let SDdone = null;  // the last wrap-up write this session: {day, note}
+let SDdone = null, SDedit = false;  // the last wrap-up write this session: {day, note, xp, promise, moved}; SDedit: its form reopened
 function isoWeek(s) {  // "2026-W49", as Python's isocalendar names the weekly note
   const t = d0(s); t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7);
   const w1 = new Date(t.getFullYear(), 0, 4), w = 1 + Math.round(((t - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7);
@@ -2205,7 +2226,7 @@ const PAGES = {
     // the first screen is the next 1–3 things; everything else waits behind one fold
     const next = top.slice(1, 3), rest = top.slice(3);
     const more = (V.plan.length ? sec(`${tx("todays_plan")} <span class="note">${V.plan.filter(e => e.done).length}/${V.plan.length}</span>`, listOf(planRows(V.plan), "")) : "") +
-      (rest.length ? sec(tx("do_now"), listOf(rest.map(topRow), "")) : "") +
+      (rest.length ? sec(tx("do_later"), listOf(rest.map(topRow), "")) : "") +
       (dueRest.length ? sec(tx("due_soon"), listOf(todoTree(dueRest), "")) : "") +
       ((on("gmail") || on("slack")) && replies.length ? sec(tx("replies5"), listOf(replies.map(i => itemRow(i, {dismiss: true})), "")) : "");
     const nMore = (V.plan.length ? 1 : 0) + rest.length + dueRest.length + replies.length;
@@ -2228,7 +2249,7 @@ const PAGES = {
     }
     const ests = [15, 30, 45, 60, 90, 120];
     const lim = Math.max(S.plan_size + 3, ...planDraft.map((c, k) => c.on ? k + 1 : 0));
-    const rows = (planMore ? planDraft : planDraft.slice(0, lim)).map((c, k) => `<div class="row" data-pidx="${k}"><button class="pick" data-pon="${k}" aria-pressed="${!!c.on}" title="${tx(c.on ? "pick_on" : "pick_off")}">✓</button>
+    const rows = (planMore ? planDraft : planDraft.slice(0, lim)).map((c, k) => `<div class="row" data-pidx="${k}"><button class="pick" data-pon="${k}" aria-pressed="${!!c.on}" title="${tx(c.on ? "pick_on" : "pick_off")}">${tx(c.on ? "plan_in" : "plan_add")}</button>
       <span class="score">${c.score ? Math.round(c.score) : ""}</span>
       <span class="t">${c.time ? `<span class="slot">${c.time}</span> ` : ""}${link(c.title, c.url)} <span class="m">${esc((c.why || []).join(" · "))}</span></span>
       <span class="estv">${tx("min", c.est)}</span><select class="est" data-pest="${k}" aria-label="${esc(c.title)}">${ests.map(m => `<option value="${m}" ${+c.est === m ? "selected" : ""}>${tx("min", m)}</option>`).join("")}</select>
@@ -2373,8 +2394,12 @@ const PAGES = {
     const left = [...SD.left.map(e => ({...e, k: e.kind})), ...SD.overdue.map(t => ({...t, ref: t.id, k: "todo", why: tx("due_md", md(t.due))}))];
     const doneN = SD.done_todos.length + SD.done_items.length;
     // what is left comes first: it is the part that needs a decision
-    const closed = SDdone && SDdone.day === SD.day ? `<div class="closed">${buddy((SD.xp && SD.xp.today && SD.xp.today.type) || "steady", 48, (SD.xp && SD.xp.stage) || 0)}<div class="grow"><b>${tx("day_closed")}</b>
-      <div class="note">${esc(tx("day_closed_sub", SDdone.note || dailyDir()))}</div></div><button class="btn sm ghost" data-go="today">${tx("back_today")}</button></div>` : "";
+    const D = SDdone && SDdone.day === SD.day ? SDdone : null, dk = D && D.xp ? D.xp.type : (SD.xp && SD.xp.today && SD.xp.today.type) || "steady";
+    const got = D ? [D.xp ? `${tx("day_" + dk)} +${D.xp.gained} XP` : "", D.moved ? tx("sd_moved", D.moved) : "", D.promise ? tx("sd_sum_pr", wl(D.promise)) : ""].filter(Boolean).join(" · ") : "";
+    const closed = D ? `<div class="closed">${buddy(dk, 48, (SD.xp && SD.xp.stage) || 0)}<div class="grow"><b>${tx("day_closed")}</b>
+      ${got ? `<div>${esc(got)}</div>` : ""}<div class="note">${esc(D.note ? tx("day_closed_note", D.note) : tx("moved_no_daily"))}${KEYS ? " · " + esc(tx("undo_u")) : ""}</div></div>
+      <span class="closedacts">${SDedit ? "" : `<button class="btn sm ghost" data-sdedit="1">${tx("sd_redo")}</button>`}<button class="btn sm" data-go="today">${tx("back_today")}</button></span></div>` : "";
+    if (D && !SDedit) return sec(`${ico("i-moon")}${tx("wrapup")} <span class="note">${md(SD.day)}</span>`, closed);
     const parked = V.todos.filter(t => t.park);
     return sec(`${ico("i-moon")}${tx("wrapup")} <span class="note">${md(SD.day)}</span>`, (closed || praise(doneN)) +
       `<div class="grid2"><div>` +
@@ -2655,8 +2680,10 @@ function mobileSec() {
 function navSettings() {  // one switch per entry; a note only on what auto-hide is hiding right now
   const st = UI.navhide || {}, c = counts();
   return leaves().filter(n => !NAV_CORE.has(n[0])).map(n => { const shown = navShown(n[0], c), auto = !st[n[0]] && !shown;
-    return `<div class="row"><span class="t"><button class="lnk" data-go="${n[0]}">${esc(tx(n[1]))}</button>${auto ? `<span class="note">${esc(tx("nav_autohid", NAV_DAYS))}</span>` : ""}</span>` +
-      `<input type="checkbox" class="sw" role="switch" aria-label="${esc(tx(n[1]))}" data-navsw="${n[0]}" ${shown ? "checked" : ""}></div>`; });
+    const pin = st[n[0]], note = auto ? tx("nav_autohid", NAV_DAYS) : pin && UI.navauto !== false ? tx(pin === "show" ? "nav_pin_show" : "nav_pin_hide") : "";
+    return `<div class="row"><label class="t" for="nsw-${n[0]}">${esc(tx(n[1]))}${note ? `<span class="note">${esc(note)}</span>` : ""}</label>` +
+      (pin && UI.navauto !== false ? `<button class="btn sm ghost" data-navreset="${n[0]}">${tx("nav_to_auto")}</button>` : "") +
+      `<input type="checkbox" class="sw" role="switch" id="nsw-${n[0]}" data-navsw="${n[0]}" ${shown ? "checked" : ""}></div>`; });
 }
 function msPrefs(saved) {
   const P = POMO(), M = V.mobile;
@@ -2793,6 +2820,7 @@ async function preview() {
     if (q.est) chips.push(`⏱ ${tx("min", q.est)}`);
     if (q.start) chips.push(`🛫 ${tx("from_md", md(q.start))}`);
     if (q.someday) chips.push(tx("someday"));
+    if (q.area) $("#a-proj").textContent = `📂 ${q.area}`; else aProjDraw();  // the project chip says what the text names
     $("#preview").innerHTML = chips.length ? `<span class="note">${tx("read_as")}</span> <span class="tag">${esc(q.text || tx("no_text"))}</span>` + chips.map(c => `<span class="tag sky">${esc(c)}</span>`).join("") : "";
   } catch (e) { $("#preview").innerHTML = ""; }
 }
@@ -2910,7 +2938,7 @@ async function act(fn, msg, cheer) {
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-navsw],[data-hexok],[data-setv],[data-daytype],[data-promise],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-navreset],[data-sdedit],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-navsw],[data-hexok],[data-setv],[data-daytype],[data-promise],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
   if (d.aigem === "get") { gemSet(Date.now()); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
@@ -2931,6 +2959,8 @@ $("#view").onclick = async e => {
       v === "t" ? act(() => api("/api/item/todo", {id}), tx("made_task")) : act(() => api("/api/item/snooze", {id, until: v}), snoozeMsg(v))); }
   if (d.totodo) return act(() => api("/api/item/todo", {id: d.totodo}), tx("made_task"));
   if (d.hexok) { saveUI({hexseen: 1}); return render(); }
+  if (d.navreset) { const m = {...(UI.navhide || {})}; delete m[d.navreset]; saveUI({navhide: m}); renderNav(); render(); return refocus(`#nsw-${d.navreset}`); }
+  if (d.sdedit) { SDedit = true; render(); return refocus("#sdnote"); }
   if (d.navsw) { const m = {...(UI.navhide || {})}; m[d.navsw] = t.checked ? "show" : "hide"; saveUI({navhide: m}); renderNav(); return render(); }
   if (d.set) { const on = t.checked; if (d.set === "auto_local") { saveUI({auto_local: on}); return; }
     if (d.set === "navauto") { saveUI({navauto: on}); renderNav(); return render(); }
@@ -2993,8 +3023,8 @@ $("#view").onclick = async e => {
   if (d.shutdown) { const moves = [...document.querySelectorAll("[data-mv]")].filter(s => s.value).map(s => ({ref: s.dataset.mv, kind: s.dataset.kind, title: s.dataset.title, to: s.value}));
     const reflection = ($("#sdnote") || {}).value || "", day = SD.day;
     const day_type = SDT || (SD.xp && ((SD.xp.today && SD.xp.today.type) || SD.xp.suggest)) || null;
-    return act(async () => { const r = await api("/api/shutdown", {moves, reflection, day_type, promise: PRC}); const m = r.note ? tx("daily_written") + r.note : tx("moved_no_daily");
-      SDdone = {day, note: r.note}; Object.keys(SDM).forEach(k => delete SDM[k]); localStorage.removeItem(SDN(day));
+    return act(async () => { const r = await api("/api/shutdown", {moves, reflection, day_type, promise: PRC}); const m = r.note ? tx("day_closed") : tx("moved_no_daily");
+      SDdone = {day, note: r.note, xp: r.xp, promise: PRC && PRC.title, moved: moves.length}; SDedit = false; Object.keys(SDM).forEach(k => delete SDM[k]); localStorage.removeItem(SDN(day));
       xpReward(r); SDT = null; SDP = undefined; loadSD();
       if (r.undo) r.undo = m; else toast(m); return r; }, null); }
   if (d.tmenu) return taskMenu(t, d.tmenu);
@@ -3392,7 +3422,7 @@ const selRow = () => document.querySelector("#view .sel");
 function showHelp() {
   const h = document.createElement("div"); h.className = "help";
   h.innerHTML = `<div class="helpbox"><button class="ib" style="float:right" aria-label="${tx("close")}" title="${tx("close")}">✕</button>
-    <h2>${tx("shortcuts")}</h2><table>${[...tx("keys"), ...tx("keys2")].map(r => /^1[~–]6$/.test(r[0]) ? [`1–${navKeys().length}`, navKeys().map(n => tx(n[1])).join(" · ")] : r).map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join("")}</table>
+    <h2>${tx("shortcuts")}</h2><table>${[...tx("keys"), ...tx("keys2")].map(r => /^1[~–]6$/.test(r[0]) ? [`1–${navKeys().length}`, navKeys().map((n, i) => `${i + 1} ${tx(n[1])}`).join(" · ")] : r).map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join("")}</table>
     <h2>${tx("help_add")}</h2><table>${tx("add_words").map(([k, v]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(v)}</td></tr>`).join("")}</table>
     <h2>${tx("help_score")}</h2><ul>${tx("score_rules").map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="note">${esc(tx("help_kanban"))}</p></div>`;
   h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.setAttribute("aria-label", tx("shortcuts")); h.tabIndex = -1;
