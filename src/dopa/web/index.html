@@ -82,7 +82,7 @@ section h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px
 .preview{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 12px 4px;min-height:22px}
 .acts{display:flex;gap:4px;align-items:center}
 .ib{border:0;background:none;cursor:pointer;border-radius:8px;padding:2px 6px;font-size:14px;line-height:1.4;opacity:.65}
-.ib:hover{opacity:1;background:var(--mint2)}
+button.ib:hover{opacity:1;background:var(--mint2)}
 .menu{position:absolute;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0/.18);padding:6px;display:flex;flex-direction:column;min-width:150px}
 .menu button{border:0;background:none;text-align:left;padding:6px 10px;border-radius:8px;cursor:pointer}
 .menu button:hover{background:var(--mint2)}
@@ -687,6 +687,143 @@ body.quick #parkbtn{padding-inline:10px}
   nav button{min-height:44px}
   #sync small{font-size:11.5px;line-height:13px}
   #sync .dot{margin-top:3px}
+}
+/* grey-page pass (2026-12-05): grey page, white sections, grey text steps, filled controls; mute ≥4.5:1 on --bg and --fill */
+:root{--bg:light-dark(#f2f4f6,#111217);--card:light-dark(#fff,#1d1e25);--ink:light-dark(#191f28,#eceef1);--ink2:light-dark(#4e5968,#c3c9d0);
+  --mute:light-dark(#636d7a,#9aa3ad);--dis:light-dark(#b0b8c1,#4e5968);--line:light-dark(#eceef1,#2a2b33);
+  --fill:light-dark(#eef0f3,#2a2b34);--fill2:light-dark(#e3e6ea,#353640)}
+.ib-bar,.ib{--mute:light-dark(#636d7a,#9aa3ad)}
+div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep its text at full contrast */
+.btn.ghost{border-color:transparent;background:var(--fill)}
+.chip{border-color:transparent;background:var(--fill)}
+.chip.on{background:var(--accent);color:var(--on-accent)}
+.tag{border-radius:6px;background:var(--fill);color:var(--ink2);font-weight:500}
+.tag.sky{background:light-dark(#e3effd,#22324a)}
+.score,.hx,.ms-val,.slot,.ib-n,.hero h1,.day h3 .dn,.cell .n,.te .tm,.bars .b span,.hbar .v{font-variant-numeric:tabular-nums}
+@media(max-width:860px){
+  body{font-size:15px}
+  /* header and page share the grey; sections are white blocks */
+  .bar,#subnav{background:var(--bg);border-bottom:0}
+  .bar{padding-inline:8px 10px}
+  #subnav{padding:0 20px 8px}
+  #subnav .sseg,.seg,.ib-seg{background:var(--fill)}
+  #modes button.on::before{background:var(--fill)}
+  .seg button.on,.ib-seg button.on,#subnav button.on{box-shadow:0 1px 2px rgb(0 0 0/.08)}
+  main{padding:8px 20px 32px}
+  .tabs{margin-inline:-20px;padding-inline:20px}
+  .addpanel #duechips{margin:0 -16px;padding:0 16px}
+  nav{background:var(--card);border-right:0}
+  nav button.on{background:var(--fill)}
+  section h2 .ico,.hero .sum i{display:none}
+  /* type: big bold titles in the sans, grey steps under them */
+  .hero{margin:6px 0 20px;gap:4px 12px}
+  .hero h1,section h2,.navrow h2,.drawer h2,.helpbox h2,.col h3,.chart h3{font-family:inherit;font-weight:700;letter-spacing:-.02em}
+  .hero h1{font-size:26px;line-height:1.3;width:100%}
+  .hero .sum{font-size:14px;color:var(--ink2)}
+  section{margin-bottom:28px}
+  section h2{font-size:19px;margin:0 0 12px;gap:8px}
+  section h2 .note{font-size:13px;font-weight:500;letter-spacing:0;color:var(--mute)}
+  .navrow h2{font-size:20px}
+  .note{font-size:13px}
+  .day h3 .dn,.cell .n span:first-child,.te .tm{font-family:inherit;font-weight:700}
+  .te .tm{font-size:14px;font-weight:600}
+  /* sections: white, large radius, no border, no shadow; rows separated by space, not lines */
+  .list,.tl,.col,.chart,.pomo,.day,.kc,.banner,.praise,.closed,.focusbar,.now,.add,.ms .list{border:0;box-shadow:none}
+  .list,.tl,.col,.chart,.pomo,.ms .list{border-radius:20px}
+  .list{padding:6px 0}
+  .row,.ms button.row,.ms a.row,.ms summary.row{border-top:0}
+  .row{min-height:60px;padding:10px 20px;gap:12px}
+  .row .t{font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .row .t .note,.row .t .m,.row .t .tag{font-weight:500;letter-spacing:0}
+  .row .m,.row .t .m{font-size:13.5px;color:var(--mute)}
+  .row.done .t{font-weight:500}
+  .row .ib{color:var(--ink2);opacity:1;border-radius:12px}
+  .empty{padding:18px 20px;color:var(--mute)}
+  .ms .row{min-height:60px;padding:12px 20px}
+  .ms .row .t b{font-weight:600;font-size:16px}
+  .ms-head{padding:16px 20px!important}
+  .ms-gh{margin:28px 20px 10px;font-size:13.5px}
+  .ms-foot{margin:8px 20px 0}
+  .ms-group>.ms-body,.ms-sheet{border-top:0;background:color-mix(in srgb,var(--fill) 55%,var(--card))}
+  .ms-body{padding:4px 20px 18px}
+  .ms .ms-body input[type=text],.ms .ms-body input[type=password],.set input[type=text],.set input[type=password]{border:0;background:var(--fill);border-radius:12px;min-height:48px;padding:10px 14px}
+  .ms-seg button{border-radius:999px}
+  .ms-seg button.on{color:var(--on-accent);background:var(--accent);box-shadow:none}
+  .ms-pill{border-radius:8px}
+  /* the one thing: honey block, wide buttons */
+  .now{border-radius:20px;padding:20px;gap:14px;margin-bottom:24px;background:light-dark(#fff3cc,#2e2814)}
+  .now .tt{font-size:20px;letter-spacing:-.02em}
+  .now .why{color:var(--ink2);font-size:14px}
+  .now .na{gap:8px}
+  .now .na .btn{flex:1 1 0;justify-content:center;min-height:48px;border-radius:14px;font-size:15px}
+  .now .btn:not(.primary){background:var(--card);border:0}
+  .banner{background:var(--card);border-radius:18px;padding:14px 16px;gap:12px}
+  .banner .btn{min-height:44px;border-radius:12px}
+  .praise,.closed,.focusbar{border-radius:20px}
+  .focusbar{box-shadow:0 2px 12px rgb(0 0 0/.06)}
+  /* buttons: filled; secondary is grey, primary is the accent */
+  .btn{background:var(--fill);border-radius:12px;font-weight:600}
+  .btn.primary,.add>button.primary{background:var(--accent);color:var(--on-accent)}
+  .btn.sm{font-size:13.5px;padding:6px 12px;border-radius:10px}
+  .chip{border-radius:999px;font-weight:500}
+  .chip.on{font-weight:700}
+  .planbar{background:var(--bg);border-top:0;gap:8px}
+  .planbar>.btn.primary{flex:1 1 100%;min-height:52px;border-radius:16px;font-size:16px}
+  .planbar.pin{margin-inline:-20px;padding-inline:20px;box-shadow:0 -10px 16px -12px rgb(0 0 0/.12)}
+  .ms-full{min-height:52px;border-radius:16px;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .ms-acts .btn{min-height:44px;border-radius:12px}
+  /* add bar: one white field; options panel floats under it */
+  .add{background:var(--card);border-radius:18px;padding:6px 6px 6px 8px;align-items:center}
+  .add #a-text{font-size:16px;min-height:44px}
+  .add>.btn{min-height:44px;border-radius:12px;padding-inline:16px}
+  .add:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+  .addpanel{border:0;border-radius:20px;padding:14px 16px;box-shadow:0 10px 30px rgb(0 0 0/.10)}
+  .addpanel .opt,.add input,.add select{border:0;background:var(--fill);border-radius:12px;min-height:44px}
+  .addpanel #a-date.chip{min-height:36px}
+  /* calendar */
+  .day{border-radius:18px;padding:12px 14px}
+  .day.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .day.red,.day.sat,.day.wk{background:var(--card)}
+  .month{border:0;border-radius:18px;gap:1px;background:var(--line)}
+  .ev{border-radius:10px}
+  .navrow .btn.ghost.sm{border-radius:12px}
+  .kc{background:var(--bg);border-radius:14px}
+  /* checkboxes: round, drawn inside the 44px hit area */
+  .row input[type=checkbox]{border-radius:50%;box-shadow:inset 0 0 0 2px var(--mute)}
+  .row input[type=checkbox]:checked{box-shadow:none}
+  .pick{border-width:2px;border-color:var(--mute)}
+  /* floating + */
+  body #addbtn,body:not(.noadd) #addbtn{border-radius:20px;box-shadow:0 6px 16px rgb(0 0 0/.16)}
+  /* menus, details and help open as bottom sheets with a grab handle; the shadow is the scrim */
+  .menu{position:fixed!important;left:0!important;right:0;top:auto!important;bottom:0;z-index:45;min-width:0;max-height:78vh;overflow:auto;
+    border:0;border-radius:24px 24px 0 0;padding:28px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgb(0 0 0/.32)}
+  .menu button{min-height:52px;padding:0 12px;border-radius:12px;font-size:16px;font-weight:500}
+  .menu .mh{font-size:13px;font-weight:600;padding:14px 12px 4px}
+  .menu .mh:not(:first-child){border-top:0;margin-top:6px}
+  .menu input,.menu input[type=date]{margin:4px 12px 6px;min-height:48px;border:0;border-radius:12px;background:var(--fill);padding:0 12px;font-size:15px}
+  .drawer{top:auto;left:0;right:0;width:auto;max-height:88vh;border:0;border-radius:24px 24px 0 0;padding:30px 20px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(105%);box-shadow:none;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+  .drawer.on{box-shadow:0 0 0 100vmax rgb(0 0 0/.32)}
+  .drawer h2{font-size:21px;margin:6px 0 14px;line-height:1.35}
+  .drawer .kv{grid-template-columns:84px 1fr;gap:10px 12px;font-size:15px}
+  .drawer .snip{border:0;background:var(--fill);border-radius:14px;padding:12px 14px}
+  .drawer .btns{gap:8px;margin-top:18px}
+  .drawer .btns .btn{flex:1 1 calc(50% - 4px);display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font-size:15px;text-decoration:none;color:inherit}
+  .drawer .btns .btn.primary{flex-basis:100%;min-height:52px;font-size:16px;color:var(--on-accent)}
+  .drawer>.ib[data-dclose],.helpbox>.ib{min-width:44px;min-height:44px;margin:-8px -8px 0 0;border-radius:12px}
+  .help{align-items:flex-end}
+  .help>div{position:relative;width:100%;max-width:none;min-width:0;border-radius:24px 24px 0 0;padding:30px 20px calc(20px + env(safe-area-inset-bottom))}
+  .menu::before,.drawer::before,.help>div::before{content:"";position:absolute;top:10px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--dis)}
+  /* press feedback */
+  .btn,.chip,.hbtn,#addbtn,.menu button,.seg button,.ib-seg button,#subnav button{-webkit-tap-highlight-color:transparent}
+  .row[data-todo]:active,.row[data-item]:active,.ms button.row:active,.ms a.row:active,.ms summary.row:active,.menu button:active,nav button:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+  .btn:active,.chip:active{filter:brightness(.95)}
+  body:has(.drawer.on) #addbtn,body:has(>.menu) #addbtn,body:has(>.help) #addbtn{display:none}
+}
+@media(max-width:520px){.trow>.t{flex-basis:calc(100% - 72px)}}
+@media(max-width:860px) and (prefers-reduced-motion:no-preference){
+  .btn,.chip,#addbtn,.hbtn,button.ib{transition:transform .12s ease-out,filter .12s}
+  .btn:active,.chip:active,#addbtn:active,.hbtn:active,button.ib:active{transform:scale(.97)}
 }
 </style>
 </head>
