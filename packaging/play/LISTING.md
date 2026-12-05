@@ -76,6 +76,11 @@ Open source (MIT): https://github.com/chaereepark/dopa
     user's request, over HTTPS. If Play counts this as collection, declare *App info and performance: no*;
     *Personal info: no*; *Files and docs / Other user-generated content: collected, not shared, for app
     functionality, required only to sync, encrypted in transit, user can delete it in their repository.*
+  - AI breakdown (optional, user-initiated): when the user taps "Break it down", the task text goes to the
+    one AI service they connected: OpenAI (Sign in with ChatGPT), Google (their own Gemini API key), or,
+    through their vault repository, the `claude` CLI on their own PC (Anthropic). Declare *Other user-generated
+    content: shared with a third party at the user's request, for app functionality, optional, encrypted in
+    transit*. Sign-in tokens / keys stay on the device (app-private storage, no backup).
   - No data is shared with third parties for ads or analytics.
 - **Government / financial / health / news app:** no.
 - **Personal account testing rule:** a closed test with at least 12 testers for 14 days before production.

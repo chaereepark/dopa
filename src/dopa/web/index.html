@@ -850,6 +850,25 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
   body:has(.drawer.on) #addbtn,body:has(>.menu) #addbtn,body:has(>.help) #addbtn{display:none}
 }
 @media(max-width:520px){.trow>.t{flex-basis:calc(100% - 72px)}}
+/* AI breakdown sheet */
+.bdsheet{width:min(520px,94vw)}.bdsheet h2{font-size:18px;margin:2px 0 12px}
+.bdt{margin:0 44px 6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdwait{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0 10px;text-align:center}
+.bdbuddy{width:64px;height:64px;margin-bottom:6px}
+@media(prefers-reduced-motion:no-preference){.bdbuddy{animation:hop 1.3s ease-in-out infinite}}
+.bdq{margin:0 0 16px}.bdq p{margin:0 0 8px;font-weight:600;line-height:1.4}.bdq .chips{margin:0 0 8px}
+.bdq .chip{min-height:36px;padding:4px 14px;font-size:14px}
+.bdq input,.bdtitle{width:100%;box-sizing:border-box;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--card);color:inherit}
+.bdsteps{display:flex;flex-direction:column}
+.bdstep{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.bdstep:last-child{border-bottom:0}.bdstep.off .bdtitle{opacity:.45;text-decoration:line-through}
+.bdstep select.chip{min-height:34px;color:inherit}.bdmv{display:flex}.bdmv .ib{min-width:30px;min-height:34px}
+.bdsheet .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.bderr{margin:6px 0 4px;line-height:1.5}.bdby{margin:-6px 0 10px}
+.aiact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.aikey{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.aikey input{flex:1;min-width:160px}
+@media(max-width:860px){.bdsheet{width:auto}.bdsheet .btns .btn{flex:1;min-height:48px;border-radius:14px}
+  .bdstep{gap:4px}.bdtitle{padding:10px}.bdq .chip{min-height:40px}}
 @media(max-width:860px) and (prefers-reduced-motion:no-preference){
   .btn,.chip,#addbtn,.hbtn,button.ib{transition:transform .12s ease-out,filter .12s}
   .btn:active,.chip:active,#addbtn:active,.hbtn:active,button.ib:active{transform:scale(.97)}
@@ -911,6 +930,7 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
         <div class="addtop"><div class="preview" id="preview" aria-live="polite"></div>
           <button type="button" class="addhint" id="addhint" data-i18n="add_hint" data-i18n-title="help_add"></button>
           <button type="button" class="chip" id="a-proj" aria-haspopup="menu"></button>
+          <button type="button" class="chip" id="a-bd" data-i18n="bd_act" hidden></button>
           <button type="button" class="chip" id="moreopt" data-i18n="more_opts" aria-expanded="false"></button></div>
         <div class="addmore">
         <div class="chips" id="duechips">
@@ -1097,6 +1117,20 @@ en: {
   f_start: "▶ Start", f_start_t: "Start a focus timer (f)", f_left: "{0} left", f_done: "Done", f_stop: "Stop", f_more: "+10 min",
   f_split: "Split", f_split_ph: "The next small step…", f_split_add: "Add step", f_up: "Time's up. How did it go?",
   f_logged: "{0} min of focus logged", f_split_ok: "First step added under the task", f_busy: "A focus timer is already running",
+  bd_act: "Break it down", bd_loading: "Breaking it down…", bd_wait: "Breaking it down on your PC…", bd_wait_sub: "Dopa has to be open on your PC",
+  bd_wait_close: "You can close this. You'll get a note when it's ready.", bd_q: "A few questions first", bd_own: "Or type it",
+  bd_skip: "Skip, just assume", bd_next: "Next", bd_steps: "Here's a split", bd_add: "Add {0}", bd_added: "Added {0} steps",
+  bd_ready: "Breakdown ready: {0}", bd_see: "See", bd_view: "See breakdown", bd_drop: "Discard", bd_retry: "Try again", bd_up: "Move up", bd_dn: "Move down",
+  bd_keep: "Keep this step", bd_set: "Open Settings", bd_by: "by {0}",
+  ai_sec: "AI", ai_using: "In use", ai_use: "Use this", ai_preview: "preview", ai_disconnect: "Disconnect", ai_connect: "Connect",
+  ai_gpt_sub: "Uses your ChatGPT Plus or Pro plan. Preview: may not be open to every account yet.", ai_gpt_noplan: "plan use not granted",
+  ai_gpt_in: "Sign in with ChatGPT", ai_gpt_wait: "Finish signing in in your browser", ai_gpt_ok: "ChatGPT connected",
+  ai_gem_sub: "Free, no billing needed. On the free tier Google may use what you send to improve its products.",
+  ai_gem_ph: "Paste a Gemini API key", ai_gem_get: "Get a key", ai_gem_ok: "Gemini connected",
+  ai_claude: "Claude on your PC (Pro or higher)", ai_ok: "Using the claude CLI on this PC", ai_nologin: "claude CLI found, not logged in.",
+  ai_none: "claude CLI not found.", ai_how: "Install Claude Code, run claude in a terminal, then type /login.", ai_phone: "Uses the claude login on your PC",
+  ai_pc_last: "last handled by {0}, {1}", ai_pc_never: "no PC has handled one yet",
+  ai_privacy: "Task text goes only to the AI in use, only when you tap Break it down.",
   focus_today: "{0} min of focus today",
   cheers: ["Nice, one less thing.", "Done! That counts.", "Look at you go.", "Checked off. Take a breath.", "Good work. Next one, or a short break?"],
   praise_many: "{0} things done today. That is a real day's work!", praise_some: "{0} done today. Each one moved something forward.",
@@ -1292,6 +1326,20 @@ ko: {
   f_start: "▶ 시작", f_start_t: "집중 타이머 시작 (f)", f_left: "{0} 남음", f_done: "끝냈어요", f_stop: "그만", f_more: "+10분",
   f_split: "쪼개기", f_split_ph: "다음 작은 한 걸음…", f_split_add: "넣기", f_up: "시간 됐어요. 어땠어요?",
   f_logged: "집중 {0}분 기록했어요", f_split_ok: "첫 단계를 하위 할 일로 넣었어요", f_busy: "이미 집중 타이머가 돌고 있어요",
+  bd_act: "잘게 쪼개기", bd_loading: "쪼개는 중…", bd_wait: "PC에서 쪼개는 중…", bd_wait_sub: "PC의 Dopa가 켜져 있어야 해요",
+  bd_wait_close: "닫아도 돼요. 결과가 오면 알려 드릴게요.", bd_q: "먼저 몇 가지만 물어볼게요", bd_own: "직접 적기",
+  bd_skip: "건너뛰기", bd_next: "다음", bd_steps: "이렇게 쪼개 봤어요", bd_add: "{0}개 추가", bd_added: "단계 {0}개 추가했어요",
+  bd_ready: "쪼갠 결과가 왔어요: {0}", bd_see: "보기", bd_view: "쪼갠 결과 보기", bd_drop: "버리기", bd_retry: "다시 해 보기", bd_up: "위로", bd_dn: "아래로",
+  bd_keep: "이 단계 넣기", bd_set: "설정 열기", bd_by: "{0}",
+  ai_sec: "AI", ai_using: "사용 중", ai_use: "이걸로 쓰기", ai_preview: "미리보기", ai_disconnect: "연결 해제", ai_connect: "연결",
+  ai_gpt_sub: "ChatGPT Plus 이상 요금제로 써요. 미리보기라 아직 모든 계정에 열려 있지 않을 수 있어요.", ai_gpt_noplan: "요금제 사용 권한 없음",
+  ai_gpt_in: "ChatGPT로 로그인", ai_gpt_wait: "브라우저에서 로그인을 마치세요", ai_gpt_ok: "ChatGPT 연결됨",
+  ai_gem_sub: "무료, 결제 정보 필요 없음. 무료 등급에서는 Google이 보낸 내용을 제품 개선에 쓸 수 있어요.",
+  ai_gem_ph: "Gemini API 키 붙여넣기", ai_gem_get: "키 만들기", ai_gem_ok: "Gemini 연결됨",
+  ai_claude: "PC의 Claude (Pro 이상)", ai_ok: "이 PC의 claude CLI 사용 중", ai_nologin: "claude CLI는 있지만 로그인 안 됨.",
+  ai_none: "claude CLI를 찾지 못했어요.", ai_how: "Claude Code를 설치하고 터미널에서 claude 실행 후 /login 하세요.", ai_phone: "PC의 claude 로그인을 사용해요",
+  ai_pc_last: "마지막 처리 {0}, {1}", ai_pc_never: "아직 PC가 처리한 적 없어요",
+  ai_privacy: "할 일 내용은 '잘게 쪼개기'를 누를 때만, 사용 중인 AI로만 가요.",
   focus_today: "오늘 집중 {0}분",
   cheers: ["하나 끝! 잘했어요.", "완료! 이것도 진짜 진척이에요.", "오, 해냈네요.", "체크! 숨 한 번 돌려요.", "좋아요. 다음 거 할까요, 잠깐 쉴까요?"],
   praise_many: "오늘 {0}개나 끝냈어요. 정말 잘했어요!", praise_some: "오늘 {0}개 끝냈어요. 하나하나가 다 앞으로 간 거예요.",
@@ -1384,7 +1432,7 @@ async function api(path, body) {
   const r = await fetch(path, body === undefined ? {headers: {"X-Token": T}} :
     {method: "POST", headers: {"X-Token": T, "Content-Type": "application/json"}, body: JSON.stringify(body)});
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.ok === false) throw new Error(j.error || r.statusText || tx("failed"));
+  if (!r.ok || j.ok === false) { const e = new Error(j.error || r.statusText || tx("failed")); e.code = j.code; throw e; }
   return j;
 }
 function toast(m, action, buddy) {  // buddy: the mascot hops in, for a finished task
@@ -1544,6 +1592,7 @@ function todoRow(t, {plain = false, depth = 0, kids = 0, noArea = false} = {}) {
   const tags = [t.recur ? `<span class="tag sky" title="${esc(t.recur)}">🔁</span>` : "",
     t.start && hiddenT(t) ? `<span class="tag">🛫 ${md(t.start)}</span>` : "",
     t.est ? `<span class="tag">⏱ ${tx("min", t.est)}</span>` : "",
+    aiReady(t.id) ? `<span class="tag sun" title="${esc(tx("bd_view"))}">✨</span>` : "",
     ...(t.okr || []).map(o => `<span class="tag lav">#${esc(o)}</span>`),
     t.area && !depth && !noArea ? `<span class="tag lav">${esc(t.area)}</span>` : "", ddTag(t.due)].join("");
   const folded = (UI.tfold || []).includes(t.id);
@@ -1889,7 +1938,7 @@ const PAGES = {
     if (!SET) { api("/api/settings").then(r => { SET = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return `<p class="note">${tx("loading")}</p>`; }
     const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
     const saved = SET.lang_saved || LANG;
-    if (V.mobile) return `<div class="set ms">` + mobileSec() + msPrefs(saved) + `</div>`;
+    if (V.mobile) return `<div class="set ms">` + mobileSec() + msGroup(tx("ai_sec"), `<div class="list" id="ai">${aiRows().join("")}</div>`) + msPrefs(saved) + `</div>`;
     return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
       `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
         <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
@@ -1901,7 +1950,7 @@ const PAGES = {
       `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${themeSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("color")}</b></span>${colorSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("keyboard")}</b><br><span class="note">${tx("kbd_sub")}</span></span></div>`,
-    ], "")) + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
+    ], "")) + `<div id="ai">` + sec(ico("i-spark") + tx("ai_sec"), listOf(aiRows(), "")) + `</div>` + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
     sec(ico("i-home") + tx("home_sec"), listOf([
       `<div class="row"><span class="t">${H.ready ? "✅" : "1️⃣"} <b>${tx("h_folder")}</b> ${H.ready ? `<span class="note">${esc(H.vault)}</span>` : `<span class="note">${tx("h_folder_sub")}</span>`}</span></div>`,
       H.ready ? "" : `<div class="row"><span class="t"><input type="text" id="h-folder" placeholder="${tx("h_folder_ph")}"><br><input type="text" id="h-emails" placeholder="${tx("h_emails_ph")}" style="margin-top:6px"></span><button class="btn primary sm" data-homesetup="1">${tx("create")}</button></div>`,
@@ -2454,6 +2503,7 @@ async function refresh(force) {
       if (!document.querySelector(".menu") && !(ae && ae.closest && ae.closest("#view select, #view input:not([type=checkbox]), #view textarea"))) render();
     }
     if (V && !firstPull(V)) document.body.classList.remove("loading");
+    aiWatch();
     if (v.job.running && !wasRunning) { clearTimeout(loopT); loopT = setTimeout(loop, 1500); }  // a sync just started: follow it
     if (wasRunning && !v.job.running) { if (v.job.error) toastErr(tx("sync_failed") + v.job.error); else toast(tx("sync_done")); SD = RV = ST = null; render(); }
   } catch (e) { document.body.classList.remove("loading"); showDown(true); }
@@ -2461,7 +2511,15 @@ async function refresh(force) {
 let loopT;
 // phone in the background: no polling (on the desktop the polls are the window's heartbeat)
 const asleep = () => document.hidden && V && V.mobile;
-function loop() { clearTimeout(loopT); (asleep() ? Promise.resolve() : refresh()).finally(() => { clearTimeout(loopT); loopT = setTimeout(loop, V && ((V.job && V.job.running) || (V.mobile && (V.mobile.login || {}).state === "pending")) ? 1500 : 10000); }); }
+let aiPullAt = 0, aiSignin = 0;
+function aiPoll() {
+  const M = V && V.mobile;  // phone, a breakdown waiting on the PC: pull every 20 s while the app is visible
+  if (M && M.ready && !document.hidden && !(V.job && V.job.running) && (V.ai || []).some(j => j.status === "pending") && Date.now() - aiPullAt > 20e3) {
+    aiPullAt = Date.now(); api("/api/sync", {}).catch(() => {}); }
+  if (aiSignin && Date.now() - aiSignin < 300e3 && page === "settings" && SET)  // ChatGPT sign-in open in the browser
+    api("/api/ai").then(r => { const was = SET.ai && SET.ai.chatgpt.connected; SET.ai = r.ai; if (r.ai.chatgpt.connected && !was) { aiSignin = 0; toast(tx("ai_gpt_ok")); render(); } }).catch(() => {});
+}
+function loop() { clearTimeout(loopT); aiPoll(); (asleep() ? Promise.resolve() : refresh()).finally(() => { clearTimeout(loopT); loopT = setTimeout(loop, V && ((V.job && V.job.running) || (V.mobile && (V.mobile.login || {}).state === "pending")) ? 1500 : 10000); }); }
 loop();
 
 // ---- quick-add preview (3) ----
@@ -2493,7 +2551,10 @@ $("#moreopt").addEventListener("mousedown", e => e.preventDefault());
 $("#addhint").addEventListener("mousedown", e => e.preventDefault());
 $("#addhint").onclick = showHelp;
 $("#moreopt").onclick = () => { const on = document.body.classList.toggle("addopts"); $("#moreopt").setAttribute("aria-expanded", on); };
-$("#a-text").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(preview, 200); };
+$("#a-text").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(preview, 200); $("#a-bd").hidden = QUICK || !$("#a-text").value.trim(); };
+let bdNext = false;  // the add sheet's 잘게 쪼개기: add the task first, then break it down
+$("#a-bd").addEventListener("mousedown", e => e.preventDefault());
+$("#a-bd").onclick = () => { if (!$("#a-text").value.trim()) return $("#a-text").focus(); bdNext = true; $("#add").requestSubmit(); };
 
 // ---- menus (snooze / due) ----
 function closeMenu() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
@@ -2559,13 +2620,15 @@ $("#parkbtn").addEventListener("mousedown", e => e.preventDefault());
 $("#parkbtn").onclick = () => { if (!$("#a-text").value.trim()) return $("#a-text").focus(); parkNext = true; $("#add").requestSubmit(); };
 $("#a-text").addEventListener("keydown", e => { if (e.key === "Enter" && e.altKey && !e.isComposing) { e.preventDefault(); $("#parkbtn").click(); } });
 $("#add").onsubmit = async e => { e.preventDefault();
-  const park = parkNext; parkNext = false;
+  const park = parkNext, bd = bdNext && !park && !QUICK; parkNext = bdNext = false;
   const body = park ? {text: $("#a-text").value, park: true}
     : {text: $("#a-text").value, due: $("#a-due").value.trim(), area: $("#a-area").value, priority: $("#a-pri").value, recur: $("#a-recur").value,
        section: $("#a-area").value ? A_SEC : ""};
   try { const r = await api("/api/todo/add", body);
     toast(park ? tx("parked") : `${tx("added", r.text)}${r.due ? " · " + dday(r.due) : ""}${r.recur ? " · 🔁" : ""} → ${r.where}`, QUICK ? null : [tx("undo"), doUndo]);
     if (QUICK) { setTimeout(() => window.close(), 600); return; }
+    if (bd && r.id) { if (!V.todos.some(x => x.id === r.id)) V.todos.push({id: r.id, title: r.text}); bdOpen(r.id, r.text); }
+    $("#a-bd").hidden = true;
     document.body.classList.remove("addopts"); $("#a-text").value = ""; $("#a-due").value = ""; $("#a-recur").value = ""; $("#a-hint").textContent = ""; $("#preview").innerHTML = ""; $("#a-due").oninput(); refresh(true); }
   catch (err) { toastErr(err.message); } };
 
@@ -2579,13 +2642,18 @@ async function act(fn, msg, cheer) {
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],.cell[data-date]") || e.target;
   const d = t.dataset;
+  if (d.aiuse) return aiSet({use: d.aiuse});
+  if (d.aigem) return aiSet({provider: "gemini", key: d.aigem === "in" ? ($("#ai-gkey") || {}).value || "" : ""}, d.aigem === "in" ? tx("ai_gem_ok") : tx("off"));
+  if (d.aigpt === "out") return aiSet({provider: "chatgpt", logout: true}, tx("off"));
+  if (d.aigpt === "in") { try { const r = await api("/api/ai/connect", {provider: "chatgpt"}); if (V.mobile) openOut(r.url); aiSignin = Date.now(); toast(tx("ai_gpt_wait")); }
+    catch (err) { toastErr(err.message); } return; }
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
   if (d.tmore) { const id = d.tmore, t0 = V.todos.find(x => x.id === id) || {}, lb = k => tx(k).replace(/\s*\([a-z]\)$/, "");
-    return menu(t, [["e", lb("rename_r")], ["m", lb("snooze_due_e")], ["p", tx("m_pri")], ["v", tx("move_proj")], ["s", lb(t0.someday ? "someday_off" : "someday_on")], ["x", tx("m_drop")]], v =>
-      v === "e" ? startRename(id) : v === "m" ? taskMenu(t, id) : v === "v" ? moveMenu(t, id)
+    return menu(t, [["b", tx(aiReady(id) ? "bd_view" : "bd_act")], ["e", lb("rename_r")], ["m", lb("snooze_due_e")], ["p", tx("m_pri")], ["v", tx("move_proj")], ["s", lb(t0.someday ? "someday_off" : "someday_on")], ["x", tx("m_drop")]], v =>
+      v === "b" ? bdOpen(id) : v === "e" ? startRename(id) : v === "m" ? taskMenu(t, id) : v === "v" ? moveMenu(t, id)
       : v === "p" ? lLater(() => menu(t, [["#", tx("m_pri")], ["high", tx("p_high")], ["mid", tx("p_mid")], ["low", tx("p_low")], ["", tx("p_none")]], pr => act(() => api("/api/todo/update", {id, priority: pr}), null)))
       : v === "x" ? act(() => api("/api/todo/update", {id, status: "cancelled"}), tx("dropped"))
       : act(() => api("/api/todo/update", {id, someday: !t0.someday}), tx(t0.someday ? "from_someday" : "to_someday"))); }
@@ -2676,6 +2744,120 @@ $("#view").onchange = async e => { const d = e.target.dataset; if (d.pest !== un
 
 $("#srcwarn").onclick = e => { if (!e.target.dataset.gosrc) return; page = "settings"; SET = null; saveUI({page}); render();
   setTimeout(() => { const x = $("#sources"); if (x) x.scrollIntoView({block: "start"}); }, 400); };
+// ---- AI breakdown (잘게 쪼개기): questions -> steps preview -> sub-tasks ----
+let BD = null;  // {id, title, history, view: loading|wait|q|steps|err, qs, ans, steps, note, job, err, code, by}
+const AI_SEEN = {};  // job id -> status last seen, for the "ready" note
+const aiJob = id => ((V && V.ai) || []).find(j => j.task_id === id);
+const aiReady = id => { const j = aiJob(id); return !!j && j.status !== "pending"; };
+const openOut = url => { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); };
+async function aiSet(body, msg) {
+  try { const r = await api("/api/ai/connect", body); if (SET) SET.ai = r.ai; if (msg) toast(msg); render(); } catch (err) { toastErr(err.message); } }
+function aiRows() {
+  const A = SET && SET.ai; if (!A) return [];
+  const on = A.connected, G = A.chatgpt, M = A.gemini, C = A.claude;
+  const use = k => on[k] ? (A.use === k ? `<span class="tag sun">${tx("ai_using")}</span>` : `<button class="btn sm ghost" data-aiuse="${k}">${tx("ai_use")}</button>`) : "";
+  const pc = A.pc && A.pc.at ? tx("ai_pc_last", A.pc.by || "PC", ago(A.pc.at)) : tx("ai_pc_never");
+  return [
+    `<div class="row"><span class="t"><b>ChatGPT</b> <span class="tag">${tx("ai_preview")}</span><br><span class="note">${G.connected ? esc(G.email || "") + (G.plan ? "" : " · " + tx("ai_gpt_noplan")) : tx("ai_gpt_sub")}</span></span>
+      <span class="aiact">${use("chatgpt")}${G.connected ? `<button class="btn sm ghost" data-aigpt="out">${tx("ai_disconnect")}</button>` : `<button class="btn sm" data-aigpt="in">${tx("ai_gpt_in")}</button>`}</span></div>`,
+    `<div class="row"><span class="t"><b>Gemini</b><br><span class="note">${M.connected ? esc(M.key || "") + (M.model ? " · " + esc(M.model) : "") : tx("ai_gem_sub")}</span>` +
+      (M.connected ? "" : `<span class="aikey"><input type="password" id="ai-gkey" placeholder="${esc(tx("ai_gem_ph"))}" aria-label="${esc(tx("ai_gem_ph"))}" autocomplete="off" spellcheck="false"><button class="btn sm" data-aigem="in">${tx("ai_connect")}</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${tx("ai_gem_get")} ↗</a></span>`) +
+      `</span><span class="aiact">${use("gemini")}${M.connected ? `<button class="btn sm ghost" data-aigem="out">${tx("ai_disconnect")}</button>` : ""}</span></div>`,
+    `<div class="row"><span class="t"><b>${tx("ai_claude")}</b><br><span class="note">${A.phone ? tx("ai_phone") + " · " + pc
+      : (C.logged_in ? tx("ai_ok") : (C.found ? tx("ai_nologin") : tx("ai_none")) + " " + tx("ai_how")) + (A.pc && A.pc.at ? " · " + pc : "")}</span></span><span class="aiact">${use("claude")}</span></div>`,
+    `<div class="row"><span class="t"><span class="note">${tx("ai_privacy")}</span></span></div>`];
+}
+function bdOpen(id, title) {
+  const t = (V.todos || []).find(x => x.id === id), j = aiJob(id);
+  BD = {id, title: title || (t ? wl(t.title) : ""), history: [], view: "loading"};
+  if (!j) return bdAsk(false);
+  BD.job = j.id; BD.history = j.answers || [];
+  if (j.status === "pending") BD.view = "wait"; else bdResult(j.status === "error" ? {ok: false, ...(j.result || {})} : j.result);
+  bdDraw();
+}
+async function bdAsk(skip) {
+  BD.view = "loading"; bdDraw();
+  const me = BD;
+  try {
+    const r = await api("/api/ai/breakdown", {id: me.id, history: me.history, skip});
+    if (BD !== me) return;
+    if (r.kind === "waiting") { BD.job = r.job; BD.view = "wait"; AI_SEEN[r.job] = "pending"; refresh(true); } else bdResult(r);
+  } catch (e) { if (BD !== me) return; BD.view = "err"; BD.err = e.message; BD.code = e.code; }
+  bdDraw();
+}
+function bdResult(r) {
+  if (!r || r.ok === false) { BD.view = "err"; BD.code = r && r.code; BD.err = (r && r.error) || tx("failed"); return; }
+  BD.by = r.by;
+  if (r.kind === "questions") { BD.view = "q"; BD.qs = r.questions || []; BD.ans = {}; }
+  else { BD.view = "steps"; BD.steps = (r.steps || []).map(x => ({title: x.title, minutes: x.minutes, keep: true})); BD.note = r.note || ""; }
+}
+const BD_MIN = [5, 10, 15, 20, 30, 45, 60];
+const bdCount = () => BD.steps.filter(x => x.keep && x.title.trim()).length;
+function bdDraw() {
+  let h = $("#bd");
+  if (!BD) { if (h) h.remove(); return; }
+  if (!h) { h = document.createElement("div"); h.className = "help"; h.id = "bd"; h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.tabIndex = -1;
+    h.onclick = bdClick; h.oninput = bdInput; h.onchange = bdChange; document.body.appendChild(h); }
+  h.setAttribute("aria-label", tx("bd_act"));
+  const B = BD, head = `<button class="ib" style="float:right" data-bdx="1" aria-label="${tx("close")}" title="${tx("close")}">✕</button><p class="note bdt">${esc(B.title)}</p>`;
+  let body;
+  if (B.view === "loading" || B.view === "wait") body = `<div class="bdwait" aria-live="polite"><img src="/icon.svg" alt="" class="bdbuddy"><b>${tx(B.view === "wait" ? "bd_wait" : "bd_loading")}</b>` +
+    (B.view === "wait" ? `<span class="note">${tx("bd_wait_sub")}</span><span class="note">${tx("bd_wait_close")}</span>` : "") + `</div>`;
+  else if (B.view === "err") body = `<h2>${tx("bd_act")}</h2><p class="bderr">${esc(B.err)}</p><div class="btns">` +
+    (["no_provider", "no_cli", "gpt_signin", "bad_key", "gpt_not_eligible"].includes(B.code) ? `<button class="btn" data-bdset="1">${tx("bd_set")}</button>` : "") +
+    (B.job ? `<button class="btn" data-bddrop="1">${tx("bd_drop")}</button>` : "") + `<button class="btn primary" data-bdretry="1">${tx("bd_retry")}</button></div>`;
+  else if (B.view === "q") body = `<h2>${tx("bd_q")}</h2>` + B.qs.map(q => `<div class="bdq"><p>${esc(q.text)}</p><div class="chips">` +
+      q.options.map(o => `<button type="button" class="chip${B.ans[q.id] === o ? " on" : ""}" data-bdopt="${esc(q.id)}" data-v="${esc(o)}" aria-pressed="${B.ans[q.id] === o}">${esc(o)}</button>`).join("") + `</div>` +
+      (q.allow_text ? `<input data-bdtext="${esc(q.id)}" placeholder="${esc(tx("bd_own"))}" aria-label="${esc(q.text)}" value="${esc(q.options.includes(B.ans[q.id]) ? "" : B.ans[q.id] || "")}">` : "") + `</div>`).join("") +
+    `<div class="btns"><button class="btn" data-bdskip="1">${tx("bd_skip")}</button><button class="btn primary" data-bdnext="1">${tx("bd_next")}</button></div>`;
+  else body = `<h2>${tx("bd_steps")}</h2>${B.note ? `<p class="note bdby">${esc(B.note)}</p>` : ""}<div class="bdsteps">` + B.steps.map((x, i) =>
+      `<div class="bdstep${x.keep ? "" : " off"}"><input type="checkbox" data-bdkeep="${i}" ${x.keep ? "checked" : ""} aria-label="${esc(tx("bd_keep"))}">` +
+      `<input class="bdtitle" data-bdtitle="${i}" value="${esc(x.title)}" aria-label="${esc(x.title)}">` +
+      `<select class="chip" data-bdmin="${i}" aria-label="${esc(tx("k_est"))}">${[...new Set([...BD_MIN, x.minutes])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === x.minutes ? "selected" : ""}>${tx("min", m)}</option>`).join("")}</select>` +
+      `<span class="bdmv"><button class="ib" data-bdup="${i}" ${i ? "" : "disabled"} aria-label="${esc(tx("bd_up"))}">↑</button><button class="ib" data-bddn="${i}" ${i < B.steps.length - 1 ? "" : "disabled"} aria-label="${esc(tx("bd_dn"))}">↓</button></span></div>`).join("") +
+    `</div><div class="btns">${B.job ? `<button class="btn" data-bddrop="1">${tx("bd_drop")}</button>` : ""}<button class="btn primary" data-bdadd="1" ${bdCount() ? "" : "disabled"}>${tx("bd_add", bdCount())}</button></div>`;
+  const wasIn = h.contains(document.activeElement);
+  h.innerHTML = `<div class="helpbox bdsheet">${head}${body}</div>`;
+  if (!wasIn) (h.querySelector("[data-bdopt],.bdtitle,.btn.primary") || h.querySelector("[data-bdx]")).focus({preventScroll: true});
+}
+function bdClose() { BD = null; bdDraw(); }
+function bdInput(e) {
+  const d = e.target.dataset;
+  if (d.bdtitle !== undefined) { BD.steps[+d.bdtitle].title = e.target.value; const b = $("#bd [data-bdadd]"); if (b) { b.textContent = tx("bd_add", bdCount()); b.disabled = !bdCount(); } }
+  if (d.bdtext !== undefined) { BD.ans[d.bdtext] = e.target.value; $("#bd").querySelectorAll(`[data-bdopt="${CSS.escape(d.bdtext)}"]`).forEach(c => { c.classList.remove("on"); c.setAttribute("aria-pressed", "false"); }); }
+}
+function bdChange(e) {
+  const d = e.target.dataset;
+  if (d.bdkeep !== undefined) { BD.steps[+d.bdkeep].keep = e.target.checked; bdDraw(); }
+  if (d.bdmin !== undefined) BD.steps[+d.bdmin].minutes = +e.target.value;
+}
+async function bdClick(e) {
+  const h = $("#bd"); if (e.target === h) return bdClose();
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.bdx) return bdClose();
+  if (d.bdopt !== undefined) { BD.ans[d.bdopt] = BD.ans[d.bdopt] === d.v ? "" : d.v; return bdDraw(); }
+  if (d.bdnext || d.bdskip) { BD.history = [...BD.history, {questions: BD.qs, answers: {...BD.ans}}]; return bdAsk(!!d.bdskip); }
+  if (d.bdretry) return bdAsk(false);
+  if (d.bdset) { bdClose(); page = "settings"; selIdx = -1; SET = null; saveUI({page}); render(); return; }
+  if (d.bdup !== undefined || d.bddn !== undefined) { const i = +(d.bdup ?? d.bddn), k = d.bdup !== undefined ? i - 1 : i + 1;
+    [BD.steps[i], BD.steps[k]] = [BD.steps[k], BD.steps[i]]; bdDraw(); return $(`#bd [data-${d.bdup !== undefined ? "bdup" : "bddn"}="${k}"]`)?.focus(); }
+  if (d.bddrop) { const job = BD.job; bdClose(); try { await api("/api/ai/done", {job}); } catch (err) { toastErr(err.message); } return refresh(true); }
+  if (d.bdadd) { const steps = BD.steps.filter(x => x.keep && x.title.trim()).map(x => ({title: x.title.trim(), minutes: x.minutes})), id = BD.id, job = BD.job;
+    b.disabled = true;
+    try { const r = await api("/api/todo/children", {id, steps, job}); bdClose(); toast(tx("bd_added", r.n), [tx("undo"), doUndo]); }
+    catch (err) { b.disabled = false; toastErr(err.message); }
+    return refresh(true); }
+}
+function aiWatch() {  // phone: a PC answered a job since the last look
+  if (BD && !$("#bd")) BD = null;  // closed by Esc / back
+  for (const j of (V && V.ai) || []) {
+    const was = AI_SEEN[j.id]; AI_SEEN[j.id] = j.status;
+    if (was !== "pending" || j.status === "pending") continue;
+    if (BD && BD.job === j.id && BD.view === "wait") { BD.history = j.answers || BD.history; bdResult(j.status === "error" ? {ok: false, ...(j.result || {})} : j.result); bdDraw(); }
+    else toast(tx("bd_ready", wl(j.title)), [tx("bd_see"), () => bdOpen(j.task_id)]);
+  }
+}
 // ---- detail drawer (5, 6) ----
 const SRC = () => tx("src");
 function openDrawer(id) {
@@ -2714,6 +2896,7 @@ function openTask(id) {  // a task's details: what the TODO.md line says, plus h
   drawerShow(`<div class="note">${tx("task_kind")}</div><h2 id="drawer-h">${esc(wl(t.title))}</h2><div class="kv">${kv.join("")}</div>
     <div class="btns"><button class="btn sm primary" data-focus="${esc(id)}">${tx("f_start")}</button><button class="btn sm" data-done="${esc(id)}">${tx("mark_done")}</button><button class="btn sm ghost" data-tmenu="${esc(id)}">${tx("snooze")}</button>
     <button class="btn sm ghost" data-wait="${esc(id)}">${tx(t.waiting ? "w_off" : "w_on")}</button>
+    <button class="btn sm ghost" data-bd="${esc(id)}">${tx(aiReady(id) ? "bd_view" : "bd_act")}</button>
     <button class="btn sm ghost" data-edit="${esc(id)}">${tx("rename_r")}</button><button class="btn sm ghost" data-tmove="${esc(id)}">${tx("move_proj")}</button>${obs ? `<a class="btn sm ghost" href="${esc(obs)}">${tx("open_obs")}</a>` : ""}</div>`, id);
 }
 let drawerBack = null;
@@ -2730,6 +2913,7 @@ $("#drawer").onclick = e => { const d = (e.target.closest("button") || e.target)
   if (d.tmove) { e.stopPropagation(); const id = d.tmove, r = document.querySelector(`#view [data-todo="${CSS.escape(id)}"] .t`);  // the menu sits under the panel: close it, anchor on the row
     closeDrawer(); return moveMenu(r || $("#view"), id); }
   if (d.focus) { closeDrawer(); return focusStartRef(d.focus); }
+  if (d.bd) { closeDrawer(); return bdOpen(d.bd); }
   if (d.wait) { closeDrawer(); return waitToggle(d.wait); } };
 $("#drawer").addEventListener("keydown", e => {  // keep Tab inside the open panel
   if (e.key !== "Tab") return;

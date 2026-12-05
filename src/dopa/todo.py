@@ -215,7 +215,7 @@ def update(path: Path, tid: str, *, status: str | None = None, due: str | None =
     return task_id(body)
 
 
-def add_child(path: Path, tid: str, text: str, today: dt.date | None = None) -> str | None:
+def add_child(path: Path, tid: str, text: str, today: dt.date | None = None, est: int | None = None) -> str | None:
     """A sub-task under `tid`, after its last descendant (the first step of a split). Returns the new id."""
     text = " ".join(text.split())
     if not text:
@@ -231,7 +231,7 @@ def add_child(path: Path, tid: str, text: str, today: dt.date | None = None) -> 
             under.add(x["id"])
             last = max(last, x["line"])
     indent = re.match(r"\s*", lines[t["line"]]).group(0)
-    body = f"{text} ➕ {today or util.now().date()}"
+    body = f"{text} {f'⏱ {est}m ' if est else ''}➕ {today or util.now().date()}"
     lines.insert(last + 1, f"{indent}  - [ ] {body}")
     util.write_atomic(path, "\n".join(lines) + "\n")
     return task_id(body)

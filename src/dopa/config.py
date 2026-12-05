@@ -29,7 +29,7 @@ DEFAULTS: dict = {
     },
     "sources": {"github": True, "jira": True, "gmail": True, "calendar": True, "slack": True,
                 "projects": True, "running": True, "suggest": True},
-    "models": {"fetch": "haiku", "suggest": "sonnet", "agent": "sonnet"},
+    "models": {"fetch": "haiku", "suggest": "sonnet", "agent": "sonnet", "breakdown": "claude-opus-5-5"},
     "claude_bin": None,
     "claude_config_dir": None,             # another Claude login (CLAUDE_CONFIG_DIR) for this mode's connectors
     "mode": "work",                        # default mode on this PC; `--mode` overrides per command

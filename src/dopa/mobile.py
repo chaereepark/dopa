@@ -583,5 +583,6 @@ def start(files_dir: str) -> str:
     except OSError:
         srv = ThreadingHTTPServer(("127.0.0.1", 0), app_mod.handler(a))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    a.port = srv.server_address[1]
     _server.update(app=a, srv=srv, url=f"http://127.0.0.1:{srv.server_address[1]}/")
     return f"{_server['url']}#n={a.new_nonce()}"

@@ -32,6 +32,9 @@ plain Markdown, and stays out of the way until you press sync.
   to your notes.
 - 📝 **Plain Markdown you own**: tasks use [Obsidian Tasks](https://publish.obsidian.md/tasks/) syntax;
   two PCs can share one git-synced vault (Dopa resolves its own merge conflicts).
+- ✨ **Break it down**: AI splits a task into 3–8 small steps (the first one tiny), asking up to three
+  questions first when the task is vague; you edit, reorder and add them as sub-tasks. Connect ChatGPT
+  (Plus/Pro, preview), a free Gemini key, or the `claude` CLI on your PC (the phone relays through the vault).
 - 🔒 **Read-only by design**: never sends mail or Slack, never changes PRs or tickets, no telemetry.
 
 ## Compared with

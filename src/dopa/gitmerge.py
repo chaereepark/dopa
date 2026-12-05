@@ -110,6 +110,15 @@ def merge_state(base: dict, a: dict, b: dict) -> dict:
         if (x is None or y is None) and po.get(k) is not None and (x or y) == po.get(k):
             continue
         out["projects"][k] = _newer_at(x, y)
+    # AI breakdown jobs (the phone asks, a PC answers): newer `at` per job; a removal on one side is kept
+    aa, ab, ao = a.get("ai") or {}, b.get("ai") or {}, base.get("ai") or {}
+    out["ai"] = {}
+    for k in set(aa) | set(ab):
+        x, y = aa.get(k), ab.get(k)
+        if (x is None or y is None) and ao.get(k) is not None and (x or y) == ao.get(k):
+            continue
+        out["ai"][k] = _newer_at(x, y)
+    out["ai_pc"] = _newer_at(a.get("ai_pc"), b.get("ai_pc")) or {}
     out["sync"] = {**newer, "sources": srcs,
                    "last_full": max(sa.get("last_full") or "", sb.get("last_full") or "") or None}
     return out

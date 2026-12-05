@@ -7,6 +7,7 @@ The server exits shortly after the window closes (the page sends a heartbeat).
 """
 import contextlib
 import datetime as dt
+import html
 import json
 import os
 import secrets
@@ -19,7 +20,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
+from . import __version__, breakdown, config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -52,6 +53,9 @@ class App:
         self.nonces: dict[str, float] = {}  # one-time window nonce -> expiry
         self.nonce_lock = threading.Lock()
         self.pusher = mobile.Pusher(self.cfg) if mobile.enabled() else None
+        self.relay = False  # desktop server: answer the phone's AI jobs (set by run())
+        self.relay_busy, self.ai_peek, self.ai_head = False, 0.0, None
+        self.port = 0  # set by whoever starts the server (the ChatGPT sign-in redirect comes back to it)
 
     # ---- window nonces ----
     NONCE_TTL = 300
@@ -145,6 +149,7 @@ class App:
         tasks_all = todo.tasks(paths["todo"]) if paths else []
         now = util.now()
         today = now.date()
+        self._relay(st)
         items = [{k: it.get(k) for k in ("id", "source", "title", "url", "when", "due", "status", "start", "end",
                                           "all_day", "meta", "completed_at", "snoozed_until")}
                  for it in st["items"].values() if it["status"] == "open" or it["source"] == "calendar"
@@ -171,6 +176,8 @@ class App:
                                for n in range(6, -1, -1)],
                 "mobile": {**mobile.public(mode=self.mode), "todo_note": cfg["todo_note"], "daily_dir": cfg.get("daily_dir"),
                            "weekly_dir": cfg.get("weekly_dir"), "version": __version__} if self.pusher else None,
+                "ai": [{k: j.get(k) for k in ("id", "task_id", "title", "status", "result", "at", "answers")}
+                       for j in (st.get("ai") or {}).values()],
                 "suggestions": [s for s in st["suggestions"].values() if s["status"] == "new"]}
 
     @staticmethod
@@ -370,13 +377,15 @@ class App:
             raise ValueError(_t("bad_recur", t=b["recur"]))
         start = todo.parse_due(b["start"]) if b.get("start") else q["start"]
         with store.edit_lock():  # TODO.md: the sync writes it too (board checkboxes)
+            had = {t["id"] for t in todo.tasks(paths["todo"])}
             where = todo.add(paths["todo"], q["text"] or b.get("text", ""), due, b.get("area") or q["area"],
                              b.get("url") or None, b.get("priority") or q["priority"], inbox=cfg["todo_inbox_heading"],
                              tag=cfg.get("todo_tag"), recur=recur, start=start,
                              est=int(b["est"]) if b.get("est") else q["est"], time=q["time"], someday=q["someday"],
                              park=bool(b.get("park")), section=b.get("section") or None)
+            new = [t["id"] for t in todo.tasks(paths["todo"]) if t["id"] not in had]
         self._rewrite(cfg)
-        return {"ok": True, "where": where, "due": due, "text": q["text"], "recur": recur}
+        return {"ok": True, "where": where, "due": due, "text": q["text"], "recur": recur, "id": new[-1] if new else None}
 
     def todo_update(self, b: dict) -> dict:
         cfg = self.cfg()
@@ -405,6 +414,128 @@ class App:
             new = todo.add_child(paths["todo"], b["id"], b.get("text", ""))
         self._rewrite(cfg)
         return {"ok": new is not None, "id": new}
+
+    def todo_children(self, b: dict) -> dict:
+        """Steps from a breakdown, in order, as sub-tasks (with their ⏱ estimate); one undo for all."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        steps = [s for s in b.get("steps") or [] if isinstance(s, dict) and str(s.get("title") or "").strip()][:12]
+        if not steps:
+            raise ValueError(_t("empty_task"))
+        with store.edit_lock():
+            if not any(t["id"] == b["id"] for t in todo.tasks(paths["todo"])):
+                raise ValueError(_t("no_task"))
+            for s in steps:
+                m = s.get("minutes")
+                todo.add_child(paths["todo"], b["id"], str(s["title"])[:200],
+                               est=int(m) if isinstance(m, int) and 0 < m <= 600 else None)
+            if b.get("job"):
+                st = store.load(cfg=cfg)
+                if breakdown.finish(st, b["job"]):
+                    store.save(st, cfg=cfg)
+        self._rewrite(cfg)
+        return {"ok": True, "n": len(steps)}
+
+    # ---- AI breakdown: the claude CLI on this PC, or (phone) a job a PC answers ----
+    def _task_for_ai(self, cfg, tid: str) -> dict:
+        paths = self._need_vault(cfg)
+        ts = todo.tasks(paths["todo"])
+        t = next((x for x in ts if x["id"] == tid), None)
+        if not t:
+            raise ValueError(_t("no_task"))
+        return {"id": tid, "title": t["title"], "area": t.get("area"), "due": t.get("due"), "est": t.get("est"),
+                "children": [x["title"] for x in ts if x["parent"] == tid and not x["done"]][:10]}
+
+    def ai_breakdown(self, b: dict) -> dict:
+        cfg = self.cfg()
+        task = self._task_for_ai(cfg, str(b.get("id") or ""))
+        hist = b.get("history") if isinstance(b.get("history"), list) else []
+        use = breakdown.provider(cfg)
+        if self.pusher and use == "claude":  # phone: leave a job in the shared state; the pusher sends it, a PC answers
+            with store.edit_lock():
+                st = store.load(cfg=cfg)
+                job = breakdown.ask(st, task, hist, bool(b.get("skip")))
+                store.save(st, cfg=cfg)
+            return {"ok": True, "kind": "waiting", "job": job["id"]}
+        try:
+            return {"ok": True, "by": use, **breakdown.run(cfg, task, hist, bool(b.get("skip")), name=use)}
+        except breakdown.BreakdownError as e:
+            return {"ok": False, "code": e.code, "error": breakdown.message(e), "detail": e.detail}
+
+    # ---- AI sign-ins (Settings > AI); secrets stay in the state dir, answers carry masked forms only ----
+    def ai_status(self, q: dict | None = None) -> dict:
+        return {"ok": True, "ai": breakdown.status(self.cfg(), store.load(cfg=self.cfg()))}
+
+    def ai_connect(self, b: dict) -> dict:
+        from . import ai  # noqa: PLC0415
+        try:
+            if b.get("provider") == "gemini":
+                if b.get("key"):
+                    ai.gemini_connect(b["key"])
+                else:
+                    ai.update(gemini=None)
+            elif b.get("provider") == "chatgpt":
+                if b.get("logout"):
+                    ai.gpt_logout()
+                else:
+                    url = ai.gpt_start(self.port)
+                    if not self.pusher:  # desktop: the system browser (the app window is an embedded view)
+                        webbrowser.open(url)
+                    return {**self.ai_status(), "url": url}
+            if "use" in b:
+                breakdown.pick(b["use"] or None)
+        except breakdown.BreakdownError as e:
+            return {"ok": False, "code": e.code, "error": breakdown.message(e)}
+        return self.ai_status()
+
+    def auth_callback(self, q: dict) -> str:
+        """The browser returns here from ChatGPT sign-in: a plain page, no token (state is the check)."""
+        from . import ai  # noqa: PLC0415
+        try:
+            ai.gpt_callback(q)
+            return _t("ai_gpt_done")
+        except breakdown.BreakdownError as e:
+            return breakdown.message(e)
+
+    def ai_done(self, b: dict) -> dict:
+        """A job's result was used or dismissed: drop it."""
+        cfg = self.cfg()
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            gone = breakdown.finish(st, str(b.get("job") or ""))
+            if gone:
+                store.save(st, cfg=cfg)
+        return {"ok": True, "removed": gone}
+
+    def _relay(self, st: dict):
+        """Desktop, on the window's own polls (no timer of its own): answer pending phone jobs; look at the
+        remote at most once a minute, and only at start or while jobs are pending or were made in the last 30 min."""
+        if not self.relay or self.pusher or self.relay_busy:
+            return
+        jobs = list((st.get("ai") or {}).values())
+        waiting = any(j.get("status") == "pending" for j in jobs)
+        recent = any((t := util.parse_ts(j.get("at"))) and (util.now() - t).total_seconds() < 1800 for j in jobs)
+        peek = time.time() - self.ai_peek >= 60 and (not self.ai_peek or waiting or recent)
+        if not (waiting or peek):
+            return
+        cfg = self.cfg()
+        if not breakdown.cli_status(cfg)["found"]:
+            return  # another PC with the CLI may answer
+        self.relay_busy = True
+
+        def work():
+            try:
+                if peek:
+                    self.ai_peek = time.time()
+                    self.ai_head, remote = breakdown.remote_jobs(cfg, self.ai_head)
+                    breakdown.adopt(cfg, remote)
+                if breakdown.process(cfg):
+                    self._rewrite(cfg)
+            except Exception:  # noqa: BLE001 - best effort; the next poll tries again
+                pass
+            finally:
+                self.relay_busy = False
+        threading.Thread(target=work, daemon=True).start()
 
     def focus_log(self, b: dict) -> dict:
         """One focus session (start / end as HH:MM today), kept 14 days and listed in the daily note."""
@@ -590,7 +721,8 @@ class App:
         work, home = config.load(mode="work", lang_=self.lang), config.load(mode="home", lang_=self.lang)
         hv = home.get("vault")
         cd = Path(home["claude_config_dir"]) if home.get("claude_config_dir") else None
-        return {"ok": True, "autostart": autostart.enabled(), "hotkey": self.cfg()["hotkey"], "lang": self.lang,
+        return {"ok": True, "ai": breakdown.status(self.cfg(), store.load(cfg=self.cfg())),
+                "autostart": autostart.enabled(), "hotkey": self.cfg()["hotkey"], "lang": self.lang,
                 "lang_saved": config.lang(config.load_raw()),
                 "home": {"ready": bool(hv and Path(hv).is_dir() and hv != work.get("vault")), "vault": hv,
                          "claude_dir": str(cd) if cd else None,
@@ -699,17 +831,20 @@ def handler(app: App):
               "/api/mobile/login": lambda b: {"ok": True, "login": mobile.login_start()},
               "/api/mobile/repos": lambda b: {"ok": True, "mobile": mobile.login_status(app.mode)},
               "/api/mobile/logout": app.mobile_logout, "/api/lists/project": app.project_op,
-              "/api/lists/section": app.section_op, "/api/todo/move": app.todo_move}
+              "/api/lists/section": app.section_op, "/api/todo/move": app.todo_move,
+              "/api/todo/children": app.todo_children, "/api/ai/breakdown": app.ai_breakdown, "/api/ai/done": app.ai_done,
+              "/api/ai/connect": app.ai_connect}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child",
-                "/api/lists/project": "u_proj", "/api/lists/section": "u_proj", "/api/todo/move": "u_move"}
+                "/api/lists/project": "u_proj", "/api/lists/section": "u_proj", "/api/todo/move": "u_move",
+                "/api/todo/children": "u_steps"}
     gets = {"/api/view": app.view, "/api/shutdown": app.shutdown_view, "/api/review": app.review_view,
             "/api/stats": app.stats_view, "/api/ping": lambda q: {"ok": True, "mode": app.mode},
-            "/api/settings": app.settings_view}
+            "/api/settings": app.settings_view, "/api/ai": app.ai_status}
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -748,6 +883,11 @@ def handler(app: App):
                 return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
             if u.path in ("/icon.svg", "/favicon.ico"):
                 return self._send(200, (WEB / "icon.svg").read_bytes(), "image/svg+xml")
+            if u.path == "/auth/callback":  # ChatGPT sign-in, in the system browser: no session token there
+                msg = app.auth_callback(dict(parse_qsl(u.query)))
+                page = (f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+                        f"<title>Dopa</title><body style='font:16px sans-serif;padding:32px'><p>{html.escape(msg)}</p>")
+                return self._send(200, page.encode(), "text/html; charset=utf-8")
             if u.path == "/jua.woff2":  # title font (SIL OFL, see web/Jua-OFL.txt)
                 return self._send(200, (WEB / "jua.woff2").read_bytes(), "font/woff2")
             if not self._authed():
@@ -884,7 +1024,9 @@ def run(mode: str | None = None, open_window: bool = True, port: int = 0, quick:
                 QUICK_SIZE if quick else "1280,860", by_name=_takes_window_host(d["port"]))
         return
     app = App(mode)
+    app.relay = True
     srv = ThreadingHTTPServer(("127.0.0.1", port), handler(app))
+    app.port = srv.server_address[1]
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     disc = _discovery(mode)
