@@ -13,6 +13,7 @@ import threading
 import time
 import urllib.error
 import urllib.parse
+import uuid
 import urllib.request
 
 from . import config
@@ -230,10 +231,14 @@ def pkce() -> tuple[str, str]:
     return v, b64url(hashlib.sha256(v.encode()).digest())
 
 
+HOST_FORMS = ("urn:uuid:", "urn:ietf:params:oauth:jwk-thumbprint:", "did:key:")
+
+
 def host_id() -> str:
+    """Opaque, stable per install. OpenAI accepts only these forms; an older bare hex id is replaced."""
     d = load()
-    if not d.get("host_id"):
-        d = update(host_id=secrets.token_hex(16))
+    if not str(d.get("host_id") or "").startswith(HOST_FORMS):
+        d = update(host_id=f"urn:uuid:{uuid.uuid4()}")
     return d["host_id"]
 
 

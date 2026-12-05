@@ -4,6 +4,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 [`dev` build](https://github.com/chaereepark/dopa/releases/tag/dev).
 
 ## Unreleased
+- ChatGPT sign-in: the host id is now a `urn:uuid:` value as OpenAI requires (the sign-in page refused the old one).
 - 잘게 쪼개기 / Break it down: from the task ⋯ menu, the task panel or the add sheet, AI splits a task into 3–8 concrete steps (first step ≤10 min, verbs, no "research"), asking up to 3 multiple-choice questions first (at most 2 rounds; 건너뛰기 lets it assume). The preview lets you edit titles and minutes, drop and reorder steps; 추가 adds them as sub-tasks with ⏱ estimates, undoable. Settings > AI connects ChatGPT (Sign in with ChatGPT, preview), a Gemini API key, or the PC's `claude` CLI; the first connected one is used unless you pick. On the phone, Claude requests go as a job through the vault and the desktop app answers it. Keys and tokens stay in the local state folder (0600).
 - Rounder buddy: the hexagon body (header logo, icons) and the score badges have softer, rounder corners.
 - Android: R8 shrinking off and the SQLite library back in, as the slim release APK closed at start (about 2 MB bigger).

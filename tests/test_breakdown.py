@@ -522,3 +522,10 @@ def test_remote_jobs_reads_upstream_without_touching_the_tree(tmp_path, cfg, vau
     head, jobs = breakdown.remote_jobs(cfg, None)
     assert [j["title"] for j in jobs.values()] == ["from the phone"] and _git(vault, "status", "--porcelain") == before
     assert breakdown.remote_jobs(cfg, head) == (head, {})  # nothing moved: no fetch
+
+
+def test_host_id_is_urn_uuid_and_replaces_old_hex(tmp_path, monkeypatch):
+    from dopa import ai
+    ai.update(host_id="0123456789abcdef0123456789abcdef")  # what older builds stored
+    h = ai.host_id()
+    assert h.startswith("urn:uuid:") and len(h) == len("urn:uuid:") + 36 and ai.host_id() == h
