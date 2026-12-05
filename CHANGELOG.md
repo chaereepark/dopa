@@ -4,6 +4,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 [`dev` build](https://github.com/chaereepark/dopa/releases/tag/dev).
 
 ## Unreleased
+- Android: R8 shrinking off and the SQLite library back in, as the slim release APK closed at start (about 2 MB bigger).
 - Android: a startup failure shows its error instead of closing the app, a crash is shown on the next start, and a WebView renderer crash reloads the page.
 
 - Android: the back gesture closes the open menu, dialog, task panel, add sheet, search or page list first, then returns to the previous page; at the first page it asks "한 번 더 누르면 종료" and a second back within 2 s leaves the app.

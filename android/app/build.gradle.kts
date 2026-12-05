@@ -35,9 +35,8 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // R8 off: the slim APK with R8 was never checked on a phone and a release build closed at start (12-05)
+            isMinifyEnabled = false
             signingConfig = if (ks != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
@@ -46,8 +45,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    // Only _sqlite3 loads it, and neither dopa nor its requirements import sqlite3 (1.2 MB per ABI).
-    packaging { jniLibs { excludes += "**/libsqlite3_python.so" } }
 }
 
 chaquopy {
