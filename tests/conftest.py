@@ -16,6 +16,9 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setenv("DOPA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(config, "ACTIVE_MODE", "work")
     monkeypatch.setenv("HOME", str(tmp_path / "home"))  # ~/.claude, ~/.codex: never the real ones
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))  # Windows reads this one
+    for k in ("CODEX_HOME", "CLAUDE_CONFIG_DIR"):
+        monkeypatch.delenv(k, raising=False)
     (tmp_path / "home").mkdir()
     sent = []
     monkeypatch.setattr(notify, "send", lambda t, b: sent.append((t, b)))
