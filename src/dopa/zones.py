@@ -259,6 +259,16 @@ def apply(work: dict | None = None, home: dict | None = None) -> list[dict]:
     return out
 
 
+def places(work: dict, home: dict) -> dict:
+    """{path: kind} for the folders a rule can name, so Settings can say "personal notes" instead of a path."""
+    t = {x["key"]: x for x in targets(work, home)}
+    known = {"home_vault": home.get("vault"), "home_state": config.mode_dir("home"),
+             "home_claude": t["claude-home"]["file"].parent, "home_codex": t["codex-home"]["file"].parent,
+             "work_vault": work.get("vault"), "work_claude": t["claude-work"]["file"].parent,
+             "work_codex": t["codex-work"]["file"].parent, "work_state": config.state_dir()}
+    return {str(Path(v).expanduser().resolve()): k for k, v in known.items() if v}
+
+
 def view(work: dict, home: dict) -> dict:
     """Settings: the zones, the folder tree with each folder's zone, suggestions, and what each tool is denied."""
     hv = Path(home["vault"]).expanduser() if home.get("vault") else None
@@ -270,7 +280,8 @@ def view(work: dict, home: dict) -> dict:
                       "kids": r in kids} for r in folders],
             "suggest": suggest(hv) if hv and hv.is_dir() else {},
             "targets": [{"key": t["key"], "tool": t["tool"], "mode": t["mode"], "file": str(t["file"]),
-                         "deny": [str(x) for x in p[t["key"]]["deny"]], "read": [str(x) for x in p[t["key"]]["read"]]}
+                         "deny": [str(Path(x).resolve()) for x in p[t["key"]]["deny"]],
+                         "read": [str(Path(x).resolve()) for x in p[t["key"]]["read"]]}
                         for t in targets(work, home)],
-            "applied_once": applied_before(),
+            "applied_once": applied_before(), "places": places(work, home),
             "codex_home_cmd": f"CODEX_HOME={_dir(home.get('codex_home'), config.HOME_PROFILE['codex_home'])} codex"}

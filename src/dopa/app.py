@@ -967,6 +967,7 @@ class App:
                 "git": gitinfo.info(work.get("vault")),
                 "home_git": gitinfo.info(hv, gh=False) if hv else None,
                 "codex": self._codex_status(work, home), "claude_work": breakdown.cli_status(work),
+                "home_dir": str(Path.home()),
                 "lang_saved": config.lang(config.load_raw()),
                 "home": {"ready": bool(hv and Path(hv).is_dir() and hv != work.get("vault")), "vault": hv,
                          "claude_dir": str(cd) if cd else None,
