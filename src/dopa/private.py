@@ -1,4 +1,4 @@
-"""Private (home) mode setup: a folder outside the work vault, and deny rules so the work Claude cannot read it.
+"""Private (home) mode setup: a folder outside the work vault, and deny rules (zones.py) so the work AI cannot read it.
 
 The rules follow Claude Code's permission syntax: Read/Edit with `//absolute/path/**`, plus a Bash rule on the
 path. Bash rules only match commands that name the path, so they keep honest sessions out; they are not a
@@ -62,18 +62,35 @@ def check_folder(folder: Path, vault: str | None):
             raise ValueError(f"{folder} overlaps the work vault {v}; pick a folder outside it")
 
 
-def setup(folder: Path, emails: list[str] | None, claude_dir: Path | None) -> dict:
+KINDS = ("new", "existing", "clone")
+
+
+def setup(folder: Path, emails: list[str] | None, claude_dir: Path | None, kind: str = "new",
+          repo: str | None = None, codex_home: Path | None = None) -> dict:
+    """Home mode's vault: a new folder, an existing one (e.g. a vault you already keep), or a clone of a personal
+    GitHub repo (signed in through ghlogin). Then the zone rules are written for every AI tool."""
+    from . import homegit, zones  # noqa: PLC0415
+    if kind not in KINDS:
+        raise ValueError(f"unknown setup kind {kind!r}")
     work = config.load(mode="work", lang_=i18n.current())
     folder = folder.expanduser().resolve()
     check_folder(folder, work.get("vault"))
+    if kind == "existing" and not folder.is_dir():
+        raise ValueError(f"{folder} does not exist")
+    if kind == "clone":
+        if not repo:
+            raise ValueError("pick a repository to clone")
+        homegit.clone(repo, folder)
     folder.mkdir(parents=True, exist_ok=True)
     claude_dir = (claude_dir or Path(config.HOME_PROFILE["claude_config_dir"])).expanduser().resolve()
     claude_dir.mkdir(parents=True, exist_ok=True)
+    codex_home = (codex_home or Path(config.HOME_PROFILE["codex_home"])).expanduser().resolve()
     todo = folder / "TODO.md"
     if not todo.exists():
         util.write_atomic(todo, i18n.t("private_template"))
     config.save_profile("home", {"vault": str(folder), "claude_config_dir": str(claude_dir),
-                                 "my_emails": emails or None})
-    settings = work_settings_path(work)
-    added = add_denies(settings, deny_rules([folder, claude_dir]))
-    return {"folder": folder, "claude_dir": claude_dir, "settings": settings, "added": added}
+                                 "codex_home": str(codex_home), "my_emails": emails or None,
+                                 "git_sync": kind == "clone"})
+    applied = zones.apply(work, config.load(mode="home", lang_=i18n.current()))
+    return {"folder": folder, "claude_dir": claude_dir, "kind": kind, "zones": applied,
+            "suggest": zones.suggest(folder)}

@@ -33,7 +33,7 @@ _LOCK = threading.Lock()
 
 
 def path():
-    return config.state_dir() / "ai.json"
+    return config.mode_dir() / "ai.json"  # per mode: personal keys never serve work, nor the other way
 
 
 def load() -> dict:

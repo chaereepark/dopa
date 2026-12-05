@@ -32,6 +32,7 @@ DEFAULTS: dict = {
     "models": {"fetch": "haiku", "suggest": "sonnet", "agent": "sonnet", "breakdown": "claude-opus-5-5"},
     "claude_bin": None,
     "claude_config_dir": None,             # another Claude login (CLAUDE_CONFIG_DIR) for this mode's connectors
+    "codex_home": None,                    # this mode's Codex login and config (CODEX_HOME); None = ~/.codex
     "mode": "work",                        # default mode on this PC; `--mode` overrides per command
     "done_keep_days": 7,
     "weekly_dir": "Journal/Weekly",        # weekly review block goes into <weekly_dir>/YYYY-Www.md
@@ -60,6 +61,8 @@ HOME_PROFILE: dict = {
     "time_dirs": [],
     "time_keywords": {},
     "claude_config_dir": "~/.claude-personal",
+    "codex_home": "~/.codex-personal",
+    "git_sync": False,                     # Dopa cloned this vault: sync pulls and pushes it with the personal sign-in
     "gmail_query": "in:inbox newer_than:14d -category:(promotions OR social OR updates OR forums)",
     "projects_globs": [],
     "todo_tag": None,                      # the work tag stays out of personal tasks
@@ -127,6 +130,16 @@ def state_dir() -> Path:
     return _app_dir(_base("XDG_STATE_HOME", "LOCALAPPDATA", Path.home() / ".local" / "state"))
 
 
+ACTIVE_MODE = "work"  # the app's current mode; App sets it, so files kept per mode land in the right folder
+
+
+def mode_dir(mode: str | None = None) -> Path:
+    """Where a mode keeps what must not cross modes (AI keys, the personal GitHub sign-in, AI chats).
+    Work: the state folder itself, as before. Home: its own subfolder, which the work AI tools are denied."""
+    m = mode or ACTIVE_MODE
+    return state_dir() if m == "work" else state_dir() / m
+
+
 def load_raw(path: Path | None = None) -> dict:
     """The file as written (no defaults, no mode applied): what `save` should write back."""
     p = path or config_path()
@@ -150,7 +163,7 @@ def load(path: Path | None = None, mode: str | None = None, lang_: str | None = 
         cfg = _merge(cfg, home)
     cfg["active_mode"] = m
     i18n.use(lg)
-    for k in ("vault", "claude_config_dir"):
+    for k in ("vault", "claude_config_dir", "codex_home"):
         if cfg.get(k):
             cfg[k] = str(Path(cfg[k]).expanduser())
     return cfg

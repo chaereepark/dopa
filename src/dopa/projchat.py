@@ -172,7 +172,7 @@ def context(cfg: dict, project: str, tasks: list[dict], sections: list[str], ite
 
 def _file(cfg: dict, project: str) -> Path:
     h = hashlib.sha1(f"{cfg.get('vault')}\n{project}".encode()).hexdigest()[:16]
-    return config.state_dir() / "projchat" / f"{h}.json"
+    return config.mode_dir(cfg.get("active_mode")) / "projchat" / f"{h}.json"
 
 
 def load(cfg: dict, project: str) -> dict:

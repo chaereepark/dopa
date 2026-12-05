@@ -43,6 +43,9 @@ plain Markdown, and stays out of the way until you press sync.
   free time. Nothing is added until you say so.
 - 🧠 **Feeds your LLM wiki**: every note Dopa writes is linked, structured Markdown, so the wiki you (or an
   LLM) keep in the vault gets a work log for free. [More below](#with-an-llm-wiki).
+- 🧱 **Work and personal apart**: a home mode with its own vault (new, existing, or cloned with a personal
+  GitHub sign-in) and per-folder zones (personal / shared / secret) that Dopa writes as deny rules into
+  Claude Code and Codex, for the work and the personal account each. [More below](#work-and-personal).
 - 🔒 **Read-only by design**: never sends mail or Slack, never changes PRs or tickets, no telemetry.
 
 ## Compared with
@@ -153,6 +156,30 @@ LLM reads and keeps up to date. Dopa writes into the same vault, so the two help
 - **Nothing leaves the vault on its own.** Notes go only to the AI you connected, and only when you open the
   planner or ask for a breakdown.
 
+## Work and personal
+
+Home mode is a second board with its own vault, its own AI keys and, on the desktop, its own GitHub
+sign-in (kept by Dopa, not by `gh`). The personal vault can be a new folder, a folder you already keep, or
+a clone of a personal repository, which Dopa then pulls and pushes on every refresh.
+
+Each folder of the personal vault is in a zone. Dopa turns the zones into rules for four configs and keeps
+them in step (it only ever touches the rules it wrote):
+
+| | Work vault | Personal | Shared | Secret |
+|---|---|---|---|---|
+| Claude Code · work (`~/.claude`) | ✅ | switch, off by default | ✅ | ❌ |
+| Codex · work (`~/.codex`) | ✅ | switch, off by default | ✅ | ❌ |
+| Claude Code · personal (`~/.claude-personal`) | ❌ | ✅ | ✅ | ❌ |
+| Codex · personal (`CODEX_HOME=~/.codex-personal`) | ❌ | ✅ | ✅ | ❌ |
+
+Work tools are also denied the personal sign-in and keys; personal tools are denied the work tool folders
+and Dopa's work state. Zones live in the vault (`.workboard/zones.json`), so every device gets the same
+ones. Nothing is written until you apply once in Settings.
+
+These are guardrails for one OS user, not a security boundary: tools other than Claude Code and Codex are
+not covered, Codex ignores the rules when started with `--sandbox`, full access or a `sandbox_mode` setting,
+and Claude Code's Bash rules only match commands that name the path.
+
 ## How it works
 
 <p align="center"><img src="docs/architecture.svg" alt="Sources → sync → Obsidian vault → app" width="100%"></p>
@@ -178,6 +205,9 @@ LLM reads and keeps up to date. Dopa writes into the same vault, so the two help
 - The global hotkey is set up automatically only on GNOME and Windows.
 - Time per project is an estimate from Claude Code session logs: parallel sessions count twice.
 - The vault format keeps the app's earlier name (`.workboard/`, `%% workboard %%` blocks).
+- Work / personal zones are guardrails for Claude Code and Codex on one OS user (see [above](#work-and-personal));
+  secret folders still sync to GitHub as plain files, and personal tools can read them through the vault's git
+  history.
 - No version numbers yet: the `dev` build changes with every push.
 
 ## FAQ

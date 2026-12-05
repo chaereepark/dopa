@@ -17,9 +17,20 @@ def test_home_mode_profile(cfg, tmp_path, monkeypatch):
     w = config.load(mode="work")
     assert w["vault"] == cfg["vault"] and w["sources"]["jira"]           # work profile untouched
     deny = json.loads(settings.read_text(encoding="utf-8"))["permissions"]["deny"]
-    assert deny[0] == "Read(//x/**)" and f"Read({private.rule_path(home)}/**)" in deny and len(r["added"]) == 6
-    assert private.add_denies(settings, private.deny_rules([home])) == []  # idempotent
+    assert deny[0] == "Read(//x/**)" and f"Read({private.rule_path(home)}/**)" in deny
+    assert {z["key"]: z["status"] for z in r["zones"]}["claude-work"] == "ok" and h["git_sync"] is False
+    private.setup(home, ["me@home.com"], tmp_path / "cp", kind="existing")
+    assert json.loads(settings.read_text(encoding="utf-8"))["permissions"]["deny"] == deny  # idempotent
     assert (home / "TODO.md").exists()
+
+
+def test_setup_existing_needs_folder(cfg, tmp_path):
+    config.save(cfg)
+    import pytest
+    with pytest.raises(ValueError):
+        private.setup(tmp_path / "home" / "nope", None, None, kind="existing")
+    with pytest.raises(ValueError):
+        private.setup(tmp_path / "home" / "c", None, None, kind="clone")  # no repo picked
 
 
 def test_private_folder_inside_vault_refused(cfg, vault):

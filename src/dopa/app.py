@@ -21,7 +21,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, breakdown, capture, config, gitinfo, holidays, merge, mobile, notify, obsidian, planner, prefs, projchat, review, store, sync, todo, util, wiki, xp
+from . import __version__, breakdown, capture, config, ghlogin, gitinfo, holidays, merge, mobile, notify, obsidian, planner, prefs, projchat, review, store, sync, todo, util, wiki, xp
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -42,7 +42,7 @@ def _handled_recently(it: dict, now: dt.datetime, days: int = 14) -> bool:
 
 class App:
     def __init__(self, mode: str | None = None):
-        self.mode = mode or config.load()["mode"]
+        self.mode = config.ACTIVE_MODE = mode or config.load()["mode"]
         self.lang = config.load()["lang"]  # fixed for this run: a change in Settings applies on the next start
         self.token = secrets.token_urlsafe(24)
         self.job = {"running": False, "log": [], "error": None, "finished": None}
@@ -397,6 +397,7 @@ class App:
                     sync.run(cfg, only=[], quiet=True, log=self.job["log"].append)
                     return
                 sync.run(cfg, only=list(sync.LOCAL) if local else None, log=self.job["log"].append)
+                self._home_after_sync(cfg)
             except util.Busy:
                 self.job["error"] = _t("other_sync")
             except Exception as e:  # noqa: BLE001
@@ -405,6 +406,54 @@ class App:
                 self.job.update(running=False, finished=util.iso())
         threading.Thread(target=work, daemon=True).start()
         return {"ok": True}
+
+    def _home_after_sync(self, cfg: dict):
+        """Personal vault cloned by Dopa: pull and push it. Then zones again, so new folders get their parent's rules."""
+        from . import homegit, zones  # noqa: PLC0415
+        log = self.job["log"].append
+        if cfg["active_mode"] == "home" and cfg.get("git_sync") and cfg.get("vault"):
+            try:
+                homegit.sync(Path(cfg["vault"]), log=log)
+            except (OSError, RuntimeError, mobile.ApiError) as e:
+                log(f"personal vault: {e}")
+        try:
+            if zones.applied_before():
+                zones.apply()
+        except (OSError, ValueError) as e:
+            log(f"zones: {e}")
+
+    def zones_view(self, q: dict) -> dict:
+        from . import zones  # noqa: PLC0415
+        return {"ok": True, **zones.view(config.load(mode="work", lang_=self.lang), config.load(mode="home", lang_=self.lang))}
+
+    def zones_save(self, b: dict) -> dict:
+        """Folder zones and the work-AI switch; written into every tool's config at once."""
+        from . import zones  # noqa: PLC0415
+        work, home = config.load(mode="work", lang_=self.lang), config.load(mode="home", lang_=self.lang)
+        if not home.get("vault") or not Path(home["vault"]).is_dir():
+            raise ValueError("set up home mode first")
+        if "folders" in b or "work_reads_personal" in b:
+            folders = zones.load(Path(home["vault"]))["folders"]
+            for rel, z in (b.get("folders") or {}).items():
+                if z in zones.ZONES:
+                    folders[rel.strip("/")] = z
+                else:  # "" / "inherit": back to the parent's zone
+                    folders.pop(rel.strip("/"), None)
+            zones.save(Path(home["vault"]), {"folders": folders, **({"work_reads_personal": bool(b["work_reads_personal"])}
+                                                                    if "work_reads_personal" in b else {})})
+        return {"ok": True, "applied": zones.apply(work, home), **zones.view(work, home)}
+
+    def home_github(self, b: dict) -> dict:
+        """Home mode's own GitHub sign-in: start / sign out / list repos (kept out of gh and of work mode)."""
+        from . import ghlogin  # noqa: PLC0415
+        op = b.get("op")
+        if op == "start":
+            return {"ok": True, "github": ghlogin.start()}
+        if op == "sign_out":
+            return {"ok": True, "github": ghlogin.sign_out()}
+        if op == "repos":
+            return {"ok": True, "repos": ghlogin.repos(), "github": ghlogin.status()}
+        return {"ok": True, "github": ghlogin.status()}
 
     def todo_add(self, b: dict) -> dict:
         """Fields from the form; anything left blank is read from the text itself ("tomorrow 3pm report #Work !high")."""
@@ -914,7 +963,9 @@ class App:
                          "claude_dir": str(cd) if cd else None,
                          "logged_in": bool(cd and ((cd / ".credentials.json").exists() or (cd / ".claude.json").exists())),
                          "emails": home.get("my_emails") or [],
-                         "login_cmd": f"CLAUDE_CONFIG_DIR={cd} claude auth login" if cd else None}}
+                         "login_cmd": f"CLAUDE_CONFIG_DIR={cd} claude auth login" if cd else None,
+                         "git_sync": bool(home.get("git_sync")), "github": ghlogin.status(),
+                         "codex_cmd": f"CODEX_HOME={home['codex_home']} codex login" if home.get("codex_home") else None}}
 
     def settings_save(self, b: dict) -> dict:
         from . import autostart, hotkey, private  # noqa: PLC0415
@@ -927,8 +978,10 @@ class App:
             h = b["home_setup"]
             r = private.setup(Path(h.get("folder") or private.default_dir()).expanduser(),
                               [e.strip() for e in (h.get("emails") or "").split(",") if e.strip()] or None,
-                              Path(h["claude_dir"]).expanduser() if h.get("claude_dir") else None)
-            out["home"] = {"folder": str(r["folder"]), "added": r["added"]}
+                              Path(h["claude_dir"]).expanduser() if h.get("claude_dir") else None,
+                              kind=h.get("kind") or "new", repo=h.get("repo") or None,
+                              codex_home=Path(h["codex_home"]).expanduser() if h.get("codex_home") else None)
+            out["home"] = {"folder": str(r["folder"]), "kind": r["kind"], "zones": r["zones"], "suggest": r["suggest"]}
         if "auto_local" in b:
             self.ui({"auto_local": bool(b["auto_local"])})
         if isinstance(b.get("source"), dict):  # Settings > Sources switch
@@ -973,11 +1026,23 @@ class App:
             return
         if util.read_json(self._ui_path(), {}).get("auto_local", True) and self.cfg()["active_mode"] == "work":
             self.start_sync(local=True)
+        threading.Thread(target=self._zones_quiet, daemon=True).start()
+
+    @staticmethod
+    def _zones_quiet():
+        """Start-up: rewrite the zone rules (a tool may have rewritten its config, or folders appeared). Only once
+        the user has applied zones from Settings: an update never starts editing their tool configs by itself."""
+        from . import zones  # noqa: PLC0415
+        try:
+            if zones.applied_before() and config.load(mode="home").get("vault"):
+                zones.apply()
+        except (OSError, ValueError):
+            pass
 
     def set_mode(self, b: dict) -> dict:
         if b.get("mode") not in config.MODES:
             return {"ok": False}
-        self.mode = b["mode"]
+        self.mode = config.ACTIVE_MODE = b["mode"]
         if b.get("default"):
             raw = config.load_raw()
             raw["mode"] = self.mode
@@ -1021,10 +1086,11 @@ def handler(app: App):
               "/api/todo/children": app.todo_children, "/api/ai/breakdown": app.ai_breakdown, "/api/ai/done": app.ai_done,
               "/api/ai/connect": app.ai_connect, "/api/capture": app.capture,
               "/api/todo/addmany": app.todo_addmany, "/api/pchat": app.pchat,
-              "/api/todo/bulk": app.todo_bulk}
+              "/api/todo/bulk": app.todo_bulk, "/api/zones": app.zones_save, "/api/home/github": app.home_github}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/capture", "/api/pchat", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
-               "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout"}
+               "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout",
+               "/api/zones", "/api/home/github"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child",
@@ -1032,7 +1098,8 @@ def handler(app: App):
                 "/api/todo/children": "u_steps", "/api/todo/addmany": "u_add", "/api/todo/bulk": "u_bulk"}
     gets = {"/api/view": app.view, "/api/shutdown": app.shutdown_view, "/api/review": app.review_view,
             "/api/stats": app.stats_view, "/api/ping": lambda q: {"ok": True, "mode": app.mode},
-            "/api/settings": app.settings_view, "/api/ai": app.ai_status, "/api/ai/clipkey": app.ai_clipkey}
+            "/api/settings": app.settings_view, "/api/ai": app.ai_status, "/api/ai/clipkey": app.ai_clipkey,
+            "/api/zones": app.zones_view}
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):

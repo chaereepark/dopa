@@ -14,6 +14,9 @@ def isolated(tmp_path, monkeypatch):
     (tmp_path / "cfg" / "config.json").write_text('{"lang": "ko"}', encoding="utf-8")
     i18n.use("ko")
     monkeypatch.setenv("DOPA_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setattr(config, "ACTIVE_MODE", "work")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))  # ~/.claude, ~/.codex: never the real ones
+    (tmp_path / "home").mkdir()
     sent = []
     monkeypatch.setattr(notify, "send", lambda t, b: sent.append((t, b)))
     return sent
