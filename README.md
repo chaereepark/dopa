@@ -94,9 +94,10 @@ Then press **Sync** in the app. Optional flags for `setup`: `--slack-user-id U12
 | Plan · Wrap-up · Weekly review | Morning plan into free time; evening wrap-up with parked thoughts, a short reflection and a kind word; weekly review into your notes |
 | Focus | ▶ Start on the top task (or `f`): a countdown, one notice at the end, then done / +10 min / split into a first step; sessions go to the daily note |
 | Tasks · Kanban | Today / upcoming / someday / parked / deferred tabs; drag between todo, doing, done. Alt+Enter parks a thought without a date |
+| Projects | TickTick-style lists: inbox / today / next 7 days / all / done, then your projects (TODO.md `###` headings) with `####` sections, inline add, move between projects, colour and emoji |
 | Calendar | Week and month; drag a task to another day to move its due date |
 | Inbox | Replies (mail, Slack), Waiting (questions you asked with no answer, your PRs waiting for review, tasks marked waiting), PRs, Jira, suggestions |
-| Running · Projects | Running jobs and Claude Code sessions; open items from project STATUS notes |
+| Running · Project notes | Running jobs and Claude Code sessions; open items from project STATUS notes |
 | Stats · OKR | Done per week, overdue trend, reply wait, time per project, OKR progress |
 
 Keyboard: `j`/`k` select, `x` done, `e` defer, `r` rename, `t` make a task, `u` undo, `/` search,

@@ -5,6 +5,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Projects page (할 일 → 프로젝트), modelled on TickTick's lists: smart lists (받은 일함, 오늘, 다음 7일, 전체, 완료) with counts, then your projects with a colour dot or emoji, open count and progress; a project shows its `####` sections (foldable, with counts), an inline "+ 할 일 추가" per section, "+ 섹션 추가" and completed tasks folded at the bottom. Project ⋯: rename, colour, emoji, add section, show/hide completed, move up/down, archive, delete (tasks go to the inbox after a confirm). Task ⋯ and the task panel gain 프로젝트로 이동 (any project or section, subtasks and 🔁 kept); task ⋯ also gets 우선순위 and 삭제. The add sheet has a project chip that defaults to the project page it was opened from. Projects are TODO.md's `### ` headings and sections `#### ` headings; colour / emoji / order / archive live in `.workboard/state.json`. The old "Projects" page (STATUS note items) is now "Project notes" (프로젝트 노트).
 - Phone: the running timer is a honey card with large time and a filled 끝냈어요; inbox rows show 처리함 + 내일로 with the rest under ⋯; "to task" icon is a plus-list and Today rows show their source icon; one word for snoozing (미루기 / 미룬 것) and the toast says where it went; menus and plain toasts close on page change.
 - Phone: tap the urgency hexagon to see how its score adds up; the add sheet has a short placeholder, a tappable syntax hint, "메모" instead of "주차" and a scrolling row of due chips; the 회사/집 switch in the header is lighter.
 

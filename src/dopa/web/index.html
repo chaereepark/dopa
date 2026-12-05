@@ -688,6 +688,35 @@ body.quick #parkbtn{padding-inline:10px}
   #sync small{font-size:11.5px;line-height:13px}
   #sync .dot{margin-top:3px}
 }
+/* projects page (lists): rows reuse .list/.row; colours only from the theme tokens */
+.lrow{width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.list>.lrow:first-child{border-top:0}
+button.lrow:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.lcnt{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.ldot{flex:none;width:12px;height:12px;margin:0 5px;border-radius:50%;background:var(--c,var(--line))}
+.lemo{flex:none;width:22px;text-align:center;font-size:16px;line-height:1}
+.lplus{flex:none;width:22px;text-align:center;font-size:18px;line-height:1;color:var(--mute)}
+.ladd .t{color:var(--mute)}
+.lbar{display:inline-block;flex:none;width:40px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;vertical-align:middle}
+.lbar i{display:block;height:100%;background:var(--accent)}
+.lhead{display:flex;align-items:center;gap:4px;margin:0 0 2px}
+.ltitle{flex:1;font-size:24px;display:flex;align-items:center;gap:8px;min-width:0}
+.ltitle .lname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lhead .ib,.lsech .ib{min-width:44px;min-height:44px;opacity:.8}
+.lback{font-size:26px;margin-left:-12px}
+.lsub{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.lsec{margin:12px 0 0}
+.lsech{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.lfold{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.lin{flex:1;min-height:36px;border:0;background:none;font:inherit;color:inherit;outline:none;padding:0}
+.lsech .lin{border-bottom:2px solid var(--accent)}
+.ltitle .lin.ltin{font-size:22px;font-weight:700;border-bottom:2px solid var(--accent)}
+.ldone .t{color:var(--mute);text-decoration:line-through}
+.lchk{flex:none;width:18px;text-align:center;color:var(--mute)}
+.lempty{text-align:center;padding:20px 0 12px;color:var(--mute)}.lempty img{display:block;margin:0 auto 8px}
+.ladds{margin-top:12px;min-height:44px}.lsecnew{margin-top:12px}
+.larch{margin-top:8px}.larch summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.menu{max-height:calc(100vh - 16px);overflow-y:auto}
 </style>
 </head>
 <body class="loading">
@@ -744,6 +773,7 @@ body.quick #parkbtn{padding-inline:10px}
       <div class="addpanel" id="addpanel">
         <div class="addtop"><div class="preview" id="preview" aria-live="polite"></div>
           <button type="button" class="addhint" id="addhint" data-i18n="add_hint" data-i18n-title="help_add"></button>
+          <button type="button" class="chip" id="a-proj" aria-haspopup="menu"></button>
           <button type="button" class="chip" id="moreopt" data-i18n="more_opts" aria-expanded="false"></button></div>
         <div class="addmore">
         <div class="chips" id="duechips">
@@ -798,7 +828,7 @@ en: {
   pick_date: "Pick a date",
   nav_today: "Today", g_plan: "Plan", nav_plan: "Today's plan", nav_shutdown: "Wrap-up", nav_review: "Weekly review",
   g_todo: "Tasks", nav_todo: "List", nav_kanban: "Kanban", nav_cal: "Calendar", g_inbox: "Incoming",
-  nav_sugg: "Suggestions", g_work: "Activity", nav_running: "Running", nav_projects: "Projects", nav_stats: "Stats · OKR",
+  nav_sugg: "Suggestions", g_work: "Activity", nav_running: "Running", nav_projects: "Project notes", nav_stats: "Stats · OKR",
   nav_settings: "Settings",
   theme_sys: "Theme: follows the system", theme_light: "Theme: light", theme_dark: "Theme: dark", theme_click: " (click to change)",
   tomorrow: "Tomorrow", day_after: "In 2 days", next_mon: "Next Mon", in_1w: "In 1 week",
@@ -971,6 +1001,16 @@ en: {
     ["t", "Make the selected mail · PR · ticket a task"], ["Enter", "Detail panel / open link"], ["/", "Search"], ["Ctrl+K", "Add a task"],
     ["u · Ctrl+Z", "Undo"], ["1–6", "Today · Plan · Tasks · Calendar · Inbox · PRs"], ["Esc", "Close"], ["?", "This help"]],
   quick: "Dopa · Quick add",
+  nav_lists: "Projects", l_inbox: "Inbox", l_today: "Today", l_next7: "Next 7 days", l_all: "All", l_done: "Completed",
+  l_new: "New project", l_new_ph: "Project name", l_add_task: "Add task", l_add_sec: "+ Add section", l_sec_ph: "Section name",
+  l_empty: "Add a task to get started", l_done_n: "Completed {0}", l_archived: "Archived {0}", l_progress: "{0}/{1} done", l_back: "All lists",
+  l_edit: "Rename", l_color: "Colour", l_emoji: "Emoji", l_none: "None", l_archive: "Archive", l_unarchive: "Unarchive", l_delete: "Delete",
+  l_show_done: "Show completed", l_hide_done: "Hide completed", l_up: "Move up", l_down: "Move down", l_cancel: "Cancel",
+  l_del_q: "Move its {0} tasks to the inbox and delete?", l_del_yes: "Move and delete", l_made: "Project created", l_renamed: "Renamed",
+  l_deleted: "Deleted", l_archived_t: "Archived", l_unarchived_t: "Back from the archive", l_moved: "Moved to {0}", l_sec_made: "Section added",
+  l_sec_rename: "Rename section", l_sec_delete: "Delete section (tasks stay)", l_proj_chip: "Project", move_proj: "Move to project",
+  m_pri: "Priority", m_drop: "Delete", p_none: "None",
+  c_mint: "Mint", c_peach: "Peach", c_coral: "Coral", c_sky: "Sky", c_lav: "Lavender", c_sun: "Yellow",
 },
 ko: {
   wd: "일월화수목금토".split(""), failed: "실패",
@@ -983,7 +1023,7 @@ ko: {
   pick_date: "날짜 고르기",
   nav_today: "오늘", g_plan: "계획", nav_plan: "오늘 계획", nav_shutdown: "하루 마무리", nav_review: "주간 리뷰",
   g_todo: "할 일", nav_todo: "목록", nav_kanban: "칸반", nav_cal: "캘린더", g_inbox: "받은 일",
-  nav_sugg: "제안", g_work: "작업", nav_running: "진행 중", nav_projects: "프로젝트", nav_stats: "통계·OKR",
+  nav_sugg: "제안", g_work: "작업", nav_running: "진행 중", nav_projects: "프로젝트 노트", nav_stats: "통계·OKR",
   nav_settings: "설정",
   theme_sys: "테마: 시스템 따라감", theme_light: "테마: 라이트", theme_dark: "테마: 다크", theme_click: " (눌러서 바꾸기)",
   tomorrow: "내일", day_after: "모레", next_mon: "다음주 월", in_1w: "1주 뒤",
@@ -1156,6 +1196,16 @@ ko: {
     ["t", "선택한 메일·PR·티켓을 할 일로"], ["Enter", "상세 패널 / 링크 열기"], ["/", "검색"], ["Ctrl+K", "할 일 추가"],
     ["u · Ctrl+Z", "되돌리기"], ["1~6", "오늘 · 계획 · 할 일 · 캘린더 · 받은 일 · PR"], ["Esc", "닫기"], ["?", "이 도움말"]],
   quick: "Dopa · 빠른 추가",
+  nav_lists: "프로젝트", l_inbox: "받은 일함", l_today: "오늘", l_next7: "다음 7일", l_all: "전체", l_done: "완료",
+  l_new: "새 프로젝트", l_new_ph: "프로젝트 이름", l_add_task: "할 일 추가", l_add_sec: "+ 섹션 추가", l_sec_ph: "섹션 이름",
+  l_empty: "할 일을 추가해 보세요", l_done_n: "완료 {0}", l_archived: "보관됨 {0}", l_progress: "{0}/{1} 완료", l_back: "전체 목록",
+  l_edit: "이름 바꾸기", l_color: "색", l_emoji: "이모지", l_none: "없음", l_archive: "보관", l_unarchive: "보관 해제", l_delete: "삭제",
+  l_show_done: "완료 표시", l_hide_done: "완료 숨기기", l_up: "위로", l_down: "아래로", l_cancel: "취소",
+  l_del_q: "할 일 {0}개를 받은 일함으로 옮기고 삭제할까요?", l_del_yes: "옮기고 삭제", l_made: "프로젝트를 만들었어요", l_renamed: "이름을 바꿨어요",
+  l_deleted: "삭제했어요", l_archived_t: "보관했어요", l_unarchived_t: "보관을 풀었어요", l_moved: "{0}(으)로 옮겼어요", l_sec_made: "섹션을 추가했어요",
+  l_sec_rename: "섹션 이름 바꾸기", l_sec_delete: "섹션 삭제 (할 일은 남음)", l_proj_chip: "프로젝트", move_proj: "프로젝트로 이동",
+  m_pri: "우선순위", m_drop: "삭제", p_none: "없음",
+  c_mint: "민트", c_peach: "복숭아", c_coral: "코랄", c_sky: "하늘", c_lav: "라벤더", c_sun: "노랑",
 },
 };
 let LANG = "en", LOCALE = "en-US";
@@ -1292,7 +1342,7 @@ const dayCls = d => [iso(d) === V.today ? "today" : "", hol(d) ? "red" : LANG !=
 const NAV = [  // [key, label key, icon, shown?] or [group key, children]
   ["today", "nav_today", "i-sun"],
   ["g_plan", [["plan", "nav_plan", "i-flag"], ["shutdown", "nav_shutdown", "i-moon"], ["review", "nav_review", "i-note"]]],
-  ["g_todo", [["todo", "nav_todo", "i-check"], ["kanban", "nav_kanban", "i-week"]]],
+  ["g_todo", [["todo", "nav_todo", "i-check"], ["lists", "nav_lists", "i-folder"], ["kanban", "nav_kanban", "i-week"]]],
   ["cal", "nav_cal", "i-cal", null, "g_todo"],  // 5th field: shown with that group in the phone's sibling row
   ["focus", "nav_focus", "i-run", null, "g_todo"],
   ["g_inbox", [["inbox", "nav_inbox", "i-mail", () => has("gmail") || has("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
@@ -1352,13 +1402,13 @@ function applyTheme() {
 const SNOOZE = () => [["tomorrow", tx("tomorrow")], ["+2", tx("day_after")], ["next mon", tx("next_mon")], ["+7", tx("in_1w")]];
 // priority as signal bars: high 3 coral, mid 2 honey, low 1 grey
 const priMark = p => p in {high: 1, mid: 1, low: 1} ? `<span class="pri ${p}" role="img" title="${tx("p_" + p)}" aria-label="${tx("pri")}: ${tx("p_" + p)}"><i></i><i></i><i></i></span>` : "";
-function todoRow(t, {plain = false, depth = 0, kids = 0} = {}) {
+function todoRow(t, {plain = false, depth = 0, kids = 0, noArea = false} = {}) {  // noArea: the project page names it already
   const pri = priMark(t.priority);
   const tags = [t.recur ? `<span class="tag sky" title="${esc(t.recur)}">🔁</span>` : "",
     t.start && hiddenT(t) ? `<span class="tag">🛫 ${md(t.start)}</span>` : "",
     t.est ? `<span class="tag">⏱ ${tx("min", t.est)}</span>` : "",
     ...(t.okr || []).map(o => `<span class="tag lav">#${esc(o)}</span>`),
-    t.area && !depth ? `<span class="tag lav">${esc(t.area)}</span>` : "", ddTag(t.due)].join("");
+    t.area && !depth && !noArea ? `<span class="tag lav">${esc(t.area)}</span>` : "", ddTag(t.due)].join("");
   const folded = (UI.tfold || []).includes(t.id);
   const fold = kids ? `<button class="fold" data-tfold="${esc(t.id)}" title="${tx(folded ? "sub_unfold" : "sub_fold", kids)}">${folded ? "▶" : "▼"}</button>` : `<span style="width:18px;display:inline-block"></span>`;
   return `<div class="row trow ${t.status === "doing" ? "doing" : ""}" data-todo="${esc(t.id)}">${fold}<input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
@@ -1964,6 +2014,153 @@ const PAGES = {
       ${sec(`OKR <span class="note">${esc(tx("okr_note", ST.okr_note || "OKR.md"))}</span>`, ST.okr.length ? `<div class="chart">${okr}</div>` : listOf([], tx("no_okr")))}`;
   },
 };
+// ---- projects page (TickTick-style lists): TODO.md's ### headings, #### sections; colour / emoji / order from state ----
+let listSel = localStorage.getItem("dopa-list") || "", lNew = false, lSecNew = false, lRen = false, lSecRen = null;
+const LFOLD = new Set(JSON.parse(localStorage.getItem("dopa-lfold") || "[]"));  // folded sections; "__done__" = completed shown
+const LCOLORS = ["mint", "peach", "coral", "sky", "lav", "sun"];
+const LEMOJI = ["📁", "💼", "🏠", "📚", "🛠️", "🎯", "✈️", "💡", "🧪", "🌱"];
+const lSet = v => { listSel = v; lNew = lSecNew = lRen = false; lSecRen = null; localStorage.setItem("dopa-list", v); };
+const lProj = n => (V.projects || []).find(p => p.name === n);
+const lCur = () => listSel.startsWith("p:") ? lProj(listSel.slice(2)) : null;
+const lMark = p => p.emoji ? `<span class="lemo" aria-hidden="true">${esc(p.emoji)}</span>`
+  : `<span class="ldot" aria-hidden="true"${LCOLORS.includes(p.color) ? ` style="--c:var(--${p.color})"` : ""}></span>`;
+const lBar = (done, all) => all ? `<span class="lbar" role="img" aria-label="${esc(tx("l_progress", done, all))}"><i style="width:${Math.round(100 * done / all)}%"></i></span>` : "";
+const lFk = (p, s) => p.name + "\n" + s;
+const inInbox = t => !t.area || t.area === V.inbox;
+function SMART() {
+  const k = V.today, k7 = iso(addDays(today(), 7)), vis = visibleTodos(), some = t => !t.someday;
+  return [["inbox", "l_inbox", "i-mail", vis.filter(inInbox)], ["today", "l_today", "i-sun", vis.filter(t => some(t) && t.due && t.due <= k)],
+    ["next7", "l_next7", "i-cal", vis.filter(t => some(t) && t.due && t.due <= k7)], ["all", "l_all", "i-check", vis.filter(some)],
+    ["done", "l_done", "i-flag", V.done_recent]];
+}
+const lDoneRow = t => `<div class="row done ldone"><span class="lchk" aria-hidden="true">✓</span><span class="t">${esc(wl(t.title))}</span><span class="m">${t.done_at ? md(t.done_at) : ""}</span></div>`;
+const lHead = (title, sub, more) => `<div class="lhead"><button class="ib lback" data-lsel="" aria-label="${esc(tx("l_back"))}" title="${esc(tx("l_back"))}">‹</button><h1 class="ltitle">${title}</h1>${more || ""}</div>${sub ? `<div class="lsub note">${sub}</div>` : ""}`;
+const lInput = (attr, ph, val = "") => `<input class="lin" ${attr} value="${esc(val)}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" enterkeyhint="done" autocomplete="off">`;
+function listsHome() {
+  const rows = SMART().map(([k, l, ic, ts]) => `<button class="row lrow" data-lsel="s:${k}">${ico(ic)}<span class="t">${tx(l)}</span><span class="lcnt">${ts.length || ""}</span></button>`);
+  const ps = V.projects || [], live = ps.filter(p => !p.archived), arch = ps.filter(p => p.archived);
+  const prow = p => `<button class="row lrow" data-lsel="p:${esc(p.name)}">${lMark(p)}<span class="t">${esc(p.name)}</span>${lBar(p.done, p.open + p.done)}<span class="lcnt">${p.open || ""}</span></button>`;
+  const add = lNew ? `<div class="row lrow"><span class="lplus" aria-hidden="true">+</span>${lInput(`data-lnewin="1"`, tx("l_new_ph"))}</div>`
+    : `<button class="row lrow ladd" data-lnew="1"><span class="lplus" aria-hidden="true">+</span><span class="t">${tx("l_new")}</span></button>`;
+  return `<div class="lists"><section>` + listOf(rows, "") + `</section>` + sec(tx("nav_lists"), listOf([...live.map(prow), add], "")) +
+    (arch.length ? `<details class="larch"><summary class="note">${tx("l_archived", arch.length)}</summary>${listOf(arch.map(prow), "")}</details>` : "") + `</div>`;
+}
+function listsSmart(k) {
+  const s = SMART().find(x => x[0] === k);
+  if (!s) { lSet(""); return listsHome(); }
+  let body;
+  if (k === "done") body = listOf([...s[3]].sort((a, b) => (b.done_at || "").localeCompare(a.done_at || "")).map(lDoneRow), tx("none"));
+  else if (k === "next7") {
+    const by = {}; [...s[3]].sort((a, b) => a.due.localeCompare(b.due)).forEach(t => { const d = t.due < V.today ? "" : t.due; (by[d] = by[d] || []).push(t); });
+    body = Object.keys(by).sort().map(d => sec(d ? `${md(d)} (${WD(d0(d).getDay())}) <span class="note">${dday(d)}</span>` : tx("g_over"), listOf(todoTree(by[d]), ""))).join("") || listOf([], tx("none"));
+  } else body = listOf(todoTree([...s[3]].sort((a, b) => (a.due || "9").localeCompare(b.due || "9"))), tx("none"));
+  return `<div class="lists">` + lHead(`${ico(s[2])}${tx(s[1])}`, "") + body + `</div>`;
+}
+function listsProject(p) {
+  const all = p.open + p.done, mine = V.todos.filter(t => t.area === p.name), by = s => mine.filter(t => (t.section || "") === s);
+  const addRow = s => `<div class="row laddrow"><span class="lplus" aria-hidden="true">+</span>${lInput(`data-laddin="${esc(s)}"`, tx("l_add_task"))}</div>`;
+  const secHtml = s => { const ts = by(s.name), f = LFOLD.has(lFk(p, s.name));
+    const head = lSecRen === s.name ? lInput(`data-lsecren="${esc(s.name)}"`, tx("l_sec_ph"), s.name)
+      : `<button class="lfold" data-lfold="${esc(s.name)}" aria-expanded="${!f}">${f ? "▸" : "▾"} ${esc(s.name)} <span class="note">${ts.length}</span></button>${ib("more", "act_more", `data-lsmenu="${esc(s.name)}" aria-haspopup="menu"`)}`;
+    return `<section class="lsec"><div class="lsech">${head}</div>${f ? "" : listOf([...todoTree(ts, {noArea: true}), addRow(s.name)], "")}</section>`; };
+  const done = p.done_items || [], dOn = LFOLD.has(lFk(p, "__done__"));
+  const doneHtml = done.length ? `<section class="lsec"><div class="lsech"><button class="lfold" data-lfold="__done__" aria-expanded="${dOn}">${dOn ? "▾" : "▸"} ${tx("l_done_n", p.done)}</button></div>${dOn ? listOf(done.map(lDoneRow), "") : ""}</section>` : "";
+  const empty = !all && !p.sections.length ? `<div class="lempty"><img src="/icon.svg" alt="" width="72" height="72"><div>${tx("l_empty")}</div></div>` : "";
+  const title = lRen ? lInput(`data-lrenin="1"`, tx("l_new_ph"), p.name).replace('class="lin"', 'class="lin ltin"') : `${lMark(p)}<span class="lname">${esc(p.name)}</span>`;
+  const secNew = lSecNew ? `<div class="list lsecnew"><div class="row">${lInput(`data-lsecin="1"`, tx("l_sec_ph"))}</div></div>`
+    : `<button class="btn ghost sm ladds" data-lsecnew="1">${tx("l_add_sec")}</button>`;
+  return `<div class="lists">` + lHead(title, all ? `${lBar(p.done, all)} ${esc(tx("l_progress", p.done, all))}` : "", ib("more", "act_more", `data-lpmenu="1" aria-haspopup="menu"`)) +
+    empty + listOf([...todoTree(by(""), {noArea: true}), addRow("")], "") + p.sections.map(secHtml).join("") + secNew + doneHtml + `</div>`;
+}
+PAGES.lists = () => { if (listSel.startsWith("s:")) return listsSmart(listSel.slice(2));
+  const p = lCur(); if (listSel && !p) lSet(""); return p ? listsProject(p) : listsHome(); };
+const lFocus = sel => { const x = $("#view " + sel); if (x) { x.focus(); x.select && x.select(); } };
+const lLater = f => setTimeout(f, 0);  // a second menu after the first one closed
+function lTargets() {  // every place a task can go: inbox, each project, each of its sections
+  const out = [{label: "📥 " + tx("l_inbox"), project: "", section: ""}];
+  (V.projects || []).filter(p => !p.archived).forEach(p => { out.push({label: `${p.emoji ? p.emoji + " " : ""}${p.name}`, project: p.name, section: ""});
+    p.sections.forEach(s => out.push({label: `   └ ${s.name}`, project: p.name, section: s.name})); });
+  return out;
+}
+function moveMenu(anchor, id) {
+  const ts = lTargets();
+  lLater(() => menu(anchor, [["#", tx("move_proj")], ...ts.map((x, k) => ["m" + k, x.label])], v => { const x = ts[+v.slice(1)];
+    act(() => api("/api/todo/move", {id, project: x.project, section: x.section}), tx("l_moved", x.project ? x.project + (x.section ? " / " + x.section : "") : tx("l_inbox"))); }));
+}
+const lMeta = (p, kw) => act(() => api("/api/lists/project", {op: "meta", name: p.name, ...kw}), null);
+function projMenu(anchor, p) {
+  const ps = (V.projects || []).filter(x => !x.archived), k = ps.indexOf(p), shown = LFOLD.has(lFk(p, "__done__"));
+  menu(anchor, [["e", tx("l_edit")], ["c", tx("l_color")], ["j", tx("l_emoji")], ["s", tx("l_add_sec").replace(/^\+\s*/, "")],
+    ["d", tx(shown ? "l_hide_done" : "l_show_done")], ...(k > 0 ? [["u", tx("l_up")]] : []), ...(k >= 0 && k < ps.length - 1 ? [["w", tx("l_down")]] : []),
+    ["a", tx(p.archived ? "l_unarchive" : "l_archive")], ["x", tx("l_delete")]], v => {
+    if (v === "e") { lRen = true; render(); return lFocus("[data-lrenin]"); }
+    if (v === "s") { lSecNew = true; render(); return lFocus("[data-lsecin]"); }
+    if (v === "c") return lLater(() => menu(anchor, [["#", tx("l_color")], ...LCOLORS.map(c => [c, tx("c_" + c)]), ["", tx("l_none")]], c => lMeta(p, {color: c, emoji: ""})));
+    if (v === "j") return lLater(() => menu(anchor, [["#", tx("l_emoji")], ...LEMOJI.map(m => [m, m]), ["", tx("l_none")]], m => lMeta(p, {emoji: m})));
+    if (v === "d") { const key = lFk(p, "__done__"); LFOLD.has(key) ? LFOLD.delete(key) : LFOLD.add(key); localStorage.setItem("dopa-lfold", JSON.stringify([...LFOLD])); return render(); }
+    if (v === "u" || v === "w") { const names = ps.map(x => x.name), j = k + (v === "u" ? -1 : 1); [names[k], names[j]] = [names[j], names[k]];
+      return act(() => api("/api/lists/project", {op: "reorder", names}), null); }
+    if (v === "a") { if (!p.archived) lSet(""); return act(() => api("/api/lists/project", {op: "meta", name: p.name, archived: !p.archived}), tx(p.archived ? "l_unarchived_t" : "l_archived_t")); }
+    if (v === "x") { const n = p.open + p.done;
+      if (!n) { lSet(""); return act(() => api("/api/lists/project", {op: "delete", name: p.name}), tx("l_deleted")); }
+      return lLater(() => menu(anchor, [["#", tx("l_del_q", n)], ["y", tx("l_del_yes")], ["n", tx("l_cancel")]], y => {
+        if (y === "y") { lSet(""); act(() => api("/api/lists/project", {op: "delete", name: p.name, move: true}), tx("l_deleted")); } })); }
+  });
+}
+function secMenu(anchor, p, s) {
+  menu(anchor, [["r", tx("l_sec_rename")], ["x", tx("l_sec_delete")]], v => {
+    if (v === "r") { lSecRen = s; render(); return lFocus("[data-lsecren]"); }
+    act(() => api("/api/lists/section", {op: "delete", project: p.name, name: s}), tx("l_deleted"));
+  });
+}
+async function lSubmit(i) {
+  if (i.dataset.busy) return;
+  const v = i.value.trim(), p = lCur(), d = i.dataset, adding = d.laddin !== undefined;
+  if (!v) { if (!adding) { lNew = lSecNew = lRen = false; lSecRen = null; render(); } return; }
+  d.busy = "1";
+  try {
+    if (d.lnewin) { const r = await api("/api/lists/project", {op: "add", name: v}); lSet("p:" + r.name); toast(tx("l_made"), r.undo ? [tx("undo"), doUndo] : null); }
+    else if (d.lsecin) { await api("/api/lists/section", {op: "add", project: p.name, name: v}); lSecNew = false; toast(tx("l_sec_made")); }
+    else if (d.lsecren) { if (v !== d.lsecren) { await api("/api/lists/section", {op: "rename", project: p.name, name: d.lsecren, new: v}); toast(tx("l_renamed")); } lSecRen = null; }
+    else if (d.lrenin) { if (v !== p.name) { const r = await api("/api/lists/project", {op: "rename", name: p.name, new: v}); lSet("p:" + r.name); toast(tx("l_renamed"), r.undo ? [tx("undo"), doUndo] : null); } else lRen = false; }
+    else if (adding) { const r = await api("/api/todo/add", {text: v, area: p.name, section: d.laddin}); toast(`${tx("added", r.text)}${r.due ? " · " + dday(r.due) : ""}`, r.undo ? [tx("undo"), doUndo] : null); }
+  } catch (err) { delete d.busy; return toastErr(err.message); }
+  i.blur();
+  await refresh(true);
+  if (adding) lFocus(`[data-laddin="${CSS.escape(d.laddin)}"]`);  // keep typing the next one
+}
+$("#view").addEventListener("click", e => {
+  const b = e.target.closest("[data-lsel],[data-lnew],[data-lfold],[data-lsecnew],[data-lpmenu],[data-lsmenu]"); if (!b) return;
+  const d = b.dataset;
+  if (d.lsel !== undefined) { lSet(d.lsel); selIdx = -1; render(); $("main").scrollTop = 0; return; }
+  if (d.lnew) { lNew = true; render(); return lFocus("[data-lnewin]"); }
+  if (d.lsecnew) { lSecNew = true; render(); return lFocus("[data-lsecin]"); }
+  if (d.lfold !== undefined) { const k = lFk(lCur(), d.lfold); LFOLD.has(k) ? LFOLD.delete(k) : LFOLD.add(k); localStorage.setItem("dopa-lfold", JSON.stringify([...LFOLD])); return render(); }
+  e.stopPropagation();  // the document click handler would close the menu just opened
+  if (d.lpmenu) return projMenu(b, lCur());
+  if (d.lsmenu) return secMenu(b, lCur(), d.lsmenu);
+});
+$("#view").addEventListener("keydown", e => {
+  const i = e.target; if (!i.classList || !i.classList.contains("lin")) return;
+  if (e.key === "Escape") { e.stopPropagation(); lNew = lSecNew = lRen = false; lSecRen = null; i.dataset.busy = "1"; i.blur(); return render(); }
+  if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); lSubmit(i); }
+});
+$("#view").addEventListener("focusout", e => { const i = e.target;  // leaving a name field saves it; a task line stays as typed
+  if (i.classList && i.classList.contains("lin") && i.dataset.laddin === undefined) setTimeout(() => { if (i.isConnected) lSubmit(i); }, 0); });
+// add bar: the project chip (project / section), preset from the project page the + was pressed on
+let A_SEC = "", A_AUTO = false;
+function aProjDraw() { const c = $("#a-proj"); if (!c || !V) return; const a = $("#a-area").value;
+  c.textContent = `📂 ${a || tx("l_inbox")}${a && A_SEC ? " / " + A_SEC : ""}`; }
+function aProjDefault() { const p = page === "lists" && lCur();
+  if (p) { $("#a-area").value = p.name; A_SEC = ""; A_AUTO = true; }
+  else if (A_AUTO) { $("#a-area").value = ""; A_SEC = ""; A_AUTO = false; }
+  aProjDraw(); }
+$("#a-proj").addEventListener("mousedown", e => e.preventDefault());
+$("#a-proj").onclick = e => { e.stopPropagation(); const ts = lTargets();
+  menu($("#a-proj"), [["#", tx("l_proj_chip")], ...ts.map((x, k) => ["m" + k, x.label])], v => { const x = ts[+v.slice(1)];
+    $("#a-area").value = x.project; A_SEC = x.section; A_AUTO = false; aProjDraw(); $("#a-text").focus(); }); };
+$("#a-area").addEventListener("change", () => { A_SEC = ""; A_AUTO = false; aProjDraw(); });
+
 // configured daily_dir; the fallbacks are the work / home defaults
 const dailyDir = () => (V.settings || {}).daily_dir || (V.mode === "work" ? "Journal/Daily" : "Daily");
 async function loadSD() { try { SD = await api("/api/shutdown"); } catch (e) { toastErr(e.message); SD = null; return; } if (page === "shutdown") render(); }
@@ -2075,7 +2272,7 @@ function render() {
   const lg = $("#log"); lg.hidden = !((run && (V.job.log || []).length) || (V.job && V.job.error)); lg.textContent = (V.job.log || []).join("\n") + (V.job.error ? "\n⚠️ " + V.job.error : "");
   const area = $("#a-area"), keep = area.value;
   area.innerHTML = `<option value="">${tx("area_opt")}</option>` + V.areas.map(a => `<option>${esc(a)}</option>`).join("");
-  area.value = keep;
+  area.value = keep; aProjDraw();
   if (IB_OLD[page]) { ibSeg = IB_OLD[page]; localStorage.setItem("dopa-ib-seg", ibSeg); page = "inbox"; saveUI({page}); }
   renderNav();
   if (!leaves().some(n => n[0] === page) && page !== "search") page = "today";
@@ -2149,7 +2346,7 @@ const addBox = () => $("#addwrap").contains(document.activeElement);
 $("#addwrap").addEventListener("focusin", () => document.body.classList.add("adding"));
 $("#duechips").addEventListener("mousedown", e => { if (e.target.dataset.d !== undefined) e.preventDefault(); });  // keep focus in the input
 document.addEventListener("focusout", () => setTimeout(() => { if (!addBox() && !$("#a-text").value.trim()) document.body.classList.remove("adding", "addopts"); if (!$("#a-text").value.trim() && !addBox()) document.body.classList.toggle("noadd", addShut()); }, 120));
-const openAdd = () => { document.body.classList.remove("noadd"); if (phoneW()) $("main").scrollTop = 0; $("#a-text").focus(); };
+const openAdd = () => { aProjDefault(); document.body.classList.remove("noadd"); if (phoneW()) $("main").scrollTop = 0; $("#a-text").focus(); };
 $("#addbtn").addEventListener("mousedown", e => e.preventDefault());
 $("#addbtn").onclick = openAdd;
 $("#moreopt").addEventListener("mousedown", e => e.preventDefault());
@@ -2224,7 +2421,8 @@ $("#a-text").addEventListener("keydown", e => { if (e.key === "Enter" && e.altKe
 $("#add").onsubmit = async e => { e.preventDefault();
   const park = parkNext; parkNext = false;
   const body = park ? {text: $("#a-text").value, park: true}
-    : {text: $("#a-text").value, due: $("#a-due").value.trim(), area: $("#a-area").value, priority: $("#a-pri").value, recur: $("#a-recur").value};
+    : {text: $("#a-text").value, due: $("#a-due").value.trim(), area: $("#a-area").value, priority: $("#a-pri").value, recur: $("#a-recur").value,
+       section: $("#a-area").value ? A_SEC : ""};
   try { const r = await api("/api/todo/add", body);
     toast(park ? tx("parked") : `${tx("added", r.text)}${r.due ? " · " + dday(r.due) : ""}${r.recur ? " · 🔁" : ""} → ${r.where}`, QUICK ? null : [tx("undo"), doUndo]);
     if (QUICK) { setTimeout(() => window.close(), 600); return; }
@@ -2246,8 +2444,11 @@ $("#view").onclick = async e => {
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
   if (d.tmore) { const id = d.tmore, t0 = V.todos.find(x => x.id === id) || {}, lb = k => tx(k).replace(/\s*\([a-z]\)$/, "");
-    return menu(t, [["e", lb("rename_r")], ["m", lb("snooze_due_e")], ["s", lb(t0.someday ? "someday_off" : "someday_on")]], v =>
-      v === "e" ? startRename(id) : v === "m" ? taskMenu(t, id) : act(() => api("/api/todo/update", {id, someday: !t0.someday}), tx(t0.someday ? "from_someday" : "to_someday"))); }
+    return menu(t, [["e", lb("rename_r")], ["m", lb("snooze_due_e")], ["p", tx("m_pri")], ["v", tx("move_proj")], ["s", lb(t0.someday ? "someday_off" : "someday_on")], ["x", tx("m_drop")]], v =>
+      v === "e" ? startRename(id) : v === "m" ? taskMenu(t, id) : v === "v" ? moveMenu(t, id)
+      : v === "p" ? lLater(() => menu(t, [["#", tx("m_pri")], ["high", tx("p_high")], ["mid", tx("p_mid")], ["low", tx("p_low")], ["", tx("p_none")]], pr => act(() => api("/api/todo/update", {id, priority: pr}), null)))
+      : v === "x" ? act(() => api("/api/todo/update", {id, status: "cancelled"}), tx("dropped"))
+      : act(() => api("/api/todo/update", {id, someday: !t0.someday}), tx(t0.someday ? "from_someday" : "to_someday"))); }
   if (d.imore) { const id = d.imore;
     return menu(t, [["t", tx("to_todo_t").replace(/\s*\([a-z]\)$/, "")], ["#", tx("snooze")], ...SNOOZE(), ["@", tx("pick_date")]], v =>
       v === "t" ? act(() => api("/api/item/todo", {id}), tx("made_task")) : act(() => api("/api/item/snooze", {id, until: v}), snoozeMsg(v))); }
@@ -2373,7 +2574,7 @@ function openTask(id) {  // a task's details: what the TODO.md line says, plus h
   drawerShow(`<div class="note">${tx("task_kind")}</div><h2 id="drawer-h">${esc(wl(t.title))}</h2><div class="kv">${kv.join("")}</div>
     <div class="btns"><button class="btn sm primary" data-focus="${esc(id)}">${tx("f_start")}</button><button class="btn sm" data-done="${esc(id)}">${tx("mark_done")}</button><button class="btn sm ghost" data-tmenu="${esc(id)}">${tx("snooze")}</button>
     <button class="btn sm ghost" data-wait="${esc(id)}">${tx(t.waiting ? "w_off" : "w_on")}</button>
-    <button class="btn sm ghost" data-edit="${esc(id)}">${tx("rename_r")}</button>${obs ? `<a class="btn sm ghost" href="${esc(obs)}">${tx("open_obs")}</a>` : ""}</div>`, id);
+    <button class="btn sm ghost" data-edit="${esc(id)}">${tx("rename_r")}</button><button class="btn sm ghost" data-tmove="${esc(id)}">${tx("move_proj")}</button>${obs ? `<a class="btn sm ghost" href="${esc(obs)}">${tx("open_obs")}</a>` : ""}</div>`, id);
 }
 let drawerBack = null;
 function closeDrawer() { const dr = $("#drawer"); if (!dr.classList.contains("on")) return; dr.classList.remove("on");
@@ -2386,6 +2587,8 @@ $("#drawer").onclick = e => { const d = (e.target.closest("button") || e.target)
   if (d.done) { closeDrawer(); return act(() => api("/api/todo/done", {id: d.done}), null, true); }
   if (d.tmenu) return taskMenu(e.target, d.tmenu);
   if (d.edit) { closeDrawer(); return startRename(d.edit); }
+  if (d.tmove) { e.stopPropagation(); const id = d.tmove, r = document.querySelector(`#view [data-todo="${CSS.escape(id)}"] .t`);  // the menu sits under the panel: close it, anchor on the row
+    closeDrawer(); return moveMenu(r || $("#view"), id); }
   if (d.focus) { closeDrawer(); return focusStartRef(d.focus); }
   if (d.wait) { closeDrawer(); return waitToggle(d.wait); } };
 $("#drawer").addEventListener("keydown", e => {  // keep Tab inside the open panel
