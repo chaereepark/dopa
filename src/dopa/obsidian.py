@@ -3,6 +3,7 @@
 Lines a person wrote are never rewritten, except the one TODO line the app is asked to change.
 """
 import datetime as dt
+import json
 import re
 from pathlib import Path
 
@@ -395,6 +396,42 @@ def write_block(path: Path, day: dt.date | str, lines: list[str], heading: str, 
             k = next((i for i, l in enumerate(L) if l.startswith("## ")), len(L))
             new = L[:k] + [heading, *block, ""] + L[k:]
     out = "\n".join(new) + "\n"
+    if out == text:
+        return False
+    util.write_atomic(path, out)
+    return True
+
+
+# ---------- front matter: structured fields an LLM wiki (and Dataview) can read without parsing prose ----------
+
+def _yaml(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return str(v)
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(_yaml(x) for x in v) + "]"
+    return json.dumps(str(v), ensure_ascii=False)  # a JSON string is valid YAML
+
+
+def set_front(path: Path, fields: dict, keep: tuple = ()) -> bool:
+    """Set these top-level keys in the note's YAML front matter (made if absent), leaving every other key and
+    line as it is. Keys in `keep` are only added, never overwritten (the user's own `type`, `date`)."""
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    m = re.match(r"\A---\n(.*?\n)?---\n", text, re.S)
+    head = (m.group(1) or "").splitlines() if m else []
+    body = text[m.end():] if m else text
+    for k, v in fields.items():
+        line = f"{k}: {_yaml(v)}"
+        at = next((i for i, l in enumerate(head) if re.match(rf"{re.escape(k)}\s*:", l)), None)
+        if at is None:
+            head.append(line)
+        elif k not in keep:
+            end = at + 1
+            while end < len(head) and re.match(r"\s+(- |\S)", head[end]) and not re.match(r"[\w-]+\s*:", head[end]):
+                end += 1  # the old value's block-list lines
+            head[at:end] = [line]
+    out = "---\n" + "".join(l + "\n" for l in head) + "---\n" + body
     if out == text:
         return False
     util.write_atomic(path, out)

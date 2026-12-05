@@ -705,6 +705,10 @@ class App:
             daily = paths["daily"] / f"{today}.md"
             before_t = daily.read_text(encoding="utf-8") if daily.exists() else None
             obsidian.write_block(daily, today, lines, _t("shutdown_heading"), key="shutdown", at_end=True)
+            obsidian.set_front(daily, {"type": "daily", "date": today.isoformat(),
+                                       "dopa_done": len(s["done_todos"]) + len(s["done_items"]),
+                                       "dopa_projects": sorted({t["area"] for t in s["done_todos"] if t.get("area")})},
+                               keep=("type", "date"))
             files = [(str(daily), before_t, daily.read_text(encoding="utf-8"))]
         self._rewrite(cfg)
         return {"ok": True, "lines": lines, "note": f"{cfg.get('daily_dir')}/{today}.md" if paths.get("daily") else None,
@@ -724,6 +728,9 @@ class App:
             if not note.exists():
                 util.write_atomic(note, f"# {y}-W{wk:02d}\n")
             obsidian.write_block(note, start, review.weekly_lines(w), _t("review_heading"), key="review", at_end=True)
+            obsidian.set_front(note, {"type": "weekly", "week": f"{y}-W{wk:02d}", "start": w["start"], "end": w["end"],
+                                      "dopa_done": len(w["done"]), "dopa_projects": list(w.get("by_project") or {})},
+                               keep=("type", "week", "start", "end"))
             files = [(str(note), before_t, note.read_text(encoding="utf-8"))]
             st.setdefault("reviews", {})[start.isoformat()] = {"at": util.iso(), "note": str(note.relative_to(cfg["vault"]))}
             store.save(st, cfg=cfg)

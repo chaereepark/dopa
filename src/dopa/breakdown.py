@@ -210,8 +210,13 @@ def run(cfg: dict, task: dict, history: list | None = None, skip: bool = False, 
 # job: {id, task_id, title, context, answers: [{questions, answers}], skip, status, result, at}
 # status: pending (phone asked) -> questions | steps | error (a PC answered). Removed when used or dismissed.
 
-def _now() -> str:
-    return util.now().isoformat(timespec="microseconds")  # a PC answer within the same second must still win the merge
+def _now(after: str | None = None) -> str:
+    """Later than `after` even on a coarse clock (Windows ticks ~15 ms): the newer write must win the merge."""
+    now = util.now()
+    prev = util.parse_ts(after) if after else None
+    if prev and now <= prev:
+        now = prev + dt.timedelta(microseconds=1)
+    return now.isoformat(timespec="microseconds")
 
 
 def prune(st: dict, now: dt.datetime | None = None) -> bool:
@@ -230,7 +235,7 @@ def ask(st: dict, task: dict, history: list | None = None, skip: bool = False) -
     j = {"id": jid, "task_id": task["id"], "title": task["title"][:200],
          "context": {k: task[k] for k in ("area", "due", "est", "children") if task.get(k)},
          "answers": [h for h in (history or []) if isinstance(h, dict)][:MAX_ROUNDS], "skip": bool(skip),
-         "status": "pending", "result": None, "at": _now()}
+         "status": "pending", "result": None, "at": _now((st["ai"].get(jid) or {}).get("at"))}
     st["ai"][jid] = j
     return j
 
@@ -265,7 +270,7 @@ def process(cfg: dict, host: str | None = None, log=lambda *_: None) -> int:
             cur = (st.get("ai") or {}).get(job["id"])
             if not cur or cur.get("at") != job.get("at"):
                 continue
-            cur.update(upd, at=_now(), by=host or platform.node())
+            cur.update(upd, at=_now(cur.get("at")), by=host or platform.node())
             st["ai_pc"] = {"at": cur["at"], "by": cur["by"]}
             store.save(st, cfg=cfg)
         n += 1

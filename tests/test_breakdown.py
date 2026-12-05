@@ -541,3 +541,13 @@ def test_clipkey_returns_only_key_shaped_text(monkeypatch):
     assert a.ai_clipkey()["key"] is None  # never hands other clipboard text to the page
     out["v"] = key + "\n"
     assert a.ai_clipkey()["key"] == key
+
+
+def test_job_times_increase_on_a_coarse_clock(monkeypatch):
+    """Windows' clock can return the same time twice: a re-ask must still be newer, or the merge drops it."""
+    fixed = util.now()
+    monkeypatch.setattr(breakdown.util, "now", lambda: fixed)
+    st = {"ai": {}}
+    a = breakdown.ask(st, {"id": "t1", "title": "a"})["at"]
+    b = breakdown.ask(st, {"id": "t1", "title": "a"}, [{"questions": [], "answers": {}}])["at"]
+    assert b > a

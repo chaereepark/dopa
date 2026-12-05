@@ -4,6 +4,9 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 [`dev` build](https://github.com/chaereepark/dopa/releases/tag/dev).
 
 ## Unreleased
+- Settings: menu visibility moved to its own 메뉴 편집 screen (one row in Settings says how many are hidden; the drawer's hidden-count link opens it; back returns to Settings).
+- Notes Dopa writes are easier for an LLM wiki or Dataview to read: the daily note gets front matter `type`, `date`, `dopa_done`, `dopa_projects` on wrap-up and the weekly note `type`, `week`, `start`, `end`, `dopa_done`, `dopa_projects` (existing keys kept; `type`/`date` never overwritten); finished tasks carry `(project: …)` and the weekly review a per-project count line.
+- Fixed: on Windows' coarse clock a phone's second breakdown request could carry the same time as the PC's answer and be lost in the merge.
 - AI와 계획하기 (desktop): a project's page has a chat panel. The AI reads the project's tasks, the vault notes that match its name (STATUS / README first; the list is shown and editable), recent daily-log lines about it and the next two weeks (work hours, meetings, what is already due), suggests the next pieces of work citing the note, and on request splits them into 5–60 minute steps placed on days and times. The plan is an editable card; adding it puts the steps under the project with due date, time and ⏱, one undo. The chat stays on this PC; the claude CLI is used when present, else the AI picked in Settings.
 - Menus hide themselves: entries not opened for 14 days leave the drawer (ones with something new stay); Settings > 메뉴 sets each to 자동 / 보이기 / 숨기기, and the drawer says how many are hidden.
 - Header: the wordmark alone, in one colour.

@@ -113,3 +113,15 @@ def test_area_heading_match_is_exact(tmp_path):
     assert obsidian.add_todo(p, "- [ ] new", "work") == "### 🛠 Work"
     assert obsidian.add_todo(p, "- [ ] hw", "HOMEWORK ") == "### Homework"
     assert obsidian.add_todo(p, "- [ ] other", "art", inbox="### 📥 Inbox") == "### 📥 Inbox"
+
+
+def test_set_front_adds_updates_and_keeps(tmp_path):
+    from dopa import obsidian
+    p = tmp_path / "d.md"
+    p.write_text("# 2026-12-05\nbody\n", encoding="utf-8")
+    obsidian.set_front(p, {"type": "daily", "dopa_done": 3, "dopa_projects": ["A b", "C"]}, keep=("type",))
+    assert p.read_text(encoding="utf-8") == '---\ntype: "daily"\ndopa_done: 3\ndopa_projects: ["A b", "C"]\n---\n# 2026-12-05\nbody\n'
+    p.write_text("---\ntype: journal\ntags:\n  - x\ndopa_projects:\n  - old\n  - older\nmood: ok\n---\nbody\n", encoding="utf-8")
+    obsidian.set_front(p, {"type": "daily", "dopa_projects": ["N"], "dopa_done": 1}, keep=("type",))
+    assert p.read_text(encoding="utf-8") == ("---\ntype: journal\ntags:\n  - x\ndopa_projects: [\"N\"]\nmood: ok\ndopa_done: 1\n---\nbody\n")
+    assert not obsidian.set_front(p, {"dopa_done": 1})

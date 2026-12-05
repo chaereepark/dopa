@@ -129,6 +129,7 @@ nav .grp.folded .car{transform:rotate(-90deg)}
 nav .kids{margin-left:10px;border-left:1px solid var(--line);padding-left:4px}
 nav .kids button{padding:5px 9px}
 nav .navhid{border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;padding:12px 9px;cursor:pointer;text-align:left;width:100%}
+.navedit{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.navedit .note{display:block}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;display:block}
 .tmore{margin-top:14px}.tmore>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--mute);font-weight:600;font-size:14px}
 .tmore>summary::-webkit-details-marker{display:none}.tmore>summary::before{content:"▸";font-size:11px;transition:transform .15s}.tmore[open]>summary::before{transform:rotate(90deg)}
@@ -1158,7 +1159,7 @@ en: {
   cap_sub: "Dopa splits it into tasks and picks the project and due date. You check before anything is added.",
   cap_title: "Add these?", cap_local: "Split by lines and commas (no AI connected)", cap_local_err: "AI did not answer, so it split by lines and commas: {0}",
   cap_add: "Add {0}", cap_back: "Edit note", cap_added: "Added {0}", cap_due: "Due", cap_keep: "Add this one",
-  today_more: "{0} more", l_next: "Next", l_no_next: "No next step: add one", nav_more: "More", g_more: "More", nav_hidden: "{0} hidden: manage in Settings", nav_sec: "Menu", nav_sec_sub: "Auto hides what you have not opened in {0} days", nav_auto: "Auto", nav_show: "Show", nav_hide: "Hide", nav_auto_on: "shown now", nav_auto_off: "hidden now",
+  today_more: "{0} more", l_next: "Next", l_no_next: "No next step: add one", nav_more: "More", g_more: "More", nav_hidden: "{0} hidden: manage in Settings", nav_sec: "Menu", nav_sec_sub: "Auto hides what you have not opened in {0} days", nav_auto: "Auto", nav_show: "Show", nav_hide: "Hide", nav_auto_on: "shown now", nav_auto_off: "hidden now", nav_edit: "Edit menu", nav_edit_sub: "Show or hide each entry · {0} hidden now",
   bd_act: "Break it down", bd_loading: "Breaking it down…", bd_wait: "Breaking it down on your PC…", bd_wait_sub: "Dopa has to be open on your PC",
   bd_wait_close: "You can close this. You'll get a note when it's ready.", bd_q: "A few questions first", bd_own: "Or type it",
   bd_skip: "Skip, just assume", bd_next: "Next", bd_steps: "Here's a split", bd_add: "Add {0}", bd_added: "Added {0} steps",
@@ -1377,7 +1378,7 @@ ko: {
   cap_sub: "할 일로 나누고 프로젝트·마감도 알아서 골라요. 넣기 전에 확인할 수 있어요.",
   cap_title: "이렇게 넣을까요?", cap_local: "AI 연결이 없어서 줄·쉼표 기준으로 나눴어요", cap_local_err: "AI가 답하지 않아 줄·쉼표 기준으로 나눴어요: {0}",
   cap_add: "{0}개 넣기", cap_back: "다시 적기", cap_added: "{0}개 넣었어요", cap_due: "마감", cap_keep: "이것 넣기",
-  today_more: "나머지 {0}개", l_next: "다음", l_no_next: "다음 할 일 없음 · 추가하기", nav_more: "더보기", g_more: "더보기", nav_hidden: "숨긴 메뉴 {0}개 · 설정에서 관리", nav_sec: "메뉴", nav_sec_sub: "자동: {0}일 동안 안 연 메뉴는 숨겨요", nav_auto: "자동", nav_show: "보이기", nav_hide: "숨기기", nav_auto_on: "지금 보임", nav_auto_off: "지금 숨김",
+  today_more: "나머지 {0}개", l_next: "다음", l_no_next: "다음 할 일 없음 · 추가하기", nav_more: "더보기", g_more: "더보기", nav_hidden: "숨긴 메뉴 {0}개 · 설정에서 관리", nav_sec: "메뉴", nav_sec_sub: "자동: {0}일 동안 안 연 메뉴는 숨겨요", nav_auto: "자동", nav_show: "보이기", nav_hide: "숨기기", nav_auto_on: "지금 보임", nav_auto_off: "지금 숨김", nav_edit: "메뉴 편집", nav_edit_sub: "메뉴마다 보이기·숨기기 · 지금 {0}개 숨김",
   bd_act: "잘게 쪼개기", bd_loading: "쪼개는 중…", bd_wait: "PC에서 쪼개는 중…", bd_wait_sub: "PC의 Dopa가 켜져 있어야 해요",
   bd_wait_close: "닫아도 돼요. 결과가 오면 알려 드릴게요.", bd_q: "먼저 몇 가지만 물어볼게요", bd_own: "직접 적기",
   bd_skip: "건너뛰기", bd_next: "다음", bd_steps: "이렇게 쪼개 봤어요", bd_add: "{0}개 추가", bd_added: "단계 {0}개 추가했어요",
@@ -1982,7 +1983,7 @@ function hbars(entries, fmt) {
 const hrs = m => m >= 60 ? `${(m / 60).toFixed(1)}h` : tx("min", Math.round(m));
 
 // ---- pages ----
-let QUERY = "", SET = null;
+let QUERY = "", SET = null, SETV = "";  // SETV: a settings sub-screen ("menu")
 function searchHits(q) {
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean), hit = txt => terms.every(w => (txt || "").toLowerCase().includes(w));
   return {
@@ -2012,7 +2013,11 @@ const PAGES = {
     if (!SET) { api("/api/settings").then(r => { SET = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return `<p class="note">${tx("loading")}</p>`; }
     const H = SET.home, tog = (k, on, label, sub) => `<div class="row"><span class="t"><b>${label}</b><br><span class="note">${sub}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(label)}" data-set="${k}" ${on ? "checked" : ""}></div>`;
     const saved = SET.lang_saved || LANG;
-    const navS = `<div id="navset">` + msGroup(tx("nav_sec"), `<p class="note" style="margin:0 4px 8px">${tx("nav_sec_sub", NAV_DAYS)}</p><div class="list">${navSettings().join("")}</div>`) + `</div>`;
+    if (SETV === "menu") return `<div class="set${V.mobile ? " ms" : ""}"><div class="lhead"><button class="ib lback" data-setv="" aria-label="${esc(tx("l_back"))}" title="${esc(tx("l_back"))}">‹</button><h1 class="ltitle">${tx("nav_edit")}</h1></div>` +
+      `<p class="note" style="margin:0 4px 12px">${tx("nav_sec_sub", NAV_DAYS)}</p><div class="list">${navSettings().join("")}</div></div>`;
+    const nHid = leaves().filter(n => !NAV_CORE.has(n[0]) && !navShown(n[0], counts())).length;
+    const navRow = `<button class="row ms-nav navedit" data-setv="menu"><span class="t"><b>${tx("nav_edit")}</b><span class="note">${tx("nav_edit_sub", nHid)}</span></span><i class="ms-ext">›</i></button>`;
+    const navS = `<div id="navset">` + msGroup(tx("nav_sec"), `<div class="list">${navRow}</div>`) + `</div>`;
     if (V.mobile) return `<div class="set ms">` + mobileSec() + msGroup(tx("ai_sec"), `<div class="list" id="ai">${aiRows().join("")}</div>`) + navS + msPrefs(saved) + `</div>`;
     return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
       `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
@@ -2025,7 +2030,7 @@ const PAGES = {
       `<div class="row"><span class="t"><b>${tx("theme")}</b><br><span class="note">${tx("theme_sub")}</span></span>${themeSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("color")}</b></span>${colorSeg()}</div>`,
       `<div class="row"><span class="t"><b>${tx("keyboard")}</b><br><span class="note">${tx("kbd_sub")}</span></span></div>`,
-    ], "")) + `<div id="ai">` + sec(ico("i-spark") + tx("ai_sec"), listOf(aiRows(), "")) + `</div>` + `<div id="navset">` + sec(`${ico("i-check")}${tx("nav_sec")} <span class="note">${esc(tx("nav_sec_sub", NAV_DAYS))}</span>`, listOf(navSettings(), "")) + `</div>` + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
+    ], "")) + `<div id="ai">` + sec(ico("i-spark") + tx("ai_sec"), listOf(aiRows(), "")) + `</div>` + `<div id="navset">` + sec(`${ico("i-check")}${tx("nav_sec")}`, listOf([navRow], "")) + `</div>` + `<div id="sources">` + sec(`${ico("i-chat")}${tx("sources")} <span class="note">${esc(tx("sources_sub"))}</span>`, listOf(sourceRows(), "")) + `</div>` +
     sec(ico("i-home") + tx("home_sec"), listOf([
       `<div class="row"><span class="t">${H.ready ? "✅" : "1️⃣"} <b>${tx("h_folder")}</b> ${H.ready ? `<span class="note">${esc(H.vault)}</span>` : `<span class="note">${tx("h_folder_sub")}</span>`}</span></div>`,
       H.ready ? "" : `<div class="row"><span class="t"><input type="text" id="h-folder" placeholder="${tx("h_folder_ph")}"><br><input type="text" id="h-emails" placeholder="${tx("h_emails_ph")}" style="margin-top:6px"></span><button class="btn primary sm" data-homesetup="1">${tx("create")}</button></div>`,
@@ -2700,10 +2705,10 @@ document.addEventListener("visibilitychange", () => {
 $("#modes").onclick = async e => { const m = e.target.dataset.m; if (!m || m === V.mode) return;
   await api("/api/mode", {mode: m, default: true}); page = "today"; hist.length = 0; planDraft = null; refresh(true); toast(tx(m === "home" ? "home_toast" : "work_toast")); };
 $("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.navhid) { document.body.classList.remove("navopen"); page = "settings"; SET = null; saveUI({page}); render(); return setTimeout(() => $("#navset") && $("#navset").scrollIntoView({block: "start"}), 50); }
+  if (b.dataset.navhid) { document.body.classList.remove("navopen"); page = "settings"; SET = null; SETV = "menu"; saveUI({page}); return render(); }
   if (b.dataset.navmore) { saveUI({navmore: !(UI.navmore || b.getAttribute("aria-expanded") === "true")}); return renderNav(); }
   document.body.classList.remove("navopen");
-  page = b.dataset.p; selIdx = -1; if (page === "settings") SET = null;
+  page = b.dataset.p; selIdx = -1; SETV = ""; if (page === "settings") SET = null;
   if (QUERY) { QUERY = ""; $("#q").value = ""; } saveUI({page}); render(); };
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("tmore")) saveUI({tmore: e.target.open}); }, true);
 const narrow = () => matchMedia("(max-width:860px)").matches;
@@ -2753,7 +2758,7 @@ async function act(fn, msg, cheer) {
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-setv],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
   if (d.aigem === "get") { gemSet(Date.now()); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
@@ -2776,6 +2781,7 @@ $("#view").onclick = async e => {
   if (d.set) { const on = t.checked; if (d.set === "auto_local") { saveUI({auto_local: on}); return; }
     return act(() => api("/api/settings", {[d.set]: on}), tx(on ? "on" : "off")).then(() => { SET = null; render(); }); }
   if (d.sethotkey) return act(() => api("/api/settings", {hotkey: true}).then(r => (toast(tx("registered") + r.hotkey), null)), null);
+  if (d.setv !== undefined) { SETV = d.setv; $("main").scrollTop = 0; window.scrollTo(0, 0); return render(); }
   if (d.navset) { const [k, v] = d.navset.split(":"), m = {...(UI.navhide || {})}; if (v) m[k] = v; else delete m[k]; saveUI({navhide: m}); renderNav(); return render(); }
   if (d.settheme !== undefined) { saveUI({theme: d.settheme}); applyTheme(); return render(); }
   if (d.setcolor !== undefined) { saveUI({accent: d.setcolor}); applyTheme(); return render(); }
@@ -2802,7 +2808,7 @@ $("#view").onclick = async e => {
   if (d.mo !== undefined) { monthOff = d.mo === "0" ? 0 : monthOff + +d.mo; return render(); }
   if (d.ibseg) { ibSeg = d.ibseg; localStorage.setItem("dopa-ib-seg", ibSeg); selIdx = -1; return render(); }
   if (d.kseg) { kSeg = d.kseg; localStorage.setItem("dopa-kseg", kSeg); selIdx = -1; return render(); }
-  if (d.go) { page = d.go; if (d.go === "todo") todoTab = "today"; selIdx = -1; saveUI({page}); return render(); }
+  if (d.go) { page = d.go; SETV = ""; if (d.go === "todo") todoTab = "today"; selIdx = -1; saveUI({page}); return render(); }
   if (d.focus) return focusStartRef(d.focus);
   if (d.unwait) return waitToggle(d.unwait);
   if (d.unpark) return act(() => api("/api/todo/update", {id: d.unpark, park: false, due: "tomorrow"}), tx("park_to_task"));
@@ -3312,6 +3318,7 @@ window.dopaBack = () => {
     document.activeElement.blur(); B.classList.remove("adding", "addopts"); B.classList.toggle("noadd", addShut()); return true; }
   if (B.classList.contains("qopen") || page === "search") { $("#q").value = ""; $("#q").oninput(); $("#q").blur(); qOpen(false); return true; }
   if (B.classList.contains("navopen")) { B.classList.remove("navopen"); return true; }
+  if (page === "settings" && SETV) { SETV = ""; render(); return true; }
   while (hist.length) {
     const p = hist.pop();
     if (p !== page && leaves().some(n => n[0] === p)) { page = p; histBack = true; selIdx = -1; saveUI({page}); render(); $("main").scrollTop = 0; return true; }
