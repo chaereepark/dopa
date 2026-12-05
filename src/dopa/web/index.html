@@ -141,6 +141,26 @@ nav .grp b{margin-left:auto}
 .kids-t{border-left:2px solid var(--line);margin-left:22px}
 .t input.edit{width:100%;border:1px solid var(--accent);border-radius:6px;padding:2px 6px;background:var(--bg)}
 .search{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;width:220px}
+.pchat{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.15);z-index:26;display:flex;flex-direction:column}
+.pchat[hidden]{display:none}
+.pc-h{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}.pc-h h2{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-notes{padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px}.pc-notes summary{cursor:pointer;color:var(--mute)}
+.pc-notes ul{margin:6px 0;padding-left:18px;color:var(--mute)}.pc-notes textarea{width:100%;box-sizing:border-box;font:12.5px ui-monospace,monospace;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:inherit}
+.pc-log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pc-m{max-width:88%;padding:10px 13px;border-radius:16px;line-height:1.5;white-space:pre-wrap;font-size:14.5px}
+.pc-m.me{align-self:flex-end;background:var(--ink);color:var(--card);border-bottom-right-radius:6px}
+.pc-m.ai{align-self:flex-start;background:var(--bg);border-bottom-left-radius:6px}
+.pc-m.wait{color:var(--mute)}.pc-m.err{background:none;border:1px solid var(--line);color:#b42318}
+.pc-next{display:flex;flex-direction:column;gap:6px;margin-top:8px;white-space:normal}
+.pc-next .nx{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.pc-next .nx b{display:block}.pc-next .nx .note{display:block;margin:2px 0 6px}
+.pc-plan{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:0 16px 10px;max-height:42vh;overflow:auto;background:var(--card)}
+.pc-plan h3{margin:2px 0 6px;font-size:14.5px}.pc-plan>div:last-child{position:sticky;bottom:-10px;background:var(--card);padding:8px 0 10px}
+.pc-row{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.pc-row .pc-meta{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}.pc-row input[type=text]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;background:var(--bg);color:inherit}
+.pc-row .pc-meta input,.pc-row .pc-meta select{font-size:12.5px}.pc-row.off{opacity:.45}
+.pc-in{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.pc-in textarea{flex:1;resize:none;min-height:44px;max-height:140px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;background:var(--bg);color:inherit}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.15);padding:18px 20px;overflow:auto;z-index:25;transform:translateX(105%);transition:transform .18s}
 .drawer.on{transform:none}
 .drawer h2{font-size:17px;margin:4px 0 10px}
@@ -575,6 +595,8 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 body.quick #parkbtn{padding-inline:10px}
 /* the logo's two colours (packaging/logo.svg), a shade deeper on light backgrounds so the wordmark holds up */
 .wm-do{color:light-dark(#c4870e,#e0a21c)}.wm-pa{color:light-dark(#2e9a60,#5cc98a)}
+/* header: the wordmark alone, one colour (the mascot stays in the app icon and empty states) */
+#brand .logo{display:none}#brand .wordmark .wm-do,#brand .wordmark .wm-pa{color:var(--ink)}#brand .wordmark{font-size:23px;line-height:1}
 /* Inbox page: segment bar, source marks; phone rows go two-line (title, then sender · time) */
 .ib-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px}
 .ib-bar,.ib{--mute:light-dark(#5c5c70,#a3a3b8)}
@@ -966,6 +988,7 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-h"></aside>
+<aside class="pchat" id="pchat" role="dialog" aria-label="AI" hidden></aside>
 
 <script>
 // The URL holds a one-time nonce; trade it for the session token (kept in sessionStorage, not the URL).
@@ -1126,6 +1149,11 @@ en: {
   f_start: "▶ Start", f_start_t: "Start a focus timer (f)", f_left: "{0} left", f_done: "Done", f_stop: "Stop", f_more: "+10 min",
   f_split: "Split", f_split_ph: "The next small step…", f_split_add: "Add step", f_up: "Time's up. How did it go?",
   f_logged: "{0} min of focus logged", f_split_ok: "First step added under the task", f_busy: "A focus timer is already running",
+  pc_act: "Plan with AI", pc_kick: "Look at my notes and suggest what to work on next", pc_ph: "Goal, deadline, what to change… (Enter sends)", pc_send: "Send",
+  pc_new: "New chat", pc_notes: "Notes sent to AI: {0}", pc_notes_auto: "Matched by the project name", pc_notes_custom: "Your list", pc_notes_edit: "Edit list",
+  pc_notes_save: "Save", pc_notes_reset: "Back to automatic", pc_notes_ph: "One vault path per line, e.g. Projects/x/STATUS.md", pc_thinking: "Thinking… (reading your notes)",
+  pc_plan: "Plan", pc_add: "Add {0} to the project", pc_added: "Added {0} to {1}", pc_use: "Plan this", pc_use_msg: "Let's plan \"{0}\"", pc_task: "Add as task",
+  pc_none: "No AI connected: Settings > AI", pc_by: "via {0}",
   cap_act: "Brain dump", cap_ph: "Write it as it comes. Several things at once is fine", cap_go: "Sort it out", cap_loading: "Sorting it out…",
   cap_sub: "Dopa splits it into tasks and picks the project and due date. You check before anything is added.",
   cap_title: "Add these?", cap_local: "Split by lines and commas (no AI connected)", cap_local_err: "AI did not answer, so it split by lines and commas: {0}",
@@ -1340,6 +1368,11 @@ ko: {
   f_start: "▶ 시작", f_start_t: "집중 타이머 시작 (f)", f_left: "{0} 남음", f_done: "끝냈어요", f_stop: "그만", f_more: "+10분",
   f_split: "쪼개기", f_split_ph: "다음 작은 한 걸음…", f_split_add: "넣기", f_up: "시간 됐어요. 어땠어요?",
   f_logged: "집중 {0}분 기록했어요", f_split_ok: "첫 단계를 하위 할 일로 넣었어요", f_busy: "이미 집중 타이머가 돌고 있어요",
+  pc_act: "AI와 계획하기", pc_kick: "내 노트를 보고 다음에 할 만한 작업을 제안해줘", pc_ph: "목표, 마감, 바꿀 점… (Enter로 보내기)", pc_send: "보내기",
+  pc_new: "새 대화", pc_notes: "AI에 보낸 노트 {0}개", pc_notes_auto: "프로젝트 이름으로 자동으로 찾았어요", pc_notes_custom: "직접 고른 목록", pc_notes_edit: "목록 고치기",
+  pc_notes_save: "저장", pc_notes_reset: "자동으로 되돌리기", pc_notes_ph: "볼트 안 경로를 한 줄에 하나씩. 예: Projects/x/STATUS.md", pc_thinking: "생각하는 중… (노트를 읽고 있어요)",
+  pc_plan: "계획", pc_add: "{0}개 프로젝트에 넣기", pc_added: "{1}에 {0}개 넣었어요", pc_use: "이걸로 계획", pc_use_msg: "\"{0}\"로 계획 세워줘", pc_task: "할 일로 추가",
+  pc_none: "연결된 AI가 없어요: 설정 > AI", pc_by: "{0} 사용",
   cap_act: "대충 적기", cap_ph: "생각나는 대로 적어요. 여러 개를 한꺼번에 적어도 돼요", cap_go: "정리하기", cap_loading: "정리하는 중…",
   cap_sub: "할 일로 나누고 프로젝트·마감도 알아서 골라요. 넣기 전에 확인할 수 있어요.",
   cap_title: "이렇게 넣을까요?", cap_local: "AI 연결이 없어서 줄·쉼표 기준으로 나눴어요", cap_local_err: "AI가 답하지 않아 줄·쉼표 기준으로 나눴어요: {0}",
@@ -2308,7 +2341,8 @@ function listsProject(p) {
   const title = lRen ? lInput(`data-lrenin="1"`, tx("l_new_ph"), p.name).replace('class="lin"', 'class="lin ltin"') : `${lMark(p)}<span class="lname">${esc(p.name)}</span>`;
   const secNew = lSecNew ? `<div class="list lsecnew"><div class="row">${lInput(`data-lsecin="1"`, tx("l_sec_ph"))}</div></div>`
     : `<button class="btn ghost sm ladds" data-lsecnew="1">${tx("l_add_sec")}</button>`;
-  return `<div class="lists">` + lHead(title, all ? `${lBar(p.done, all)} ${esc(tx("l_progress", p.done, all))}` : "", ib("more", "act_more", `data-lpmenu="1" aria-haspopup="menu"`)) +
+  const aiBtn = V.mobile ? "" : `<button class="btn sm" data-pchat="1">${ico("i-spark")}${tx("pc_act")}</button>`;
+  return `<div class="lists">` + lHead(title, all ? `${lBar(p.done, all)} ${esc(tx("l_progress", p.done, all))}` : "", aiBtn + ib("more", "act_more", `data-lpmenu="1" aria-haspopup="menu"`)) +
     empty + listOf([...todoTree(by(""), {noArea: true}), addRow("")], "") + p.sections.map(secHtml).join("") + secNew + doneHtml + `</div>`;
 }
 PAGES.lists = () => { if (listSel.startsWith("s:")) return listsSmart(listSel.slice(2));
@@ -2937,6 +2971,94 @@ function aiWatch() {  // phone: a PC answered a job since the last look
     else toast(tx("bd_ready", wl(j.title)), [tx("bd_see"), () => bdOpen(j.task_id)]);
   }
 }
+// ---- AI와 계획하기 (desktop): a chat per project; the latest plan is an editable card ----
+let PC = null;
+const PC_MIN = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+async function pcOpen(project) {
+  PC = {project, messages: [], notes: [], sent: [], busy: true, plan: null};
+  pcDraw();
+  try { const r = await api("/api/pchat", {project}); if (!PC || PC.project !== project) return;
+    Object.assign(PC, r, {busy: false}); pcPlan();
+    if (!PC.messages.length) return pcSend(tx("pc_kick")); }
+  catch (e) { if (PC) { PC.busy = false; PC.err = e.message; } }
+  pcDraw();
+}
+function pcClose() { PC = null; const h = $("#pchat"); h.hidden = true; h.innerHTML = ""; }
+function pcPlan() {  // the newest plan in the chat, as editable rows
+  const m = [...PC.messages].reverse().find(x => x.role === "ai" && x.plan && x.plan.length);
+  PC.plan = m ? {note: m.plan_note || "", rows: m.plan.map(x => ({...x, keep: true}))} : null;
+}
+async function pcSend(text) {
+  if (!PC || PC.busy || !text.trim()) return;
+  const me = PC; PC.busy = true; PC.err = ""; PC.pending = text; pcDraw();
+  try { const r = await api("/api/pchat", {project: me.project, op: "send", text}); if (PC !== me) return;
+    Object.assign(PC, r); pcPlan(); }
+  catch (e) { if (PC !== me) return; PC.err = e.message; PC.code = e.code; }
+  if (PC !== me) return;
+  PC.busy = false; PC.pending = ""; pcDraw();
+  const box = $("#pchat .pc-in textarea"); if (box) box.focus();
+}
+const pcN = () => PC.plan ? PC.plan.rows.filter(r => r.keep && r.title.trim()).length : 0;
+function pcDraw() {
+  const h = $("#pchat"); if (!PC) return pcClose();
+  const keepIn = h.contains(document.activeElement) && document.activeElement.matches(".pc-in textarea") ? document.activeElement.value : null;
+  h.hidden = false; h.setAttribute("aria-label", tx("pc_act"));
+  const P = PC, sent = P.sent && P.sent.length ? P.sent : (P.notes || []).map(path => ({path}));
+  const notes = `<details class="pc-notes"${P.editNotes ? " open" : ""}><summary>${esc(tx("pc_notes", sent.length))} · ${esc(tx(P.custom ? "pc_notes_custom" : "pc_notes_auto"))}</summary>` +
+    (P.editNotes ? `<textarea data-pcnotes="1" placeholder="${esc(tx("pc_notes_ph"))}">${esc((P.notes || []).join("\n"))}</textarea>
+      <div class="btns" style="display:flex;gap:6px;margin-top:6px"><button class="btn sm primary" data-pcnsave="1">${tx("pc_notes_save")}</button><button class="btn sm ghost" data-pcnauto="1">${tx("pc_notes_reset")}</button></div>`
+    : `<ul>${sent.map(n => `<li>${esc(n.path)}</li>`).join("")}</ul><button class="btn sm ghost" data-pcnedit="1">${tx("pc_notes_edit")}</button>`) + `</details>`;
+  const msg = m => m.role === "user" ? `<div class="pc-m me">${esc(m.text)}</div>`
+    : `<div class="pc-m ai">${esc(m.text)}` + (m.next && m.next.length ? `<div class="pc-next">${m.next.map(x => `<div class="nx"><b>${esc(x.title)}</b>` +
+        `<span class="note">${esc(x.why)}${x.source ? ` · ${esc(x.source)}` : ""}</span><button class="btn sm" data-pcuse="${esc(x.title)}">${tx("pc_use")}</button> <button class="btn sm ghost" data-pctask="${esc(x.title)}">${tx("pc_task")}</button></div>`).join("")}</div>` : "") + `</div>`;
+  const log = P.messages.map(msg).join("") + (P.pending ? `<div class="pc-m me">${esc(P.pending)}</div>` : "") +
+    (P.busy ? `<div class="pc-m ai wait" aria-live="polite">${tx("pc_thinking")}</div>` : "") +
+    (P.err ? `<div class="pc-m err">${esc(P.err)}${P.code === "no_provider" ? ` <button class="btn sm" data-go="settings" data-pcx="1">${tx("bd_set")}</button>` : ""}</div>` : "");
+  const plan = P.plan ? `<div class="pc-plan"><h3>${tx("pc_plan")}</h3>${P.plan.note ? `<p class="note">${esc(P.plan.note)}</p>` : ""}` + P.plan.rows.map((r, i) =>
+    `<div class="pc-row${r.keep ? "" : " off"}"><input type="checkbox" data-pck="${i}" ${r.keep ? "checked" : ""} aria-label="${esc(r.title)}"><input type="text" data-pct="${i}" value="${esc(r.title)}" aria-label="${esc(r.title)}">` +
+    `<span class="pc-meta"><input type="date" class="chip" data-pcd="${i}" value="${esc(r.date || "")}"><input type="time" class="chip" data-pctm="${i}" value="${esc(r.time || "")}">` +
+    `<select class="chip" data-pcm="${i}">${[...new Set([...PC_MIN, r.minutes])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === r.minutes ? "selected" : ""}>${tx("min", m)}</option>`).join("")}</select>` +
+    (r.section ? `<span class="tag">${esc(r.section)}</span>` : "") + `</span></div>`).join("") +
+    `<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn primary sm" data-pcadd="1" ${pcN() ? "" : "disabled"}>${tx("pc_add", pcN())}</button></div></div>` : "";
+  h.innerHTML = `<div class="pc-h"><h2>${tx("pc_act")} · ${esc(P.project)}</h2>${P.by || P.provider ? `<span class="note">${esc(tx("pc_by", P.by || P.provider))}</span>` : ""}` +
+    `<button class="btn sm ghost" data-pcnew="1" ${P.busy ? "disabled" : ""}>${tx("pc_new")}</button><button class="ib" data-pcx="1" aria-label="${tx("close")}" title="${tx("close")}">✕</button></div>` +
+    notes + `<div class="pc-log">${log}</div>` + plan +
+    `<div class="pc-in"><textarea rows="1" placeholder="${esc(tx("pc_ph"))}" aria-label="${esc(tx("pc_ph"))}"></textarea><button class="btn primary" data-pcsend="1" ${P.busy ? "disabled" : ""}>${tx("pc_send")}</button></div>`;
+  const lg = h.querySelector(".pc-log"); lg.scrollTop = lg.scrollHeight;
+  if (keepIn !== null) { const t = h.querySelector(".pc-in textarea"); t.value = keepIn; t.focus(); }
+}
+$("#pchat").addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.stopPropagation(); return pcClose(); }
+  if (e.target.matches(".pc-in textarea") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); const t = e.target; const v = t.value; t.value = ""; pcSend(v); }
+  e.stopPropagation();  // typing here is not a board shortcut
+});
+$("#pchat").addEventListener("input", e => { const d = e.target.dataset; if (!PC || !PC.plan) return;
+  const i = +(d.pct ?? d.pcd ?? d.pctm ?? d.pcm ?? d.pck), r = PC.plan.rows[i]; if (!r) return;
+  if (d.pct !== undefined) r.title = e.target.value;
+  if (d.pcd !== undefined) r.date = e.target.value || null;
+  if (d.pctm !== undefined) r.time = e.target.value || null;
+  if (d.pcm !== undefined) r.minutes = +e.target.value;
+  if (d.pck !== undefined) { r.keep = e.target.checked; return pcDraw(); }
+  const b = $("#pchat [data-pcadd]"); if (b) { b.textContent = tx("pc_add", pcN()); b.disabled = !pcN(); } });
+$("#pchat").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || !PC) return;
+  const d = b.dataset, P = PC;
+  if (d.pcx) return pcClose();
+  if (d.pcsend) { const t = $("#pchat .pc-in textarea"); const v = t.value; t.value = ""; return pcSend(v); }
+  if (d.pcuse) return pcSend(tx("pc_use_msg", d.pcuse));
+  if (d.pcnew) { try { await api("/api/pchat", {project: P.project, op: "reset"}); } catch (err) { return toastErr(err.message); } return pcOpen(P.project); }
+  if (d.pcnedit) { P.editNotes = true; return pcDraw(); }
+  if (d.pcnsave || d.pcnauto) { const notes = d.pcnauto ? null : $("#pchat [data-pcnotes]").value.split("\n").map(x => x.trim()).filter(Boolean);
+    try { const r = await api("/api/pchat", {project: P.project, op: "notes", notes}); Object.assign(P, r, {editNotes: false, sent: []}); } catch (err) { toastErr(err.message); }
+    return pcDraw(); }
+  if (d.pctask) { try { await api("/api/todo/addmany", {tasks: [{title: d.pctask, area: P.project}]}); toast(tx("pc_added", 1, P.project), [tx("undo"), doUndo]); } catch (err) { toastErr(err.message); } return refresh(true); }
+  if (d.pcadd) { const tasks = P.plan.rows.filter(r => r.keep && r.title.trim()).map(r => ({title: r.title.trim(), area: P.project, section: r.section, due: r.date, time: r.time, est: r.minutes}));
+    b.disabled = true;
+    try { const r = await api("/api/todo/addmany", {tasks}); toast(tx("pc_added", r.n, P.project), [tx("undo"), doUndo]); P.plan = null; pcDraw(); }
+    catch (err) { b.disabled = false; toastErr(err.message); }
+    return refresh(true); }
+});
+document.addEventListener("click", e => { if (e.target.closest("[data-pchat]")) { const p = lCur(); if (p) pcOpen(p.name); } });
 // ---- 대충 적기: a rough note -> tasks, reviewed before they are added ----
 let CAP = null;
 function capOpen(text) { CAP = {view: "write", text: text || "", tasks: []}; capDraw(); }

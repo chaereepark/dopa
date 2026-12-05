@@ -56,7 +56,7 @@ S: dict[str, dict] = {
         "proj_open": "project open item",
         # todo / app errors
         "bad_due": "Can't read the date: {t!r} (e.g. 2026-12-10, 12/10, tomorrow, +3, fri, next mon)",
-        "empty_task": "The task is empty",
+        "empty_task": "The task is empty", "pchat_desktop": "Planning with AI runs in the desktop app",
         "bad_name": "Give it a name (one line, not starting with #)", "proj_exists": "A project named {t!r} exists already",
         "proj_missing": "No project named {t!r}", "proj_not_empty": "{t!r} still has {n} tasks: move them to the inbox first",
         "sec_exists": "{t!r} already has a section named {s!r}", "sec_missing": "No section {s!r} in {t!r}",
@@ -136,7 +136,7 @@ S: dict[str, dict] = {
         "approved_wait": "승인됨, 머지 대기", "reply_wait": "답장 대기", "reply_d": " {n}일", "reply_h": " {n}시간",
         "proj_open": "프로젝트 남은 일",
         "bad_due": "마감일을 읽을 수 없음: {t!r} (예: 2026-12-10, 12/10, 내일, +3, 금, 다음주 월)",
-        "empty_task": "할 일 내용이 비어 있음",
+        "empty_task": "할 일 내용이 비어 있음", "pchat_desktop": "AI와 계획하기는 PC 앱에서 돼요",
         "bad_name": "이름을 적어 주세요 (한 줄, #으로 시작하지 않게)", "proj_exists": "{t!r} 프로젝트가 이미 있어요",
         "proj_missing": "{t!r} 프로젝트가 없어요", "proj_not_empty": "{t!r}에 할 일이 {n}개 남아 있어요: 먼저 받은 일함으로 옮겨야 해요",
         "sec_exists": "{t!r}에 {s!r} 섹션이 이미 있어요", "sec_missing": "{t!r}에 {s!r} 섹션이 없어요",

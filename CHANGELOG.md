@@ -4,6 +4,10 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 [`dev` build](https://github.com/chaereepark/dopa/releases/tag/dev).
 
 ## Unreleased
+- AI와 계획하기 (desktop): a project's page has a chat panel. The AI reads the project's tasks, the vault notes that match its name (STATUS / README first; the list is shown and editable), recent daily-log lines about it and the next two weeks (work hours, meetings, what is already due), suggests the next pieces of work citing the note, and on request splits them into 5–60 minute steps placed on days and times. The plan is an editable card; adding it puts the steps under the project with due date, time and ⏱, one undo. The chat stays on this PC; the claude CLI is used when present, else the AI picked in Settings.
+- Menus hide themselves: entries not opened for 14 days leave the drawer (ones with something new stay); Settings > 메뉴 sets each to 자동 / 보이기 / 숨기기, and the drawer says how many are hidden.
+- Header: the wordmark alone, in one colour.
+- Gemini: the paste box is always shown under the card, and Dopa still connects a copied key after Android reloads the page while the key page is open. ChatGPT sign-in is not offered on the phone (OpenAI admits phone apps only with a client it registered) and says so; the sign-in result page now shows the reason code.
 - 대충 적기 / Brain dump: a chip in the add sheet opens a note box; write several things at once, roughly. AI splits it into tasks and picks each one's project and due date (counted from today); a preview lets you fix titles, projects and dates or drop rows before 넣기 adds them all with one undo. With no AI connected (or on the phone with only the PC's claude) it splits by lines, commas and bullets and reads each piece like the add bar.
 - First screen: 오늘 shows the one task to start plus the next two; the plan, the rest of the urgency list, due-soon tasks and replies wait behind one "나머지 N개" fold (remembered).
 - 프로젝트: each project in the list shows its next step (in progress first, then the nearest due date); a project with none says so in red.

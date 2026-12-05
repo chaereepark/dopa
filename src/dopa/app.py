@@ -21,7 +21,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
+from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, projchat, review, store, sync, todo, util
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -463,9 +463,41 @@ class App:
                 todo.add(paths["todo"], str(t["title"])[:200], due, t.get("area") if t.get("area") in areas else None,
                          priority=t.get("priority") if t.get("priority") in ("high", "mid", "low") else None,
                          inbox=cfg["todo_inbox_heading"], tag=cfg.get("todo_tag"), time=tm,
-                         est=est if isinstance(est, int) and not isinstance(est, bool) and 0 < est <= 600 else None)
+                         est=est if isinstance(est, int) and not isinstance(est, bool) and 0 < est <= 600 else None,
+                         section=str(t["section"]) if t.get("section") and t.get("area") in areas else None)
         self._rewrite(cfg)
         return {"ok": True, "n": len(ts)}
+
+    # ---- AI와 계획하기: a project chat on the desktop (projchat) ----
+    def _pchat_project(self, cfg, b: dict) -> tuple[str, list[str]]:
+        paths = self._need_vault(cfg)
+        name = str(b.get("project") or "")
+        p = next((x for x in todo.projects(paths["todo"]) if x["name"] == name), None)
+        if not p:
+            raise ValueError(_t("no_task"))
+        return name, [s["name"] for s in p["sections"]]
+
+    def pchat(self, b: dict) -> dict:
+        cfg = self.cfg()
+        name, sections = self._pchat_project(cfg, b)
+        op = b.get("op") or "open"
+        if op == "notes":
+            projchat.set_notes(cfg, name, b.get("notes") if isinstance(b.get("notes"), list) else None)
+        elif op == "reset":
+            projchat.reset(cfg, name)
+        elif op == "send":
+            if self.pusher:
+                raise ValueError(_t("pchat_desktop"))
+            text = str(b.get("text") or "").strip()[:4000]
+            if not text:
+                raise ValueError(_t("empty_task"))
+            paths = self._need_vault(cfg)
+            try:
+                r = projchat.send(cfg, name, text, todo.tasks(paths["todo"]), sections, store.load(cfg=cfg)["items"])
+            except breakdown.BreakdownError as e:
+                return {"ok": False, "code": e.code, "error": breakdown.message(e), "detail": e.detail}
+            return {"ok": True, **projchat.view(cfg, name), "by": r["by"]}
+        return {"ok": True, **projchat.view(cfg, name), "sections": sections}
 
     # ---- AI breakdown: the claude CLI on this PC, or (phone) a job a PC answers ----
     def _task_for_ai(self, cfg, tid: str) -> dict:
@@ -880,9 +912,9 @@ def handler(app: App):
               "/api/lists/section": app.section_op, "/api/todo/move": app.todo_move,
               "/api/todo/children": app.todo_children, "/api/ai/breakdown": app.ai_breakdown, "/api/ai/done": app.ai_done,
               "/api/ai/connect": app.ai_connect, "/api/capture": app.capture,
-              "/api/todo/addmany": app.todo_addmany}
+              "/api/todo/addmany": app.todo_addmany, "/api/pchat": app.pchat}
     # phone: these change the vault, so a push follows a few seconds later
-    no_push = {"/api/sync", "/api/nonce", "/api/capture", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
+    no_push = {"/api/sync", "/api/nonce", "/api/capture", "/api/pchat", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
