@@ -62,6 +62,42 @@ def check_folder(folder: Path, vault: str | None):
             raise ValueError(f"{folder} overlaps the work vault {v}; pick a folder outside it")
 
 
+def _note_dir(d: Path) -> bool:
+    return (d / ".obsidian").is_dir()
+
+
+def browse(path: str | None, vault: str | None) -> dict:
+    """Folders under `path` (home when empty) for the setup picker, plus note folders found near home.
+
+    Names only; nothing is read inside them. The work vault is marked so the picker can refuse it."""
+    home = Path.home().resolve()
+    p = Path(path).expanduser().resolve() if path else home
+    while not p.is_dir() and p != p.parent:  # a typed or removed folder: show the nearest one that exists
+        p = p.parent
+    wv = Path(vault).expanduser().resolve() if vault else None
+
+    def entry(d: Path) -> dict:
+        return {"name": d.name, "path": str(d), "notes": _note_dir(d), "work": bool(wv and (d == wv or wv in d.parents))}
+    try:
+        kids = sorted((d for d in p.iterdir() if d.is_dir() and not d.name.startswith((".", "$"))),
+                      key=lambda d: d.name.lower())[:300]
+    except OSError:
+        kids = []
+    found = []
+    for top in [home, *sorted(d for d in home.iterdir() if d.is_dir() and not d.name.startswith("."))][:200]:
+        try:
+            for d in ([top] if top != home else []) + [x for x in top.iterdir() if x.is_dir() and not x.name.startswith(".")]:
+                if _note_dir(d) and d not in found:
+                    found.append(d)
+        except OSError:
+            continue
+        if len(found) >= 12:
+            break
+    return {"path": str(p), "parent": str(p.parent) if p != p.parent else None, "home": str(home),
+            "dirs": [entry(d) for d in kids], "found": [entry(d) for d in found if not (wv and d == wv)],
+            "here": entry(p)}
+
+
 KINDS = ("new", "existing", "clone")
 
 

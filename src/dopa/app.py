@@ -435,6 +435,8 @@ class App:
         if "folders" in b or "work_reads_personal" in b:
             folders = zones.load(Path(home["vault"]))["folders"]
             for rel, z in (b.get("folders") or {}).items():
+                if ".." in Path(rel).parts or Path(rel).is_absolute():
+                    raise ValueError(f"not a folder of the notes: {rel}")
                 if z in zones.ZONES:
                     folders[rel.strip("/")] = z
                 else:  # "" / "inherit": back to the parent's zone
@@ -442,6 +444,11 @@ class App:
             zones.save(Path(home["vault"]), {"folders": folders, **({"work_reads_personal": bool(b["work_reads_personal"])}
                                                                     if "work_reads_personal" in b else {})})
         return {"ok": True, "applied": zones.apply(work, home), **zones.view(work, home)}
+
+    def dirs(self, b: dict) -> dict:
+        """Setup picker: folders under a path, so nobody has to type one."""
+        from . import private  # noqa: PLC0415
+        return {"ok": True, **private.browse(b.get("path") or None, self.cfg().get("vault"))}
 
     def home_github(self, b: dict) -> dict:
         """Home mode's own GitHub sign-in: start / sign out / list repos (kept out of gh and of work mode)."""
@@ -1105,11 +1112,12 @@ def handler(app: App):
               "/api/todo/children": app.todo_children, "/api/ai/breakdown": app.ai_breakdown, "/api/ai/done": app.ai_done,
               "/api/ai/connect": app.ai_connect, "/api/capture": app.capture,
               "/api/todo/addmany": app.todo_addmany, "/api/pchat": app.pchat,
-              "/api/todo/bulk": app.todo_bulk, "/api/zones": app.zones_save, "/api/home/github": app.home_github}
+              "/api/todo/bulk": app.todo_bulk, "/api/zones": app.zones_save, "/api/home/github": app.home_github,
+              "/api/dirs": app.dirs}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/capture", "/api/pchat", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout",
-               "/api/zones", "/api/home/github"}
+               "/api/zones", "/api/home/github", "/api/dirs"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child",

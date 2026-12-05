@@ -42,7 +42,41 @@ main{overflow:auto;padding:16px 20px 40px}
 .bulkbar{position:sticky;bottom:12px;z-index:25;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--ink);box-shadow:0 6px 20px rgb(0 0 0/.14)}
 .skip{position:fixed;left:8px;top:-60px;z-index:99;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}.skip:focus{top:8px}#view:focus{outline:0}
 .set .kv{margin-top:3px;font-size:13px}.set .kv .note{display:inline-block;min-width:140px}.mono{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all}
-.set .warn{color:var(--alert)}.set .zf{padding-block:6px}.set .zf .est{min-width:150px}
+.set .warn{color:var(--alert)}
+.dp-found{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px}.dp-found b{font-size:13px;margin-right:4px}
+.dp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 6px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.dp-chip .ico{width:18px;height:18px}.dp-chip.on{border-color:var(--ink);font-weight:700}
+.dp{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.dp-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dp-crumbs{display:flex;align-items:center;flex-wrap:wrap;flex:1;min-width:0;font-size:13px}
+.dp-c{border:0;background:none;font:inherit;color:var(--ink);padding:3px 4px;border-radius:6px;cursor:pointer}.dp-c:last-child{font-weight:700}
+.dp-c:hover,.dp-go:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 6%,transparent)}.dp-s{color:var(--mute)}
+.dp-list{max-height:280px;overflow:auto;padding:4px}
+.dp-row{display:flex;align-items:center;gap:6px;border-radius:8px}.dp-row.on{background:color-mix(in srgb,var(--sun) 26%,transparent)}
+.dp-go{flex:1;display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:7px 8px;border-radius:8px;cursor:pointer}
+.dp-go .ico{width:20px;height:20px;flex:none}.dp-go span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dp-go:disabled{opacity:.5;cursor:not-allowed}
+.dp-row .btn{margin-right:4px}
+.dp-tag{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mute)}
+.dp-none{padding:12px}.dp-name{margin-top:12px}
+.dp-out{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:700}.dp-out .ico{width:20px;height:20px}.dp-out.none{font-weight:400;color:var(--mute)}
+.dp-type{margin-top:10px;font-size:13px;color:var(--mute)}.dp-type summary{cursor:pointer}.dp-type input{margin-top:6px;width:100%}
+.wz-q2{font-size:16px;margin-top:22px}
+.zleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.zlegrow .zleg{margin:0}
+.zl b{color:var(--ink);margin-right:6px}.zl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--zc)}
+.z-personal{--zc:color-mix(in srgb,var(--ink) 30%,transparent)}.z-shared{--zc:#3aa6a0}.z-secret{--zc:var(--alert)}
+.set .zf{padding-block:4px;gap:10px}.zt{display:flex;align-items:center;gap:6px;padding-left:calc(var(--dep) * 22px);min-width:0}
+.zt .ico{width:20px;height:20px;flex:none}.zn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zinh{font-size:12px;color:var(--mute);white-space:nowrap}
+.zcar{flex:none;width:22px;height:22px;display:inline-grid;place-items:center;border:0;background:none;color:var(--mute);border-radius:6px;cursor:pointer;padding:0}
+.zcar svg{width:11px;height:11px;transition:transform .15s}.zcar.open svg{transform:rotate(90deg)}button.zcar:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.zseg{flex:none;background:color-mix(in srgb,var(--ink) 6%,transparent)!important}.zseg button{font-size:13px;padding:4px 11px}
+.zseg button.inh{background:color-mix(in srgb,var(--card) 55%,transparent);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.z-secret .zseg button.on[data-z=secret],.z-secret .zseg button.inh[data-z=secret]{color:var(--alert)}
+.z-shared .zseg button.on[data-z=shared],.z-shared .zseg button.inh[data-z=shared]{color:#2a8781}
+.zsug .note{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:6px}
+.zpill{font-size:12.5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--zc) 16%,transparent);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.zcar svg{transition:none}}
+
 .setd{display:grid;grid-template-columns:188px minmax(0,1fr);gap:32px;align-items:start;max-width:1080px}
 .setnav{position:sticky;top:8px;display:flex;flex-direction:column;gap:2px}
 .setnav button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:9px 12px;border-radius:10px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}
@@ -1201,11 +1235,13 @@ en: {
   hi_go: "Set up home mode", hi_time: "About 2 minutes, 4 steps",
   wz_s1: "Notes folder", wz_s2: "Email", wz_s3: "Sign in", wz_s4: "AI access", wz_cancel: "Cancel", wz_next: "Next", wz_skip: "Skip", wz_save: "Save", wz_later: "Later",
   wz_finish: "Finish", wz_done: "Home mode is ready. Switch with 집 at the top", wz_saved: "Saved", wz_unfinished: "Setup not finished",
-  wz_q1: "Where should your personal notes live?", wz_where_new: "Folder to create", wz_where_existing: "Folder you already use", wz_where_clone: "Where to download it",
+  wz_q1: "Where should your personal notes live?", wz_where_new: "Where should it go?", wz_where_existing: "Which folder?", wz_where_clone: "Where should it download to?",
+  dp_found: "Note folders found", dp_notes: "Notes", dp_work: "Work notes", dp_pick: "Choose", dp_picked: "Chosen", dp_empty: "No folders here", dp_up: "Up", dp_where: "Current folder", dp_this: "Use this folder", dp_sel: "Chosen: {0}", dp_nosel: "No folder chosen yet: pick one from the list", dp_make: "Will create: {0}", dp_name: "New folder name", dp_typed: "Type a path instead",
   wz_q2: "Your personal email addresses", wz_q2_sub: "Mail sent to these addresses counts as yours in home mode. You can leave this empty.", wz_mail: "Personal email",
   wz_q3: "Sign in with your personal Claude account", wz_q3_sub: "Paste the command into a terminal and sign in with your personal account (not the work one). Then press Check again.",
   wz_claude_sub: "Reads personal mail and calendar", wz_codex_sub: "Optional: only if you use Codex", wz_recheck: "Check again",
   wz_q4: "What may AI read?", wz_q4_sub: "Work AI sees only Shared folders of your personal notes; Secret folders stay closed to every AI. You can change any folder later.",
+  wz_q4_pick: "Choose a zone for each folder. Open a folder to set the ones inside; they follow their parent unless you choose.", zl_personal: "home AI only", zl_shared: "work and home AI", zl_secret: "no AI at all", z_inh: "follows parent", z_inh_t: "Follows the parent folder: press to set it here", z_unset_t: "Press again to follow the parent folder", z_open: "Open {0}", z_close: "Close {0}",
   wz_now: "Now", wz_now_n: "Shared folders {0} · Secret folders {1}", wz_byfolder: "Set per folder",
   wz_change: "Change", wz_none: "None", wz_how: "How to sign in", wz_login: "Sign in",
   z_need_home: "Set up home mode first", z_need_home_sub: "AI access rules are about your personal notes folder.",
@@ -1222,7 +1258,7 @@ en: {
   z_sec: "What each AI may read", z_personal: "Personal", z_shared: "Shared", z_secret: "Secret", z_inherit: "Same as parent ({0})", z_of: "Zone of {0}",
   z_switch: "Work AI may read my personal vault", z_switch_off: "Off: work Claude and Codex see only Shared folders. Secret folders and your tokens stay closed either way",
   z_switch_on: "On: work Claude and Codex can read the vault, except Secret folders and your tokens",
-  z_sug: "Folders that look like a zone", z_sug_ok: "Use these", z_nofolders: "No folders in the personal vault yet",
+  z_sug: "Suggested by name", z_sug_ok: "Apply suggestions", z_nofolders: "No folders in the personal vault yet",
   z_counts: "Closed: {0} · re-opened inside: {1}", z_skipped: "Not written: your config sets {0} (Codex then ignores Dopa's rules)", z_err: "Couldn't write: {0}",
   z_codex_hint: "Home-mode Codex starts with:", z_apply: "Write again", z_apply1: "Apply", z_not_yet: "Not applied yet", z_not_yet_sub: "Nothing below is in your Claude Code or Codex settings until you apply. After that Dopa keeps them up to date", z_saved: "AI rules written to all 4 tools", z_saved_some: "Written, but {0} tool(s) need a look",
   review_banner: "Last week's review (from {0}) isn't written yet", see_review: "See review",
@@ -1471,11 +1507,13 @@ ko: {
   hi_go: "집 모드 설정하기", hi_time: "4단계, 2분쯤 걸려요",
   wz_s1: "노트 폴더", wz_s2: "메일", wz_s3: "로그인", wz_s4: "AI 접근", wz_cancel: "취소", wz_next: "다음", wz_skip: "건너뛰기", wz_save: "저장", wz_later: "나중에",
   wz_finish: "완료", wz_done: "집 모드 준비 완료. 위쪽 '집'을 누르면 전환됩니다", wz_saved: "저장했어요", wz_unfinished: "설정이 덜 끝남",
-  wz_q1: "개인 노트를 어디에 둘까요?", wz_where_new: "만들 폴더", wz_where_existing: "이미 쓰는 폴더", wz_where_clone: "내려받을 위치",
+  wz_q1: "개인 노트를 어디에 둘까요?", wz_where_new: "어디에 만들까요?", wz_where_existing: "어떤 폴더를 쓸까요?", wz_where_clone: "어디에 내려받을까요?",
+  dp_found: "찾은 노트 폴더", dp_notes: "노트", dp_work: "회사 노트", dp_pick: "선택", dp_picked: "선택됨", dp_empty: "이 안에는 폴더가 없어요", dp_up: "위로", dp_where: "지금 보는 폴더", dp_this: "이 폴더 쓰기", dp_sel: "선택한 폴더: {0}", dp_nosel: "아직 고르지 않았어요. 목록에서 골라 주세요", dp_make: "만들 곳: {0}", dp_name: "새 폴더 이름", dp_typed: "경로를 직접 입력",
   wz_q2: "개인 메일 주소", wz_q2_sub: "집 모드에서는 이 주소로 온 메일을 내 메일로 봅니다. 비워 둬도 됩니다.", wz_mail: "개인 메일",
   wz_q3: "개인 Claude 계정으로 로그인", wz_q3_sub: "아래 명령을 터미널에 붙여넣고 회사 계정이 아닌 개인 계정으로 로그인하세요. 끝나면 '다시 확인'을 누르세요.",
   wz_claude_sub: "개인 메일·캘린더를 읽음", wz_codex_sub: "선택: Codex를 쓸 때만", wz_recheck: "다시 확인",
   wz_q4: "AI가 무엇을 읽을 수 있나요?", wz_q4_sub: "회사 AI는 개인 노트 중 공유 폴더만 봅니다. 시크릿 폴더는 어떤 AI도 못 봅니다. 폴더마다 나중에 바꿀 수 있어요.",
+  wz_q4_pick: "폴더마다 구역을 골라 주세요. 폴더를 펼치면 안쪽 폴더도 정할 수 있고, 따로 정하지 않으면 위 폴더를 따릅니다.", zl_personal: "집 AI만", zl_shared: "회사·집 AI 모두", zl_secret: "어떤 AI도 못 읽음", z_inh: "위 폴더 따름", z_inh_t: "위 폴더를 따르는 중: 누르면 여기서 정합니다", z_unset_t: "한 번 더 누르면 위 폴더를 따릅니다", z_open: "{0} 펼치기", z_close: "{0} 접기",
   wz_now: "지금", wz_now_n: "공유 폴더 {0}개 · 시크릿 폴더 {1}개", wz_byfolder: "폴더별로 정하기",
   wz_change: "바꾸기", wz_none: "없음", wz_how: "로그인 방법", wz_login: "로그인",
   z_need_home: "집 모드를 먼저 설정하세요", z_need_home_sub: "AI 접근 규칙은 개인 노트 폴더에 적용됩니다.",
@@ -1492,7 +1530,7 @@ ko: {
   z_sec: "AI별 읽기 구역", z_personal: "개인", z_shared: "공유", z_secret: "시크릿", z_inherit: "부모 따라 ({0})", z_of: "{0} 구역",
   z_switch: "회사 AI가 개인 vault 읽기", z_switch_off: "꺼짐: 회사 Claude·Codex는 공유 폴더만 봅니다. 시크릿 폴더와 토큰은 켜도 계속 막힙니다",
   z_switch_on: "켜짐: 회사 Claude·Codex가 vault를 읽습니다. 시크릿 폴더와 토큰은 제외",
-  z_sug: "이름으로 찾은 구역 후보", z_sug_ok: "이대로 적용", z_nofolders: "개인 vault에 폴더가 아직 없습니다",
+  z_sug: "이름으로 찾은 후보", z_sug_ok: "후보 적용", z_nofolders: "개인 vault에 폴더가 아직 없습니다",
   z_counts: "막힘 {0}곳 · 그 안에서 다시 열림 {1}곳", z_skipped: "적용 안 됨: 설정에 {0}가 있어 Codex가 Dopa 규칙을 무시합니다", z_err: "쓰지 못함: {0}",
   z_codex_hint: "집 모드 Codex 실행:", z_apply: "다시 적용", z_apply1: "적용", z_not_yet: "아직 적용 안 됨", z_not_yet_sub: "적용을 누르기 전에는 아래 규칙이 Claude Code·Codex 설정에 들어가지 않습니다. 그 뒤로는 Dopa가 계속 맞춰 둡니다", z_saved: "AI 도구 4곳에 규칙 적용", z_saved_some: "적용했지만 {0}곳은 확인 필요",
   review_banner: "지난주({0}~) 주간 리뷰를 아직 안 썼습니다", see_review: "리뷰 보기",
@@ -2322,6 +2360,7 @@ function searchHits(q) {
   };
 }
 // ---- desktop Settings: five tabs; home mode is set up by a short wizard inside its tab ----
+let DIRS = null, HPICK = null, HNAME = "", ZOPEN = new Set();
 let HKIND = "new", HGH = null, HREPOS = null, ZN = null, ZA = null, hghPoll = 0, HWZ = null, HWZ_EDIT = false;
 const SETTABS = [["general", "i-sun", "st_general"], ["accounts", "i-key", "st_accounts"], ["sources", "i-chat", "st_sources"], ["home", "i-home", "st_home"], ["zones", "i-folder", "st_zones"]];
 const setTab = () => SETTABS.some(t => t[0] === UI.settab) ? UI.settab : "general";
@@ -2348,6 +2387,42 @@ function hghWatch() {  // the device code waits for the browser: look again unti
   if (!HGH || (HGH.login || {}).state !== "pending" || page !== "settings") return;
   hghPoll = setTimeout(() => api("/api/home/github", {}).then(r => { const was = HGH.signed_in; HGH = r.github; if (HGH.signed_in !== was || (HGH.login || {}).state !== "pending") render(); hghWatch(); }).catch(() => {}), 3000);
 }
+const tilde = p => DIRS && p && (p === DIRS.home || p.startsWith(DIRS.home + "/") || p.startsWith(DIRS.home + "\\")) ? "~" + p.slice(DIRS.home.length) : p;
+const dirsGo = path => api("/api/dirs", {path}).then(r => { DIRS = r; render(); }).catch(e => toastErr(e.message));
+const hDefName = () => HKIND === "clone" && $("#h-repo") ? $("#h-repo").value.split("/").pop() : "dopa-private";
+const hFolder = () => !DIRS ? "" : HKIND === "existing" ? (HPICK || "") : DIRS.path.replace(/[\\/]$/, "") + "/" + (HNAME || hDefName());
+function dirPick(H) {  // step 1: pick the folder from a list instead of typing a path
+  if (!DIRS) { dirsGo(H.ready && HWZ_EDIT ? H.vault : ""); if (H.ready && HWZ_EDIT) HPICK = H.vault; return `<p class="note">${tx("loading")}</p>`; }
+  const ex = HKIND === "existing", sep = DIRS.path.includes("\\") ? "\\" : "/";
+  const parts = DIRS.path.split(/[\\/]/).filter(Boolean), lead = DIRS.path.startsWith("/") ? "/" : "";
+  const crumbs = parts.map((n, i) => `<button class="dp-c" data-dgo="${esc(lead + parts.slice(0, i + 1).join(sep) + (i === 0 && !lead ? sep : ""))}">${esc(n)}</button>`).join(`<span class="dp-s">/</span>`);
+  const found = ex && DIRS.found.length ? `<div class="dp-found"><b>${tx("dp_found")}</b>${DIRS.found.map(d => `<button class="dp-chip${HPICK === d.path ? " on" : ""}" data-dpick="${esc(d.path)}">${ico("i-note")}${esc(tilde(d.path))}</button>`).join("")}</div>` : "";
+  const rows = DIRS.dirs.map(d => `<div class="dp-row${HPICK === d.path ? " on" : ""}"><button class="dp-go" data-dgo="${esc(d.path)}" ${d.work ? "disabled" : ""}>${ico("i-folder")}<span>${esc(d.name)}</span>${d.notes ? `<em class="dp-tag">${tx("dp_notes")}</em>` : ""}${d.work ? `<em class="dp-tag">${tx("dp_work")}</em>` : ""}</button>` +
+    (ex && !d.work ? `<button class="btn sm ${HPICK === d.path ? "primary" : "ghost"}" data-dpick="${esc(d.path)}">${tx(HPICK === d.path ? "dp_picked" : "dp_pick")}</button>` : "") + `</div>`).join("") || `<p class="note dp-none">${tx("dp_empty")}</p>`;
+  const here = DIRS.here || {}, bar = `<div class="dp-bar">${DIRS.parent ? `<button class="btn sm ghost" data-dgo="${esc(DIRS.parent)}" aria-label="${esc(tx("dp_up"))}">↑ ${tx("dp_up")}</button>` : ""}<button class="btn sm ghost" data-dgo="${esc(DIRS.home)}">~</button><div class="dp-crumbs" role="navigation" aria-label="${esc(tx("dp_where"))}">${crumbs}</div>` +
+    (ex && !here.work ? `<button class="btn sm ${HPICK === DIRS.path ? "primary" : ""}" data-dpick="${esc(DIRS.path)}">${tx("dp_this")}</button>` : "") + `</div>`;
+  const out = ex ? (HPICK ? tx("dp_sel", tilde(HPICK)) : tx("dp_nosel")) : tx("dp_make", tilde(hFolder()));
+  const name = ex ? "" : `<label class="wz-f dp-name"><span>${tx("dp_name")}</span><input type="text" id="h-name" value="${esc(HNAME || hDefName())}" spellcheck="false"></label>`;
+  return found + `<div class="dp">${bar}<div class="dp-list">${rows}</div></div>` + name +
+    `<p class="dp-out${ex && !HPICK ? " none" : ""}">${ico(ex ? "i-note" : "i-folder")}<span>${esc(out)}</span></p>` +
+    `<details class="dp-type"><summary>${tx("dp_typed")}</summary><input type="text" id="dp-path" placeholder="${esc(tx("h_ph_existing"))}" spellcheck="false"></details>`;
+}
+const ZONE3 = ["personal", "shared", "secret"];
+const zLegend = () => `<div class="zleg">${ZONE3.map(z => `<span class="zl z-${z}"><b>${tx("z_" + z)}</b>${tx("zl_" + z)}</span>`).join("")}</div>`;
+function zTree() {  // every folder of the personal notes with its zone; children follow the parent unless set
+  const shown = ZN.tree.filter(f => { const p = f.rel.split("/"); for (let i = 1; i < p.length; i++) if (!ZOPEN.has(p.slice(0, i).join("/"))) return false; return true; });
+  if (!shown.length) return `<div class="row"><span class="note">${tx("z_nofolders")}</span></div>`;
+  return shown.map(f => { const dep = f.rel.split("/").length - 1, name = f.rel.split("/").pop(), open = ZOPEN.has(f.rel);
+    const seg = ZONE3.map(z => { const on = f.zone === z; return `<button class="${on ? (f.own ? "on" : "inh") : ""}" data-zset="${esc(f.rel)}" data-z="${z}" aria-pressed="${on}"${on && !f.own ? ` title="${esc(tx("z_inh_t"))}"` : on ? ` title="${esc(tx("z_unset_t"))}"` : ""}>${tx("z_" + z)}</button>`; }).join("");
+    return `<div class="row zf z-${f.zone}" style="--dep:${dep}"><span class="t zt">` +
+      (f.kids ? `<button class="zcar${open ? " open" : ""}" data-zopen="${esc(f.rel)}" aria-expanded="${open}" aria-label="${esc(tx(open ? "z_close" : "z_open", name))}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : `<span class="zcar"></span>`) +
+      `${ico("i-folder")}<span class="zn">${esc(name)}</span>${!f.own && dep ? `<span class="zinh">${tx("z_inh")}</span>` : ""}</span>` +
+      `<div class="seg zseg" role="group" aria-label="${esc(tx("z_of", name))}">${seg}</div></div>`; }).join("");
+}
+function zSugRow() {  // name-based guesses, shown pre-filled: one press applies them
+  const sug = Object.entries(ZN.suggest || {});
+  return sug.length ? `<div class="row zsug"><span class="t"><b>${tx("z_sug")}</b><span class="note">${sug.map(([r, z]) => `<span class="zpill z-${z}">${esc(r)} → ${tx("z_" + z)}</span>`).join(" ")}</span></span><button class="btn sm primary" data-zsug="1">${tx("z_sug_ok")}</button></div>` : "";
+}
 const WZ_STEPS = ["wz_s1", "wz_s2", "wz_s3", "wz_s4"];
 const wzNav = (back, next) => `<div class="wz-nav">${back}${next}</div>`;
 function wizard(n, H) {
@@ -2358,8 +2433,8 @@ function wizard(n, H) {
     const opt = k => `<label class="row wzopt${HKIND === k ? " on" : ""}"><input type="radio" name="hkind" value="${k}" data-hkind="${k}" ${HKIND === k ? "checked" : ""}><span class="t"><b>${tx("h_k_" + k)}</b><span class="note">${tx("h_k_sub_" + k)}</span></span></label>`;
     return head + `<h3 class="wz-q">${tx("wz_q1")}</h3><div class="list" role="radiogroup" aria-label="${esc(tx("wz_q1"))}">${["new", "existing", "clone"].map(opt).join("")}</div>` +
       (HKIND === "clone" ? `<div class="list">${acct(tx("h_gh"), tx("h_gh_sub"), g.state, g.action, g.extra)}${repoPick(gh)}</div>` : "") +
-      `<label class="wz-f"><span>${tx("wz_where_" + HKIND)}</span><input type="text" id="h-folder" placeholder="${esc(tx("h_ph_" + HKIND))}" value="${esc(H.ready && HWZ_EDIT ? H.vault : "")}"></label>` +
-      wzNav(H.ready ? back : `<button class="btn ghost" data-hwz="0">${tx("wz_cancel")}</button>`, `<button class="btn primary" data-homesetup="1" ${canGo ? "" : "disabled"}>${tx("h_do_" + HKIND)}</button>`);
+      `<h3 class="wz-q wz-q2">${tx("wz_where_" + HKIND)}</h3>` + dirPick(H) +
+      wzNav(H.ready ? back : `<button class="btn ghost" data-hwz="0">${tx("wz_cancel")}</button>`, `<button class="btn primary" data-homesetup="1" ${canGo && hFolder() ? "" : "disabled"}>${tx("h_do_" + HKIND)}</button>`);
   }
   if (n === 2) return head + `<h3 class="wz-q">${tx("wz_q2")}</h3><p class="note">${tx("wz_q2_sub")}</p>` +
     `<label class="wz-f"><span>${tx("wz_mail")}</span><input type="text" id="h-emails" placeholder="name@gmail.com" value="${esc((H.emails || []).join(", "))}"></label>` +
@@ -2370,10 +2445,9 @@ function wizard(n, H) {
       (X.found ? acct("Codex", tx("wz_codex_sub"), stChip(X.home, tx("logged_in"), tx("ac_no")), "", X.home ? "" : cmdBox(H.codex_cmd)) : "") + `</div>` +
       wzNav(HWZ_EDIT ? back : `<button class="btn ghost" data-hwz="4">${tx("wz_later")}</button>`, HWZ_EDIT ? "" : `<button class="btn primary" data-hwz="4" ${H.logged_in ? "" : "disabled"}>${tx("wz_next")}</button>`); }
   if (!ZN) { api("/api/zones").then(r => { ZN = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return head + `<p class="note">${tx("loading")}</p>`; }
-  const sug = Object.entries(ZN.suggest || {}), n2 = z => Object.values(ZN.folders).filter(v => v === z).length;
-  return head + `<h3 class="wz-q">${tx("wz_q4")}</h3><p class="note">${tx("wz_q4_sub")}</p><div class="list">` +
-    (sug.length ? `<div class="row"><span class="t"><b>${tx("z_sug")}</b><span class="note">${esc(sug.map(([r, z]) => `${r} → ${tx("z_" + z)}`).join(", "))}</span></span><button class="btn sm" data-zsug="1">${tx("z_sug_ok")}</button></div>` : "") +
-    `<div class="row"><span class="t"><b>${tx("wz_now")}</b><span class="note">${tx("wz_now_n", n2("shared"), n2("secret"))}</span></span><button class="btn sm ghost" data-settab="zones">${tx("wz_byfolder")}</button></div>` +
+  const n2 = z => Object.values(ZN.folders).filter(v => v === z).length;
+  return head + `<h3 class="wz-q">${tx("wz_q4")}</h3><p class="note">${tx("wz_q4_pick")}</p>` + zLegend() + `<div class="list">` + zSugRow() + zTree() +
+    `<div class="row"><span class="t"><b>${tx("wz_now")}</b><span class="note">${tx("wz_now_n", n2("shared"), n2("secret"))}</span></span></div>` +
     `<div class="row"><span class="t"><b>${tx("z_switch")}</b><span class="note">${tx(ZN.work_reads_personal ? "z_switch_on" : "z_switch_off")}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(tx("z_switch"))}" data-zsw="1" ${ZN.work_reads_personal ? "checked" : ""}></div></div>` +
     wzNav("", `<button class="btn primary" data-hwz="done">${tx("wz_finish")}</button>`);
 }
@@ -2412,14 +2486,8 @@ function setAccounts(H) {
 const ZTOOL = {"claude-work": ["Claude Code", "mode_work"], "codex-work": ["Codex", "mode_work"], "claude-home": ["Claude Code", "mode_home"], "codex-home": ["Codex", "mode_home"]};
 function zoneRows() {
   if (!ZN) { api("/api/zones").then(r => { ZN = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return [`<div class="row"><span class="note">${tx("loading")}</span></div>`]; }
-  const zl = z => tx("z_" + z), sug = Object.entries(ZN.suggest || {});
-  const zoneOf = rel => { const p = rel.split("/"); for (let i = p.length; i > 0; i--) { const z = ZN.folders[p.slice(0, i).join("/")]; if (z) return z; } return "personal"; };
   const rows = [`<div class="row"><span class="t"><b>${tx("z_switch")}</b><br><span class="note">${tx(ZN.work_reads_personal ? "z_switch_on" : "z_switch_off")}</span></span><input type="checkbox" class="sw" role="switch" aria-label="${esc(tx("z_switch"))}" data-zsw="1" ${ZN.work_reads_personal ? "checked" : ""}></div>`];
-  if (sug.length) rows.push(`<div class="row"><span class="t"><b>${tx("z_sug")}</b><br><span class="note">${esc(sug.map(([r, z]) => `${r} → ${zl(z)}`).join(", "))}</span></span><button class="btn sm" data-zsug="1">${tx("z_sug_ok")}</button></div>`);
-  rows.push(...ZN.tree.slice(0, 60).map(f => { const dep = f.rel.split("/").length - 1, name = f.rel.split("/").pop();
-    return `<div class="row zf"><span class="t" style="padding-left:${dep * 18}px">${ico("i-folder")} ${esc(name)}</span><select class="est" data-zf="${esc(f.rel)}" aria-label="${esc(tx("z_of", name))}">` +
-      `<option value="">${esc(tx("z_inherit", zl(zoneOf(f.rel.split("/").slice(0, -1).join("/")))))}</option>${["personal", "shared", "secret"].map(z => `<option value="${z}" ${f.own && f.zone === z ? "selected" : ""}>${zl(z)}</option>`).join("")}</select></div>`; }));
-  if (!ZN.tree.length) rows.push(`<div class="row"><span class="note">${tx("z_nofolders")}</span></div>`);
+  rows.push(`<div class="row zlegrow">${zLegend()}</div>`, zSugRow(), zTree());
   const st = ZA ? Object.fromEntries(ZA.map(a => [a.key, a])) : {};
   rows.push(...ZN.targets.map(t => { const [tool, m] = ZTOOL[t.key], a = st[t.key];
     const state = a && a.status !== "ok" ? `<b class="warn">${esc(tx(a.status === "skipped" ? "z_skipped" : "z_err", a.reason || ""))}</b>` : tx("z_counts", t.deny.length, t.read.length);
@@ -3228,7 +3296,7 @@ async function act(fn, msg, cheer) {
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-bulk],[data-bsel],[data-bop],[data-help],[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-navreset],[data-sdedit],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-hkind],[data-hgh],[data-zsug],[data-zapply],[data-settab],[data-hwz],[data-hwzedit],[data-hemails],[data-hrecheck],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-navsw],[data-hexok],[data-setv],[data-daytype],[data-sdopen],[data-sdcancel],[data-promise],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-bulk],[data-bsel],[data-bop],[data-help],[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-navreset],[data-sdedit],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-hkind],[data-hgh],[data-zsug],[data-zapply],[data-zset],[data-zopen],[data-dgo],[data-dpick],[data-settab],[data-hwz],[data-hwzedit],[data-hemails],[data-hrecheck],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-navsw],[data-hexok],[data-setv],[data-daytype],[data-sdopen],[data-sdcancel],[data-promise],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
   if (d.aigem === "get") { gemSet(Date.now()); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
@@ -3287,9 +3355,9 @@ $("#view").onclick = async e => {
       todo_note: v("#m-todo"), daily_dir: v("#m-daily"), weekly_dir: v("#m-weekly")}); toast(tx("m_connected")); page = "today"; saveUI({page}); }
     catch (err) { toastErr(err.message); }
     return refresh(true); }
-  if (d.homesetup) { t.disabled = true; return act(() => api("/api/settings", {home_setup: {kind: HKIND, folder: $("#h-folder").value, repo: $("#h-repo") ? $("#h-repo").value : ""}})
+  if (d.homesetup) { t.disabled = true; return act(() => api("/api/settings", {home_setup: {kind: HKIND, folder: hFolder(), repo: $("#h-repo") ? $("#h-repo").value : ""}})
     .then(r => { ZA = r.home.zones; ZN = null; if (HWZ_EDIT) { HWZ = 0; HWZ_EDIT = false; } else { HWZ = 2; saveUI({hwz: 2}); } toast(tx("home_made2")); return null; }), null).then(() => { SET = null; render(); }); }
-  if (d.hkind) { HKIND = d.hkind; return render(); }
+  if (d.hkind) { HKIND = d.hkind; HPICK = null; HNAME = ""; return render(); }
   if (d.hgh) { try { const r = await api("/api/home/github", {op: d.hgh}); HGH = r.github; if (d.hgh === "sign_out") HREPOS = null; } catch (err) { toastErr(err.message); } render(); return hghWatch(); }
   if (d.settab && !d.go) { saveUI({settab: d.settab}); return render(); }
   if (d.hwz !== undefined) {  // wizard step, "0" = leave before setup, "done" = finished or edit closed
@@ -3301,6 +3369,10 @@ $("#view").onclick = async e => {
     if (HWZ_EDIT) { HWZ = 0; HWZ_EDIT = false; toast(tx("wz_saved")); } else { HWZ = 3; saveUI({hwz: 3}); } SET = null; return render(); }
   if (d.hrecheck) { SET = null; return render(); }
   if (d.zsug) return zSave({folders: ZN.suggest});
+  if (d.zset) { const f = ZN.tree.find(x => x.rel === d.zset); return zSave({folders: {[d.zset]: f && f.own && f.zone === d.z ? "" : d.z}}); }
+  if (d.zopen) { ZOPEN.has(d.zopen) ? ZOPEN.delete(d.zopen) : ZOPEN.add(d.zopen); return render(); }
+  if (d.dgo) return dirsGo(d.dgo);
+  if (d.dpick) { HPICK = d.dpick; return render(); }
   if (d.zapply) return zSave({});
   if (d.wk !== undefined) { weekOff = d.wk === "0" ? 0 : weekOff + +d.wk; return render(); }
   if (d.mo !== undefined) { monthOff = d.mo === "0" ? 0 : monthOff + +d.mo; return render(); }
@@ -3361,7 +3433,10 @@ $("#view").onchange = async e => { const d = e.target.dataset; if (d.pest !== un
   if (d.sethol) { try { await api("/api/settings", {holiday_country: e.target.value}); HOLX = {}; await refresh(true); } catch (err) { toastErr(err.message); } }
   if (d.setlang) { try { await api("/api/settings", {lang: e.target.value}); SET = null; render(); } catch (err) { toastErr(err.message); } }
   if (d.zf !== undefined) zSave({folders: {[d.zf]: e.target.value}});
-  if (d.zsw) zSave({work_reads_personal: e.target.checked}); };
+  if (d.zsw) zSave({work_reads_personal: e.target.checked});
+  if (e.target.id === "h-repo" && !HNAME) render();
+  if (e.target.id === "h-name") { HNAME = e.target.value.trim().replace(/[\\/]/g, ""); render(); }
+  if (e.target.id === "dp-path" && e.target.value.trim()) dirsGo(e.target.value.trim()); };
 
 $("#srcwarn").onclick = e => { if (!e.target.dataset.gosrc) return; page = "settings"; SET = null; saveUI({page, settab: "sources"}); render();
   setTimeout(() => { const x = $("#sources"); if (x) x.scrollIntoView({block: "start"}); }, 400); };

@@ -182,3 +182,31 @@ def test_zones_api_keeps_applied_list(tmp_path, hv, cfg):
     a.lang = "ko"
     r = a.zones_save({"folders": {"Secret": "secret"}})
     assert isinstance(r["applied"], list) and len(r["applied"]) == 4 and r["applied_once"] is True
+
+
+def test_browse_lists_folders_and_finds_notes(tmp_path, cfg):
+    home = Path.home()
+    (home / "Notes" / ".obsidian").mkdir(parents=True)
+    (home / "Notes" / "Diary").mkdir()
+    (home / "code" / "work-vault").mkdir(parents=True)
+    (home / ".hidden").mkdir()
+    r = private.browse(None, str(home / "code" / "work-vault"))
+    names = [d["name"] for d in r["dirs"]]
+    assert "Notes" in names and ".hidden" not in names and r["path"] == str(home.resolve())
+    assert [d["path"] for d in r["found"]] == [str((home / "Notes").resolve())]
+    sub = private.browse(str(home / "code"), str(home / "code" / "work-vault"))
+    assert sub["dirs"][0]["work"] is True and sub["parent"] == str(home.resolve())
+    assert private.browse(str(home / "gone" / "x"), None)["path"] == str(home.resolve())  # nearest folder that exists
+
+
+def test_zones_save_refuses_paths_outside(tmp_path, hv, cfg):
+    from dopa import app as appmod
+    config.save(cfg)
+    config.save_profile("home", {"vault": str(hv)})
+    a = appmod.App.__new__(appmod.App)
+    a.lang = "ko"
+    with pytest.raises(ValueError):
+        a.zones_save({"folders": {"../outside": "shared"}})
+    v = a.zones_save({"folders": {"Projects": "secret"}})
+    t = {f["rel"]: f for f in v["tree"]}
+    assert t["Projects"]["kids"] and t["Projects/A"]["zone"] == "secret" and not t["Projects/A"]["own"]

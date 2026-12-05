@@ -263,9 +263,11 @@ def view(work: dict, home: dict) -> dict:
     """Settings: the zones, the folder tree with each folder's zone, suggestions, and what each tool is denied."""
     hv = Path(home["vault"]).expanduser() if home.get("vault") else None
     z = load(hv) if hv and hv.is_dir() else {"folders": {}, "work_reads_personal": False}
-    folders = tree(hv) if hv and hv.is_dir() else []
+    folders = tree(hv, depth=4)[:600] if hv and hv.is_dir() else []
+    kids = {r.rsplit("/", 1)[0] for r in folders if "/" in r}
     p = plan(work, home)
-    return {**z, "tree": [{"rel": r, "zone": zone_of(r, z["folders"]), "own": r in z["folders"]} for r in folders],
+    return {**z, "tree": [{"rel": r, "zone": zone_of(r, z["folders"]), "own": r in z["folders"],
+                      "kids": r in kids} for r in folders],
             "suggest": suggest(hv) if hv and hv.is_dir() else {},
             "targets": [{"key": t["key"], "tool": t["tool"], "mode": t["mode"], "file": str(t["file"]),
                          "deny": [str(x) for x in p[t["key"]]["deny"]], "read": [str(x) for x in p[t["key"]]["read"]]}
