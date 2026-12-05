@@ -2,12 +2,14 @@ package io.github.chaereepark.dopa
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowInsets
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -15,6 +17,7 @@ import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import java.io.File
 
 /** The desktop app's page in a WebView; the Python server (dopa.mobile) runs inside this process. */
 class MainActivity : Activity() {
@@ -23,6 +26,13 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // a crash writes its stack here; the next start shows it instead of closing silently
+        val crash = File(filesDir, "crash.txt")
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching { crash.writeText(android.util.Log.getStackTraceString(e)) }
+            prev?.uncaughtException(t, e)
+        }
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -30,6 +40,14 @@ class MainActivity : Activity() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 if (req.url.host == "127.0.0.1") return false
                 openOutside(req.url)
+                return true
+            }
+
+            // without this a WebView renderer crash takes the whole app down
+            @android.annotation.TargetApi(26)
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                runCatching { crash.writeText("WebView renderer gone (crashed=${detail.didCrash()})") }
+                recreate()
                 return true
             }
         }
@@ -50,11 +68,25 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
         }
+        if (crash.exists()) {
+            val text = crash.readText().take(3000)
+            crash.delete()
+            AlertDialog.Builder(this).setTitle("Dopa crashed last time").setMessage(text)
+                .setPositiveButton("OK", null).show()
+        }
         Thread {  // the server may be gone (process restarted): start() is idempotent and hands out a fresh nonce
-            if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
-            val url = Python.getInstance().getModule("dopa.mobile")
-                .callAttr("start", filesDir.absolutePath).toString()
-            runOnUiThread { web.loadUrl(url) }
+            try {
+                if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
+                val url = Python.getInstance().getModule("dopa.mobile")
+                    .callAttr("start", filesDir.absolutePath).toString()
+                runOnUiThread { web.loadUrl(url) }
+            } catch (e: Throwable) {
+                val msg = android.util.Log.getStackTraceString(e)
+                runOnUiThread {
+                    web.loadDataWithBaseURL(null, "<pre style='white-space:pre-wrap;font-size:12px;padding:12px'>" +
+                        android.text.Html.escapeHtml("Dopa could not start\n\n$msg") + "</pre>", "text/html", "utf-8", null)
+                }
+            }
         }.start()
     }
 
