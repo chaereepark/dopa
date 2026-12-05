@@ -5,6 +5,8 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Phone: tap the urgency hexagon to see how its score adds up; the add sheet has a short placeholder, a tappable syntax hint, "메모" instead of "주차" and a scrolling row of due chips; the 회사/집 switch in the header is lighter.
+
 - Header logo: the buddy (no antenna) holding up a checklist note, larger on the phone (52 px).
 
 - Settings: colour choice next to the theme: honey yellow + charcoal (default), green + charcoal, mono; the focus-timer choices are now kept between launches.

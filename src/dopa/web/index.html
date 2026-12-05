@@ -390,13 +390,29 @@ body.noadd .addwrap{display:none}
 body.quick .addpanel{position:static;display:flex;box-shadow:none;border:0;padding:6px 0}
 body.quick .addpanel .opts,body.quick .addpanel #duechips{display:none}
 body.quick #moreopt{display:none}
+/* phone: syntax hint beside Options (opens the quick-add help); due chips in one scrolling row */
+.addhint{display:none}
+@media(max-width:860px){
+  .addhint{display:block;flex:1;min-width:0;min-height:44px;margin:-6px 0;padding:0 2px;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;text-align:left;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+  .addtop .preview:not(:empty)~.addhint,body.quick .addhint{display:none}
+  .addpanel #duechips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+  .addpanel #duechips::-webkit-scrollbar{display:none}
+  .addpanel #duechips>*,.addpanel #duechips .chip{flex:none;white-space:nowrap}
+}
 /* plan: confirm bar stays in view */
 .planbar{position:sticky;bottom:-40px;background:var(--bg);padding:10px 0 12px;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
 .srcwarn{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin:-2px 2px 12px}
 .srcwarn b{color:var(--alert);font-weight:600}
 .srcwarn button{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600}
 .src .st{font-size:12.5px;white-space:nowrap}.src .st.bad{color:var(--alert)}
-.hx[data-why]{cursor:help}
+.hxb{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;margin:-9px -7px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hxb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+.now .hxb{margin:0}
+.scsheet table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 8px}.scsheet td{padding:6px 2px;border-bottom:1px solid var(--line)}
+.scsheet td+td{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.scsheet .sum td{border-bottom:0;font-weight:700}
+.scsheet .sct{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scsheet .scr{font-size:13.5px;margin:8px 0 12px}
+.scsheet .btn{min-height:44px}
 /* one column until there is room for two (F29) */
 main{container-type:inline-size}
 .grid2{grid-template-columns:minmax(0,1fr)}
@@ -562,7 +578,12 @@ body.quick #parkbtn{padding-inline:10px}
   .bar{flex-wrap:nowrap;gap:4px;padding:6px 6px 6px 4px;min-height:56px}
   .bar h1{flex:1 1 auto;min-height:44px;padding-left:4px;gap:6px}
   #brand .burger{border:0;font-size:19px;width:28px}
-  #modes{padding:0;flex:none}#modes button{min-height:44px;min-width:48px;padding:0 12px}
+  #modes{padding:0;flex:none;background:none}#modes button{min-height:44px;min-width:40px;padding:0 9px}
+  /* quiet: small text, a thin pill drawn inside the 44px hit area */
+  #modes button{position:relative;isolation:isolate;font-size:12.5px;color:var(--mute);background:none;box-shadow:none}
+  #modes button::before{content:"";position:absolute;inset:10px 1px;border-radius:999px;z-index:-1}
+  #modes button.on{color:var(--ink);font-weight:600;background:none;box-shadow:none}
+  #modes button.on::before{background:var(--mint2)}
   .hbtn{display:grid;place-items:center;flex:none;min-width:44px;height:44px;padding:0 4px;border:0;border-radius:12px;background:none;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}
   .hbtn:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
   .hbtn svg{width:20px;height:20px}
@@ -693,6 +714,7 @@ body.quick #parkbtn{padding-inline:10px}
       </form>
       <div class="addpanel" id="addpanel">
         <div class="addtop"><div class="preview" id="preview" aria-live="polite"></div>
+          <button type="button" class="addhint" id="addhint" data-i18n="add_hint" data-i18n-title="help_add"></button>
           <button type="button" class="chip" id="moreopt" data-i18n="more_opts" aria-expanded="false"></button></div>
         <div class="addmore">
         <div class="chips" id="duechips">
@@ -740,7 +762,7 @@ en: {
   wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], failed: "Failed",
   ago_m: "{0}m ago", ago_h: "{0}h ago", ago_d: "{0}d ago", min: "{0}m",
   mode_work: "Work", mode_home: "Home", search_ph: "Search  /", search_ph_t: "Search", search_t: "Search", search_x: "Close search",
-  add_ph: "Add a task: tomorrow 3pm report{0} !high ~30m (Ctrl+K)", add_ph_t: "Add a task: tomorrow 3pm report{0} !high ~30m", due_ph: "Due (blank: from the text)",
+  add_ph: "Add a task: tomorrow 3pm report{0} !high ~30m (Ctrl+K)", add_ph_t: "Add a task", due_ph: "Due (blank: from the text)",
   recur_none: "No repeat", r_day: "Every day", r_weekday: "Every weekday", r_week: "Every week", r_2w: "Every 2 weeks", r_month: "Every month",
   pri: "Priority", p_high: "High", p_mid: "Medium", p_low: "Low", add: "Add", due: "Due",
   chips: [["today", "Today"], ["tomorrow", "Tomorrow"], ["fri", "This Fri"], ["next mon", "Next Mon"], ["+7", "+1 week"]],
@@ -910,6 +932,8 @@ en: {
   score_rules: ["Overdue: 12 + 0.5 a day (more than a week: 7)", "Due today 10 · tomorrow 8 · within 3 days 6 · within a week 3 · later 1",
     "Priority high +6 · mid +3.9 · low +1.8 · in progress +4", "Review asked of you 6 (of your team 3), up to +3 while it waits",
     "Reply waiting: 5, +1 a day up to +4, DM +1 · your PR's CI failing 7 · Jira: due date × 0.8, in progress +3"],
+  sc_title: "Urgency {0}", sc_total: "Total", sc_all: "All the rules", add_hint: "e.g. tomorrow 3pm #area !high ~30m",
+  sc_raise: "It goes up as the due date gets closer, with higher priority, and once you start it. Replies and reviews go up the longer they wait.",
   k_source: "Source", k_status: "Status", k_snoozed: " · snoozed until {0}", k_from: "From", k_channel: "Channel", k_author: "Author",
   k_status_src: "Status (source)", k_review: "Review", k_comments: "Comments", k_due: "Due", k_time: "Time", k_project: "Project",
   open_src: "Open original ↗", make_task: "Make it a task", snooze: "Snooze", hide: "Handled", later: "Later", later_t: "Out of today, back tomorrow", back_tomorrow: "Back tomorrow", snoozed: "Snoozed",
@@ -923,7 +947,7 @@ ko: {
   wd: "일월화수목금토".split(""), failed: "실패",
   ago_m: "{0}분 전", ago_h: "{0}시간 전", ago_d: "{0}일 전", min: "{0}분",
   mode_work: "회사", mode_home: "집", search_ph: "검색  /", search_ph_t: "검색", search_t: "검색", search_x: "검색 닫기",
-  add_ph: "할 일 추가: 내일 3시 보고서{0} !high ~30m (Ctrl+K)", add_ph_t: "할 일 추가: 내일 3시 보고서{0} !high ~30m", due_ph: "마감 (비우면 글에서)",
+  add_ph: "할 일 추가: 내일 3시 보고서{0} !high ~30m (Ctrl+K)", add_ph_t: "할 일 추가", due_ph: "마감 (비우면 글에서)",
   recur_none: "반복 없음", r_day: "매일", r_weekday: "평일마다", r_week: "매주", r_2w: "격주", r_month: "매달",
   pri: "우선순위", p_high: "높음", p_mid: "중간", p_low: "낮음", add: "추가", due: "마감",
   chips: [["오늘", "오늘"], ["내일", "내일"], ["금", "이번 금"], ["다음주 월", "다음주 월"], ["+7", "+1주"]],
@@ -1055,7 +1079,7 @@ ko: {
   w_back: "돌아왔어요", w_for: "{0}째", w_on: "기다리는 중으로", w_off: "기다림 끝", w_to: "기다리는 중으로 옮겼어요",
   w_from: "할 일로 돌아왔어요", w_reviewers: "리뷰: {0}", w_old: "오래됨", dur_h: "{0}시간", dur_d: "{0}일",
   w_none_t: "할 일의 ⋯ 메뉴나 상세에서 '기다리는 중으로'를 고르면 여기로 와요", w_none: "없음",
-  park_btn: "주차", park_hint: "날짜 없이 생각만 주차 (Alt+Enter)", parked: "주차했어요 → TODO.md", tab_park: "주차장 {0}",
+  park_btn: "메모", park_hint: "날짜 없이 생각만 메모 (Alt+Enter)", parked: "메모했어요 → TODO.md", tab_park: "주차장 {0}",
   park_empty: "주차된 생각이 없어요. 추가 칸에서 Alt+Enter로 주차할 수 있어요.", park_empty_t: "주차된 생각이 없어요. 추가 칸의 주차 버튼으로 주차할 수 있어요.", park_title: "생각 주차장 {0}",
   park_sub: "할 일로 만들거나, 언젠가로 보내거나, 놓아주세요", park_task: "할 일로", park_someday: "언젠가", park_drop: "놓아주기",
   park_to_task: "할 일이 됐어요 (마감 내일)", dropped: "놓아줬어요",
@@ -1093,6 +1117,8 @@ ko: {
   score_rules: ["마감 지남: 12 + 하루에 0.5 (일주일 넘으면 7)", "오늘 마감 10 · 내일 8 · 3일 안 6 · 일주일 안 3 · 그 뒤 1",
     "우선순위 높음 +6 · 중간 +3.9 · 낮음 +1.8 · 진행 중 +4", "나에게 온 리뷰 요청 6 (팀 요청 3), 기다린 만큼 최대 +3",
     "답장 대기 5, 하루에 +1 (최대 +4), DM +1 · 내 PR CI 실패 7 · Jira: 마감 점수 × 0.8, 진행 중 +3"],
+  sc_title: "긴급도 {0}", sc_total: "합계", sc_all: "규칙 전체 보기", add_hint: "예: 내일 3시 #영역 !high ~30m",
+  sc_raise: "마감이 가까울수록, 우선순위가 높을수록, 시작하면 올라가요. 답장·리뷰는 오래 기다릴수록 올라가요.",
   k_source: "출처", k_status: "상태", k_snoozed: " · {0}까지 미룸", k_from: "보낸 사람", k_channel: "채널", k_author: "작성자",
   k_status_src: "상태(원본)", k_review: "리뷰", k_comments: "코멘트", k_due: "마감", k_time: "시각", k_project: "프로젝트",
   open_src: "원본 열기 ↗", make_task: "할 일로 만들기", snooze: "미루기", hide: "처리함", later: "나중에", later_t: "오늘은 빼고 내일 다시 보여요", back_tomorrow: "내일 다시 보여요", snoozed: "미룸",
@@ -1397,7 +1423,34 @@ function prRow(i) {
   }
   return `<div class="row" data-item="${esc(i.id)}"><span class="t">${link("#" + m.number + " " + i.title, i.url)}</span>${tags.join("")}${snoozeBtn(i)}</div>`;
 }
-const hexScore = c => `<span class="hx ${c.score >= 12 ? "hot" : c.score >= 8 ? "warm" : ""}" data-why="1" title="${esc(tx("urgency_why", Math.round(c.score), (c.why || []).join(" + ") || "–"))}">${Math.round(c.score)}</span>`;
+const HX = {};  // ref -> candidate, for the score sheet
+const hexScore = c => { HX[c.ref] = c; return `<button type="button" class="hxb" data-why="${esc(c.ref)}" aria-haspopup="dialog" aria-label="${esc(tx("urgency_why", Math.round(c.score), (c.why || []).join(" + ") || "–"))}"><span class="hx ${c.score >= 12 ? "hot" : c.score >= 8 ? "warm" : ""}">${Math.round(c.score)}</span></button>`; };
+// mirrors planner.score_todo; items (mail, PRs, Jira) only carry their reasons, so those list the rule instead
+function scoreParts(c) {
+  const t = c.kind === "todo" && V.todos.find(x => x.id === c.ref); if (!t) return null;
+  const p = [];
+  if (t.due) { const d = Math.round((d0(t.due) - today()) / 864e5);
+    p.push([`${tx("k_due")} ${dday(t.due)}`, d < 0 ? (d >= -7 ? 12 - d * 0.5 : 7) : d === 0 ? 10 : d === 1 ? 8 : d <= 3 ? 6 : d <= 7 ? 3 : 1]); }
+  if (t.priority) p.push([`${tx("pri")} ${tx("p_" + t.priority)}`, {high: 6, mid: 3.9, low: 1.8}[t.priority]]);
+  if (t.status === "doing") p.push([tx("doing"), 4]);
+  return Math.abs(p.reduce((s, x) => s + x[1], 0) - c.score) < 0.05 ? p : null;
+}
+function scoreSheet(ref) {
+  const c = HX[ref]; if (!c) return;
+  const parts = scoreParts(c), it = c.kind === "item" && V.items.find(i => i.id === c.ref), R = tx("score_rules");
+  const rule = !it ? "" : it.source === "github" ? R[(it.meta || {}).role === "review" ? 3 : 4] : ["gmail", "slack", "jira"].includes(it.source) ? R[4] : "";
+  const rows = parts ? parts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>+${Math.round(v * 10) / 10}</td></tr>`).join("")
+    : (c.why || []).map(w => `<tr><td colspan="2">${esc(w)}</td></tr>`).join("");
+  const h = document.createElement("div"); h.className = "help";
+  h.innerHTML = `<div class="helpbox scsheet"><button class="ib" style="float:right" aria-label="${tx("close")}" title="${tx("close")}">✕</button>
+    <h2>${tx("sc_title", Math.round(c.score))}</h2><p class="note sct">${esc(wl(c.title))}</p>
+    <table>${rows}<tr class="sum"><td>${tx("sc_total")}</td><td>${Math.round(c.score * 10) / 10}</td></tr></table>
+    ${rule ? `<p class="note">${esc(rule)}</p>` : ""}<p class="scr">${esc(tx("sc_raise"))}</p>
+    <button class="btn sm ghost" data-allrules="1">${tx("sc_all")}</button></div>`;
+  h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.setAttribute("aria-label", tx("sc_title", Math.round(c.score))); h.tabIndex = -1;
+  h.onclick = e => { if (e.target.closest("[data-allrules]")) { h.remove(); return showHelp(); } if (e.target === h || e.target.closest(".ib")) h.remove(); };
+  document.body.appendChild(h); h.querySelector(".ib").focus();
+}
 function nowCard(c) {  // the one thing: the top of the urgency list, shown large; first stop for j/k
   const td = c.kind === "todo" && V.todos.find(t => t.id === c.ref), it = c.kind === "item" && V.items.find(i => i.id === c.ref), id = esc(c.ref), b = [];
   if (!FOC) b.push(`<button class="btn sm primary" data-focus="${id}" title="${tx("f_start_t")}">${tx("f_start")}</button>`);
@@ -2057,6 +2110,8 @@ const openAdd = () => { document.body.classList.remove("noadd"); if (phoneW()) $
 $("#addbtn").addEventListener("mousedown", e => e.preventDefault());
 $("#addbtn").onclick = openAdd;
 $("#moreopt").addEventListener("mousedown", e => e.preventDefault());
+$("#addhint").addEventListener("mousedown", e => e.preventDefault());
+$("#addhint").onclick = showHelp;
 $("#moreopt").onclick = () => { const on = document.body.classList.toggle("addopts"); $("#moreopt").setAttribute("aria-expanded", on); };
 $("#a-text").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(preview, 200); };
 
@@ -2139,6 +2194,8 @@ async function act(fn, msg, cheer) {
   catch (err) { toastErr(err.message); }
   refresh(true);
 }
+// capture: the hexagon sits inside rows that open the task on tap
+$("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
   const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],.cell[data-date]") || e.target;
   const d = t.dataset;
