@@ -10,3 +10,4 @@ local.properties
 *.apk
 *.jks
 android/app/build/
+android/app/wheels/
