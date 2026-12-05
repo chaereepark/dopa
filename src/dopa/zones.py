@@ -284,4 +284,4 @@ def view(work: dict, home: dict) -> dict:
                          "read": [str(Path(x).resolve()) for x in p[t["key"]]["read"]]}
                         for t in targets(work, home)],
             "applied_once": applied_before(), "places": places(work, home),
-            "codex_home_cmd": f"CODEX_HOME={_dir(home.get('codex_home'), config.HOME_PROFILE['codex_home'])} codex"}
+            "codex_home_cmd": config.env_cmd("CODEX_HOME", _dir(home.get("codex_home"), config.HOME_PROFILE["codex_home"]), "codex")}

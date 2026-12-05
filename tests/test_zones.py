@@ -210,3 +210,31 @@ def test_zones_save_refuses_paths_outside(tmp_path, hv, cfg):
     v = a.zones_save({"folders": {"Projects": "secret"}})
     t = {f["rel"]: f for f in v["tree"]}
     assert t["Projects"]["kids"] and t["Projects/A"]["zone"] == "secret" and not t["Projects/A"]["own"]
+
+
+def test_env_cmd_fits_the_shell():
+    assert config.env_cmd("CODEX_HOME", "/home/me/.codex-personal", "codex login", win=False) \
+        == "CODEX_HOME=/home/me/.codex-personal codex login"
+    assert config.env_cmd("X", "/a b", "c", win=False) == "X='/a b' c"
+    w = config.env_cmd("CLAUDE_CONFIG_DIR", r"C:\Users\me\.claude-personal", "claude auth login", win=True)
+    assert w == r"$env:CLAUDE_CONFIG_DIR='C:\Users\me\.claude-personal'; claude auth login; Remove-Item Env:CLAUDE_CONFIG_DIR"
+
+
+def test_login_window_runs_known_commands(tmp_path, hv, cfg, monkeypatch):
+    from dopa import app as appmod, term
+    work, home = _cfgs(tmp_path, hv)
+    c = appmod.App.login_cmds({**work, "codex_home": None}, home)
+    assert c["gh-work"] == "gh auth login" and c["codex-work"] == "codex login"
+    assert c["claude-home"].endswith("claude auth login") and ".claude-personal" in c["claude-home"]
+    assert "claude-home" not in appmod.App.login_cmds(work, {**home, "vault": None})
+    assert term.argv("x", "win32")[:2] == ["powershell.exe", "-NoExit"]
+    assert term.argv("x", "linux", which=lambda n: n == "xterm")[:3] == ["xterm", "-e", "bash"]
+    assert term.argv("x", "linux", which=lambda n: None) is None
+    config.save(cfg)
+    a = appmod.App.__new__(appmod.App)
+    a.lang = "ko"
+    ran = []
+    monkeypatch.setattr(term, "open_cmd", lambda cmd: ran.append(cmd) or True)
+    assert a.login_term({"which": "gh-work"}) == {"ok": True, "opened": True} and ran == ["gh auth login"]
+    with pytest.raises(ValueError):
+        a.login_term({"which": "rm -rf /"})

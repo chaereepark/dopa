@@ -129,7 +129,7 @@ def cmd_private(a, cfg):
     for x in r["added"]:
         print(f"  deny {x}")
     print("\nnext steps:")
-    print(f"  1. log in with your personal claude.ai account: CLAUDE_CONFIG_DIR={r['claude_dir']} claude auth login")
+    print(f"  1. log in with your personal claude.ai account: {config.env_cmd('CLAUDE_CONFIG_DIR', r['claude_dir'], 'claude auth login')}")
     print("  2. in that account's claude.ai settings, connect Gmail and Google Calendar to your personal Google account")
     print("  3. dopa --mode home sync   (make home the default: dopa mode --set home)")
     return 0

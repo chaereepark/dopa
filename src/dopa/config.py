@@ -211,3 +211,12 @@ def save_profile(mode: str, values: dict, path: Path | None = None):
     prof = raw.setdefault("profiles", {}).setdefault(mode, {})
     prof.update({k: v for k, v in values.items() if v is not None})
     write_atomic(p, json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
+
+
+def env_cmd(var: str, value, cmd: str, win: bool | None = None) -> str:
+    """A command that runs `cmd` with one env var set, in the shell this OS opens (PowerShell on Windows)."""
+    if win if win is not None else sys.platform == "win32":
+        v = str(value).replace("'", "''")
+        return f"$env:{var}='{v}'; {cmd}; Remove-Item Env:{var}"  # unset after, so this window stays on the work login
+    import shlex  # noqa: PLC0415
+    return f"{var}={shlex.quote(str(value))} {cmd}"

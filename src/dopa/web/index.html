@@ -100,6 +100,23 @@ main{overflow:auto;padding:16px 20px 40px}
 .set .st .ico{width:14px;height:14px}
 .set .cmd{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 10px}
 .set .cmd code{flex:1;min-width:0;font:12.5px ui-monospace,monospace;white-space:normal;word-break:keep-all;overflow-wrap:break-word;padding:4px 0}
+.set .sx{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.set .sx .ico{width:13px;height:13px}.set .sxd{width:7px;height:7px;border-radius:50%;background:currentColor}
+.set .sx.ok{background:light-dark(#e3f4ec,#1d3a30);color:light-dark(#1d7352,#8fdcb8)}
+.set .sx.need{background:light-dark(#fcefd6,#4a3816);color:light-dark(#87560f,#f3c879)}
+.set .sx.off{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.set .ltodo{border:1px solid light-dark(#f0d9a8,#5a4520);background:light-dark(#fffaf0,#262219);border-radius:14px;padding:4px 0 2px;margin:0 0 26px}
+.set .ltodo h2{margin:12px 16px 2px;font-size:16px}.set .ltodo .row{border:0;background:none}
+.set .ln{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;flex:none;margin-right:10px}
+.set .lfoot{margin:2px 16px 12px}.set .lok{display:flex;align-items:center;gap:8px;margin:0 0 22px;font-weight:600}.set .lok .ico{color:light-dark(#1d7352,#8fdcb8)}
+.set details.lraw{flex:1 0 100%;min-width:0;box-sizing:border-box;margin-top:6px;padding-left:32px}.set details.lraw summary{cursor:pointer;color:var(--mute);font-size:12.5px;width:max-content}
+.set details.lraw .note{display:block;margin:6px 0 0}
+.set .amx-w{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.set table.amx{width:100%;border-collapse:collapse;font-size:14px}
+.set .amx th,.set .amx td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;font-weight:400}
+.set .amx tbody tr:last-child>*{border-bottom:0}.set .amx thead>tr>*{background:var(--bg);font-size:13px;color:var(--mute);font-weight:600}
+.set .amx thead .ico{width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+.set .amx th[scope=row]{width:26%}.set .amx .note{display:block;font-size:12px;margin-top:2px}.set .amx .mono{font-size:12.5px;word-break:break-all}
 .set .row.acct{flex-wrap:wrap}.set .acx{flex:1 0 100%;min-width:0}.set .acx>.note,.set .acx>.ghcode{display:block;margin-top:4px}.set .acx .cmd{margin-top:2px}
 .set .ghcode{display:flex!important;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap}.set .ghcode kbd{font-size:16px;padding:2px 8px;letter-spacing:.06em}
 .wz{max-width:720px}
@@ -1232,7 +1249,13 @@ en: {
   st_general: "General", st_accounts: "Accounts", st_sources: "Sources", st_home: "Home mode", st_zones: "AI access", st_look: "Look",
   st_home_lead: "A second board for personal life, with its own notes and accounts. Work items never show there, and personal items never show at work.",
   st_zones_lead: "Choose which folders of your personal notes each AI tool may read. Dopa writes these rules into Claude Code and Codex for you.",
-  ac_lead: "Every account Dopa uses, in one place. Work and personal accounts are kept apart.", ac_work: "Work", ac_home: "Personal",
+  ac_lead: "Every account Dopa uses, in one place. Work and personal accounts are kept apart.",
+  ac_left: "{0} sign-ins left", ac_all_ok: "Every account is ready.", ac_glance: "At a glance", ac_do: "{0} {1} sign-in",
+  ac_open_term: "Open sign-in window", ac_raw: "Type it yourself", ac_paste_ps: "Paste into PowerShell:", ac_paste_sh: "Paste into a terminal:",
+  ac_auto: "Statuses update by themselves when you finish.", ac_opened: "Sign-in window opened. This page updates when you finish.",
+  ac_noterm: "Couldn't open a terminal. Copy the command below and run it.", ac_need: "Sign-in needed", ac_unset: "Not set up",
+  ac_home_setup: "Set up personal mode", ac_keep_work: "Your work Claude sign-in stays as it is.",
+  ac_r_gh: "Notes repo · PRs", ac_r_claude: "Reads mail, calendar, Slack", ac_r_codex: "AI coding tool", ac_work: "Work", ac_home: "Personal",
   ac_notes: "Notes folder", ac_nogit: "Not synced with git", ac_no: "Not signed in", ac_noinst: "Not installed", ac_waiting: "Waiting",
   ac_gh_open: "Open GitHub", ac_gh_work: "Pull requests and the work notes repository (gh)", ac_gh_home: "Personal notes repository, signed in by Dopa (not gh)",
   ac_claude_work: "Work mail, Slack, Jira and calendar through its connectors", ac_claude_home: "Personal mail and calendar",
@@ -1513,7 +1536,13 @@ ko: {
   st_general: "일반", st_accounts: "계정", st_sources: "소스", st_home: "집 모드", st_zones: "AI 접근", st_look: "화면",
   st_home_lead: "개인 생활용 보드를 따로 둡니다. 노트도 계정도 따로입니다. 회사 일은 집 모드에, 개인 일은 회사 모드에 보이지 않습니다.",
   st_zones_lead: "개인 노트의 어느 폴더를 어떤 AI가 읽을 수 있는지 고릅니다. Claude Code와 Codex 설정에는 Dopa가 대신 넣어 둡니다.",
-  ac_lead: "Dopa가 쓰는 계정을 한곳에 모았습니다. 회사 계정과 개인 계정은 섞이지 않습니다.", ac_work: "회사", ac_home: "개인",
+  ac_lead: "Dopa가 쓰는 계정을 한곳에 모았습니다. 회사 계정과 개인 계정은 섞이지 않습니다.",
+  ac_left: "남은 로그인 {0}개", ac_all_ok: "모든 계정이 준비됐어요.", ac_glance: "한눈에 보기", ac_do: "{0} {1} 로그인",
+  ac_open_term: "로그인 창 열기", ac_raw: "직접 입력하기", ac_paste_ps: "PowerShell에 붙여넣기:", ac_paste_sh: "터미널에 붙여넣기:",
+  ac_auto: "끝나면 상태가 저절로 바뀝니다.", ac_opened: "로그인 창을 열었어요. 마치면 여기 상태가 바뀝니다.",
+  ac_noterm: "터미널을 열지 못했어요. 아래 명령을 복사해 실행하세요.", ac_need: "로그인 필요", ac_unset: "설정 안 됨",
+  ac_home_setup: "개인 모드 설정하기", ac_keep_work: "회사 Claude 로그인은 그대로 둡니다.",
+  ac_r_gh: "노트 저장소·PR", ac_r_claude: "메일·캘린더·Slack 읽기", ac_r_codex: "AI 코딩 도구", ac_work: "회사", ac_home: "개인",
   ac_notes: "노트 폴더", ac_nogit: "git 동기화 안 함", ac_no: "로그인 안 됨", ac_noinst: "설치 안 됨", ac_waiting: "기다리는 중",
   ac_gh_open: "GitHub 열기", ac_gh_work: "PR과 회사 노트 저장소 (gh)", ac_gh_home: "개인 노트 저장소. Dopa가 로그인 (gh와 별개)",
   ac_claude_work: "커넥터로 회사 메일·Slack·Jira·캘린더를 읽음", ac_claude_home: "개인 메일·캘린더를 읽음",
@@ -2417,7 +2446,8 @@ function hghWatch() {  // the device code waits for the browser: look again unti
 }
 const HOMEP = () => (SET && SET.home_dir) || (DIRS && DIRS.home) || "";
 const tilde = p => { const h = HOMEP(); return h && p && (p === h || p.startsWith(h + "/") || p.startsWith(h + "\\")) ? "~" + p.slice(h.length) : p; };
-const tildeCmd = c => { const h = HOMEP(); return h && c ? c.split(h + "/").join("~/").split(h + "\\").join("~\\") : c; };
+const tildeCmd = c => { const h = HOMEP(); if (!h || !c) return c;  // a quoted path stays whole: the shell would not expand ~ there
+  const e = h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return c.replace(new RegExp(`(^|[^'"])${e}(?=[\\/])`, "g"), "$1~"); };
 const dirsGo = path => api("/api/dirs", {path}).then(r => { DIRS = r; render(); }).catch(e => toastErr(e.message));
 const hDefName = () => HKIND === "clone" && $("#h-repo") ? $("#h-repo").value.split("/").pop() : "dopa-private";
 const hFolder = () => !DIRS ? "" : HKIND === "existing" ? (HPICK || "") : DIRS.path.replace(/[\\/]$/, "") + "/" + (HNAME || hDefName());
@@ -2484,8 +2514,8 @@ function wizard(n, H) {
     wzNav(HWZ_EDIT ? back : `<button class="btn ghost" data-hwz="3">${tx("wz_later")}</button>`, `<button class="btn primary" data-hemails="1">${tx(HWZ_EDIT ? "wz_save" : "wz_next")}</button>`);
   if (n === 3) { const X = SET.codex || {};
     return head + `<h3 class="wz-q">${tx("wz_q3")}</h3><p class="note">${tx("wz_q3_sub")}</p><div class="list">` +
-      acct("Claude", tx("wz_claude_sub"), stChip(H.logged_in, tx("logged_in"), tx("ac_no")), `<button class="btn sm ghost" data-hrecheck="1">${tx("wz_recheck")}</button>`, H.logged_in ? "" : cmdBox(H.login_cmd)) +
-      (X.found ? acct("Codex", tx("wz_codex_sub"), stChip(X.home, tx("logged_in"), tx("ac_no")), "", X.home ? "" : cmdBox(H.codex_cmd)) : "") + `</div>` +
+      acct("Claude", tx("wz_claude_sub"), stChip(H.logged_in, tx("logged_in"), tx("ac_no")), `<button class="btn sm ghost" data-hrecheck="1">${tx("wz_recheck")}</button>`, H.logged_in ? "" : loginBtn("claude-home") + loginBox("claude-home")) +
+      (X.found ? acct("Codex", tx("wz_codex_sub"), stChip(X.home, tx("logged_in"), tx("ac_no")), "", X.home ? "" : loginBtn("codex-home") + loginBox("codex-home")) : "") + `</div>` +
       wzNav(HWZ_EDIT ? back : prev, HWZ_EDIT ? "" : `<button class="btn primary" data-hwz="4">${tx(H.logged_in ? "wz_next" : "wz_later_next")}</button>`); }
   if (!ZN) { api("/api/zones").then(r => { ZN = r; if (page === "settings") render(); }).catch(e => toastErr(e.message)); return head + `<p class="note">${tx("loading")}</p>`; }
   const n2 = z => Object.values(ZN.folders).filter(v => v === z).length, sugN = Object.keys(ZN.suggest || {}).length;
@@ -2519,23 +2549,49 @@ function setHome(H) {
     acct(tx("st_zones"), zs, "", `<button class="btn sm ghost" data-settab="zones">${tx("open")}</button>`),
   ], "") + `<div class="wz-nav"><button class="btn primary" data-gohome="1">${tx("h_switch")}</button></div>`;
 }
-function setAccounts(H) {
+const sx = (k, t) => `<span class="sx ${k}">${k === "ok" ? ico("i-check") : `<span class="sxd"></span>`}${esc(t)}</span>`;
+const loginBox = key => { const c = (SET.logins || {})[key]; return c ? `<details class="lraw" data-lraw="${key}"><summary>${tx("ac_raw")}</summary><p class="note">${tx(SET.shell === "powershell" ? "ac_paste_ps" : "ac_paste_sh")}</p>${cmdBox(c)}</details>` : ""; };
+const loginBtn = key => (SET.logins || {})[key] ? `<button class="btn sm primary" data-loginterm="${key}">${tx("ac_open_term")}</button>` : "";
+function setAccounts(H) {  // what is left to sign in to, first; then work and personal side by side in one table
   const G = SET.git || {}, C = SET.claude_work || {}, X = SET.codex || {}, hg = SET.home_git || {};
   const vsub = g => g.git ? esc(g.repo || g.remote || tx("g_noremote")) + (g.branch ? " · " + esc(g.branch) : "") : tx("ac_nogit");
   const owner = G.repo && G.gh && G.repo.split("/")[0].toLowerCase() !== G.gh.toLowerCase() ? `<span class="note">${esc(tx("g_other", G.repo.split("/")[0]))}</span>` : "";
-  const work = [
-    acct(tx("ac_notes"), `<span class="mono">${esc(G.vault ? tilde(G.vault) : tx("g_none"))}</span>${vsub(G)}`, "", ""),
-    acct("GitHub", tx("ac_gh_work"), stChip(!!G.gh, G.gh || "", tx("ac_no")), "", G.gh ? owner : cmdBox("gh auth login")),
-    acct("Claude", tx("ac_claude_work"), stChip(C.logged_in, tx("logged_in"), tx(C.found ? "ac_no" : "ac_noinst")), "", C.logged_in || !C.found ? "" : cmdBox("claude auth login")),
-    X.found ? acct("Codex", tx("ac_codex_work"), stChip(X.work, tx("logged_in"), tx("ac_no")), "", X.work ? "" : cmdBox(X.work_cmd)) : ""];
-  const g = ghBlock(HGH || H.github || {});
-  const home = !H.ready ? [`<div class="row"><span class="t"><b>${tx("ac_home_none")}</b><span class="note">${tx("ac_home_none_sub")}</span></span><button class="btn sm primary" data-hwz="1">${tx("hi_go")}</button></div>`] : [
-    acct(tx("ac_notes"), `<span class="mono">${esc(tilde(H.vault))}</span>${H.git_sync ? esc(tx("h_synced", (H.github || {}).account || "GitHub")) : vsub(hg)}`, "", ""),
-    acct("GitHub", tx("ac_gh_home"), g.state, g.action, g.extra),
-    acct("Claude", tx("ac_claude_home"), stChip(H.logged_in, tx("logged_in"), tx("ac_no")), "", H.logged_in ? "" : cmdBox(H.login_cmd)),
-    X.found ? acct("Codex", tx("ac_codex_home"), stChip(X.home, tx("logged_in"), tx("ac_no")), "", X.home ? "" : cmdBox(H.codex_cmd)) : ""];
-  return `<p class="note st-lead">${tx("ac_lead")}</p><div class="acols">` + sec(ico("i-flag") + tx("ac_work"), listOf(work.filter(Boolean), "")) + sec(ico("i-home") + tx("ac_home"), listOf(home.filter(Boolean), "")) + `</div>` +
+  const g = ghBlock(HGH || H.github || {}), gIn = !!(HGH || H.github || {}).signed_in, W = tx("ac_work"), P = tx("ac_home");
+  const todo = [];
+  if (!G.gh) todo.push([tx("ac_do", W, "GitHub"), tx("ac_gh_work"), loginBtn("gh-work"), loginBox("gh-work")]);
+  if (C.found && !C.logged_in) todo.push([tx("ac_do", W, "Claude"), tx("ac_claude_work"), loginBtn("claude-work"), loginBox("claude-work")]);
+  if (X.found && !X.work) todo.push([tx("ac_do", W, "Codex"), tx("ac_codex_work"), loginBtn("codex-work"), loginBox("codex-work")]);
+  if (!H.ready) todo.push([tx("ac_home_setup"), tx("ac_home_none_sub"), `<button class="btn sm primary" data-hwz="1">${tx("hi_go")}</button>`, ""]);
+  else {
+    if (!gIn) todo.push([tx("ac_do", P, "GitHub"), tx("ac_gh_home"), g.action.replace('class="btn sm"', 'class="btn sm primary"'), g.extra ? `<div class="acx">${g.extra}</div>` : ""]);
+    if (!H.logged_in) todo.push([tx("ac_do", P, "Claude"), tx("ac_claude_home") + ". " + tx("ac_keep_work"), loginBtn("claude-home"), loginBox("claude-home")]);
+    if (X.found && !X.home) todo.push([tx("ac_do", P, "Codex"), tx("ac_codex_home"), loginBtn("codex-home"), loginBox("codex-home")]);
+  }
+  const card = todo.length ? `<div class="ltodo"><h2>${tx("ac_left", todo.length)}</h2>` +
+    todo.map(([t, sub, btn, x], i) => `<div class="row acct"><span class="ln">${i + 1}</span><span class="t"><b>${t}</b><span class="note">${sub}</span></span>${btn}${x}</div>`).join("") +
+    `<p class="note lfoot">${tx("ac_auto")} <button class="btn sm ghost" data-hrecheck="1">${tx("wz_recheck")}</button></p></div>`
+    : `<p class="lok">${ico("i-check")}${tx("ac_all_ok")}</p>`;
+  const need = sx("need", tx("ac_need")), none = `<span class="note">${tx("ac_unset")}</span>`;
+  const tr = (name, sub, a, b) => `<tr><th scope="row"><b>${name}</b>${sub ? `<span class="note">${sub}</span>` : ""}</th><td>${a}</td><td>${b}</td></tr>`;
+  const table = `<div class="amx-w"><table class="amx"><thead><tr><td></td><th scope="col">${ico("i-flag")}${W}</th><th scope="col">${ico("i-home")}${P}</th></tr></thead><tbody>` +
+    tr(tx("ac_notes"), "", `<span class="mono">${esc(G.vault ? tilde(G.vault) : tx("g_none"))}</span><span class="note">${vsub(G)}</span>`,
+      H.ready ? `<span class="mono">${esc(tilde(H.vault))}</span><span class="note">${H.git_sync ? esc(tx("h_synced", (H.github || {}).account || "GitHub")) : vsub(hg)}</span>` : none) +
+    tr("GitHub", tx("ac_r_gh"), (G.gh ? sx("ok", G.gh) : need) + owner,
+      !H.ready ? none : gIn ? sx("ok", (HGH || H.github).account || "GitHub") + ` <button class="btn sm ghost" data-hgh="sign_out">${tx("h_gh_out")}</button>` : need) +
+    tr("Claude", tx("ac_r_claude"), !C.found ? sx("off", tx("ac_noinst")) : C.logged_in ? sx("ok", tx("logged_in")) : need,
+      !H.ready ? none : H.logged_in ? sx("ok", tx("logged_in")) : need) +
+    (X.found ? tr("Codex", tx("ac_r_codex"), X.work ? sx("ok", tx("logged_in")) : need, !H.ready ? none : X.home ? sx("ok", tx("logged_in")) : need) : "") +
+    `</tbody></table></div>`;
+  return `<p class="note st-lead">${tx("ac_lead")}</p>` + card + sec(tx("ac_glance"), table) +
     `<div id="ai">` + sec(ico("i-spark") + tx("ac_ai") + ` <span class="note">${esc(tx("ac_ai_mode", tx(V.mode === "home" ? "mode_home" : "mode_work")))}</span>`, listOf(aiRows(), "")) + `</div>`;
+}
+let LPOLL = 0;
+function loginPoll() {  // after a sign-in window opens, refresh the statuses for three minutes
+  clearInterval(LPOLL); let n = 0, last = JSON.stringify(SET);
+  LPOLL = setInterval(() => {
+    if (++n > 60 || page !== "settings") return clearInterval(LPOLL);
+    api("/api/settings").then(r => { const j = JSON.stringify(r); if (j !== last) { last = j; SET = r; render(); } }).catch(() => {});
+  }, 3000);
 }
 const ZTOOL = {"claude-work": ["Claude Code", "mode_work"], "codex-work": ["Codex", "mode_work"], "claude-home": ["Claude Code", "mode_home"], "codex-home": ["Codex", "mode_home"]};
 function zoneRows() {
@@ -3354,7 +3410,7 @@ async function act(fn, msg, cheer) {
 // capture: the hexagon sits inside rows that open the task on tap
 $("#view").addEventListener("click", e => { const h = e.target.closest("[data-why]"); if (h) { e.stopPropagation(); scoreSheet(h.dataset.why); } }, true);
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-bulk],[data-bsel],[data-bop],[data-help],[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-navreset],[data-sdedit],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-hkind],[data-hgh],[data-zsug],[data-zsugdone],[data-zapply],[data-zset],[data-zopen],[data-dgo],[data-dpick],[data-settab],[data-hwz],[data-hwzedit],[data-hemails],[data-hrecheck],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-navsw],[data-hexok],[data-setv],[data-daytype],[data-sdopen],[data-sdcancel],[data-promise],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-bulk],[data-bsel],[data-bop],[data-help],[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-navreset],[data-sdedit],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-hkind],[data-hgh],[data-zsug],[data-zsugdone],[data-zapply],[data-zset],[data-zopen],[data-dgo],[data-dpick],[data-settab],[data-hwz],[data-hwzedit],[data-hemails],[data-hrecheck],[data-loginterm],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],[data-navset],[data-navsw],[data-hexok],[data-setv],[data-daytype],[data-sdopen],[data-sdcancel],[data-promise],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
   if (d.aigem === "get") { gemSet(Date.now()); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
@@ -3426,6 +3482,10 @@ $("#view").onclick = async e => {
   if (d.hemails) { try { await api("/api/settings", {home_emails: $("#h-emails").value}); } catch (err) { return toastErr(err.message); }
     if (HWZ_EDIT) { HWZ = 0; HWZ_EDIT = false; toast(tx("wz_saved")); } else { HWZ = 3; saveUI({hwz: 3}); } SET = null; return render(); }
   if (d.hrecheck) { SET = null; return render(); }
+  if (d.loginterm) { try { const r = await api("/api/login_term", {which: d.loginterm});
+      if (r.opened) { toast(tx("ac_opened")); loginPoll(); }
+      else { toastErr(tx("ac_noterm")); const x = document.querySelector(`[data-lraw="${d.loginterm}"]`); if (x) x.open = true; }
+    } catch (err) { toastErr(err.message); } return; }
   if (d.zsug) return zSave({folders: ZN.suggest}, zSugUndo());
   if (d.zsugdone) { await zSave({folders: ZN.suggest}, zSugUndo()); return finishWizard(); }
   if (d.zset) { const f = ZN.tree.find(x => x.rel === d.zset), was = f && f.own ? f.zone : "";

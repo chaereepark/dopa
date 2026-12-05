@@ -973,9 +973,10 @@ class App:
                          "claude_dir": str(cd) if cd else None,
                          "logged_in": bool(cd and ((cd / ".credentials.json").exists() or (cd / ".claude.json").exists())),
                          "emails": home.get("my_emails") or [],
-                         "login_cmd": f"CLAUDE_CONFIG_DIR={cd} claude auth login" if cd else None,
+                         "login_cmd": config.env_cmd("CLAUDE_CONFIG_DIR", cd, "claude auth login") if cd else None,
                          "git_sync": bool(home.get("git_sync")), "github": ghlogin.status(),
-                         "codex_cmd": f"CODEX_HOME={home['codex_home']} codex login" if home.get("codex_home") else None}}
+                         "codex_cmd": config.env_cmd("CODEX_HOME", home["codex_home"], "codex login") if home.get("codex_home") else None},
+                "shell": "powershell" if sys.platform == "win32" else "sh", "logins": self.login_cmds(work, home)}
 
     @staticmethod
     def _codex_status(work: dict, home: dict) -> dict:
@@ -985,6 +986,30 @@ class App:
         t = {x["key"]: x["file"].parent for x in zones.targets(work, home)}
         return {"found": bool(shutil.which("codex")), "work": (t["codex-work"] / "auth.json").exists(),
                 "home": (t["codex-home"] / "auth.json").exists(), "work_cmd": "codex login"}
+
+    @staticmethod
+    def login_cmds(work: dict, home: dict) -> dict:
+        """The sign-in command for each tool × account, in this OS's shell."""
+        from . import zones  # noqa: PLC0415
+        t = {x["key"]: x["file"].parent for x in zones.targets(work, home)}
+        out = {"gh-work": "gh auth login",
+               "claude-work": config.env_cmd("CLAUDE_CONFIG_DIR", work["claude_config_dir"], "claude auth login")
+               if work.get("claude_config_dir") else "claude auth login",
+               "codex-work": config.env_cmd("CODEX_HOME", t["codex-work"], "codex login")
+               if work.get("codex_home") else "codex login"}
+        if home.get("vault"):
+            out["claude-home"] = config.env_cmd("CLAUDE_CONFIG_DIR", t["claude-home"], "claude auth login")
+            out["codex-home"] = config.env_cmd("CODEX_HOME", t["codex-home"], "codex login")
+        return out
+
+    def login_term(self, b: dict) -> dict:
+        """Open a terminal running one known sign-in command; the page never sends the command itself."""
+        from . import term  # noqa: PLC0415
+        work, home = config.load(mode="work", lang_=self.lang), config.load(mode="home", lang_=self.lang)
+        cmd = self.login_cmds(work, home).get(str(b.get("which")))
+        if not cmd:
+            raise ValueError("unknown sign-in")
+        return {"ok": True, "opened": term.open_cmd(cmd)}  # not opened: no terminal found, the page shows the command
 
     def settings_save(self, b: dict) -> dict:
         from . import autostart, hotkey, private  # noqa: PLC0415
@@ -1114,11 +1139,11 @@ def handler(app: App):
               "/api/ai/connect": app.ai_connect, "/api/capture": app.capture,
               "/api/todo/addmany": app.todo_addmany, "/api/pchat": app.pchat,
               "/api/todo/bulk": app.todo_bulk, "/api/zones": app.zones_save, "/api/home/github": app.home_github,
-              "/api/dirs": app.dirs}
+              "/api/dirs": app.dirs, "/api/login_term": app.login_term}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/capture", "/api/pchat", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout",
-               "/api/zones", "/api/home/github", "/api/dirs"}
+               "/api/zones", "/api/home/github", "/api/dirs", "/api/login_term"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child",
