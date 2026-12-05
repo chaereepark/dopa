@@ -86,3 +86,26 @@ def test_breakdown_splits_points():
     log = {"2026-12-03": {}, "2026-12-04": {}}
     e = xp.points("steady", 2, 1, xp.streak(log, MON))
     assert xp.breakdown(log, MON, "steady", e) == {"base": 25, "work": 12, "streak": 4}
+
+
+def test_rewrite_without_reflection_keeps_it(cfg, vault, monkeypatch):
+    monkeypatch.setattr(app_mod.App, "cfg", lambda self: cfg)
+    a = app_mod.App()
+    a.shutdown_write({"day_type": "steady", "moves": [], "reflection": "잘 버텼다"})
+    r = a.shutdown_write({"day_type": "fire", "moves": []})
+    note = next((vault / "Journal" / "Daily").glob("*.md")).read_text(encoding="utf-8")
+    assert "\t- 잘 버텼다" in note and note.count("잘 버텼다") == 1 and "\t- 잘 버텼다" in r["lines"]
+
+
+def test_bulk_ops_one_call(cfg, vault, monkeypatch):
+    from dopa import todo
+    monkeypatch.setattr(app_mod.App, "cfg", lambda self: cfg)
+    a = app_mod.App()
+    ids = [t["id"] for t in todo.tasks(vault / "TODO.md") if not t["done"]][:2]
+    some0 = sum(t["someday"] for t in todo.tasks(vault / "TODO.md"))
+    assert a.todo_bulk({"op": "someday", "ids": ids}) == {"ok": True, "n": 2}
+    assert sum(t["someday"] for t in todo.tasks(vault / "TODO.md")) == some0 + 2
+    assert a.todo_bulk({"op": "rm -rf", "ids": ids})["ok"] is False
+    left = [t["id"] for t in todo.tasks(vault / "TODO.md") if not t["done"]][:2]
+    assert a.todo_bulk({"op": "done", "ids": left})["n"] == 2
+    assert not {t["id"] for t in todo.tasks(vault / "TODO.md") if not t["done"]} & set(left)

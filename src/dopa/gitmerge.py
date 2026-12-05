@@ -102,7 +102,7 @@ def merge_state(base: dict, a: dict, b: dict) -> dict:
     out["focus"] = {d: (fa.get(d) or []) + [e for e in fb.get(d) or [] if e not in (fa.get(d) or [])] for d in set(fa) | set(fb)}
     ra, rb = a.get("reviews") or {}, b.get("reviews") or {}
     out["reviews"] = {d: _newer_at(ra.get(d), rb.get(d)) for d in set(ra) | set(rb)}
-    for key in ("xp", "promises"):  # wrap-up points and next-day promises: newer per day; an undo is kept
+    for key in ("xp", "promises", "prefs"):  # wrap-up points, next-day promises, shared settings: newer per entry; an undo is kept
         xa, xb, xo = a.get(key) or {}, b.get(key) or {}, base.get(key) or {}
         out[key] = {}
         for d in set(xa) | set(xb):

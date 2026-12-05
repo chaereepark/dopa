@@ -21,7 +21,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, projchat, review, store, sync, todo, util, xp
+from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, prefs, projchat, review, store, sync, todo, util, xp
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -142,8 +142,35 @@ class App:
             pass
 
     # ---- views ----
+    def _poke(self):
+        """Phone: push the vault soon (a change made outside a POST that pushes anyway)."""
+        if hasattr(self.pusher, "poke"):
+            self.pusher.poke()
+
+    def _sync_prefs(self, cfg: dict) -> dict:
+        """Shared settings (prefs.py): publish what changed here, take what another device changed later."""
+        if not cfg.get("vault"):
+            return cfg
+        with store.edit_lock(), self.ui_lock:
+            st = store.load(cfg=cfg)
+            up, cp, sp = self._ui_path(), config.config_path(), prefs.seen_path()
+            ui, raw, seen = util.read_json(up, {}), config.load_raw(), util.read_json(sp, {})
+            ch = prefs.reconcile(st, ui, up.stat().st_mtime if up.exists() else None, raw,
+                                 cp.stat().st_mtime if cp.exists() else None, seen)
+            if ch["ui"]:
+                util.write_json(up, ui)
+            if ch["cfg"]:
+                util.write_atomic(cp, json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
+            if ch["cfg"] or ch["seen"]:
+                util.write_json(sp, seen)
+            if ch["state"]:
+                store.save(st, cfg=cfg)
+        if ch["state"]:
+            self._poke()
+        return self.cfg() if ch["cfg"] else cfg
+
     def view(self, q: dict | None = None) -> dict:
-        cfg = self.cfg()
+        cfg = self._sync_prefs(self.cfg())
         st = store.load(cfg=cfg)
         paths = sync.vault_paths(cfg)
 
@@ -731,6 +758,8 @@ class App:
         files = []
         if paths.get("daily"):
             daily = paths["daily"] / f"{today}.md"
+            if not note and daily.exists():  # rewriting the wrap-up without a reflection keeps the one already written
+                lines += _kept_reflection(daily.read_text(encoding="utf-8"), _t("sd_reflect"))
             before_t = daily.read_text(encoding="utf-8") if daily.exists() else None
             obsidian.write_block(daily, today, lines, _t("shutdown_heading"), key="shutdown", at_end=True)
             obsidian.set_front(daily, {"type": "daily", "date": today.isoformat(),
@@ -780,6 +809,26 @@ class App:
         self._rewrite(cfg)
         return {"ok": ok, "kept": xp.PROMISE if kept else 0}
 
+    def todo_bulk(self, b: dict) -> dict:
+        """Several tasks at once (done / tomorrow / someday / drop); one undo for all."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        op, ids, n = b.get("op"), [str(i) for i in (b.get("ids") or [])][:200], 0
+        kw = {"done": {"status": "done"}, "drop": {"status": "cancelled"}, "someday": {"someday": True},
+              "tomorrow": {"due": todo.parse_due("tomorrow")}}.get(op)
+        if kw is None:
+            return {"ok": False, "n": 0}
+        with store.edit_lock():
+            st, kept = store.load(cfg=cfg), False
+            for tid in ids:
+                if todo.update(paths["todo"], tid, **kw) is not None:
+                    n += 1
+                    kept = (op == "done" and xp.keep(st, util.now().date(), tid)) or kept
+            if kept:
+                store.save(st, cfg=cfg)
+        self._rewrite(cfg)
+        return {"ok": n > 0, "n": n}
+
     def item(self, b: dict) -> dict:
         cfg = self.cfg()
         with store.edit_lock():
@@ -819,6 +868,16 @@ class App:
             cur = util.read_json(self._ui_path(), {})
             cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local", "tmore", "navmore", "navhide", "navseen", "navsince", "navauto", "hexseen")})
             util.write_json(self._ui_path(), cur)
+        shared = {k: b[k] for k in prefs.UI_KEYS if k in b}
+        cfg = self.cfg()
+        if shared and cfg.get("vault"):  # the other devices follow (prefs.py)
+            with store.edit_lock():
+                st = store.load(cfg=cfg)
+                changed = prefs.publish(st, shared)
+                if changed:
+                    store.save(st, cfg=cfg)
+            if changed:
+                self._poke()
         return {"ok": True, "ui": cur}
 
     def to_todo(self, b: dict) -> dict:
@@ -955,7 +1014,8 @@ def handler(app: App):
               "/api/lists/section": app.section_op, "/api/todo/move": app.todo_move,
               "/api/todo/children": app.todo_children, "/api/ai/breakdown": app.ai_breakdown, "/api/ai/done": app.ai_done,
               "/api/ai/connect": app.ai_connect, "/api/capture": app.capture,
-              "/api/todo/addmany": app.todo_addmany, "/api/pchat": app.pchat}
+              "/api/todo/addmany": app.todo_addmany, "/api/pchat": app.pchat,
+              "/api/todo/bulk": app.todo_bulk}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/capture", "/api/pchat", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout"}
@@ -963,7 +1023,7 @@ def handler(app: App):
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child",
                 "/api/lists/project": "u_proj", "/api/lists/section": "u_proj", "/api/todo/move": "u_move",
-                "/api/todo/children": "u_steps", "/api/todo/addmany": "u_add"}
+                "/api/todo/children": "u_steps", "/api/todo/addmany": "u_add", "/api/todo/bulk": "u_bulk"}
     gets = {"/api/view": app.view, "/api/shutdown": app.shutdown_view, "/api/review": app.review_view,
             "/api/stats": app.stats_view, "/api/ping": lambda q: {"ok": True, "mode": app.mode},
             "/api/settings": app.settings_view, "/api/ai": app.ai_status, "/api/ai/clipkey": app.ai_clipkey}
@@ -1003,9 +1063,7 @@ def handler(app: App):
             u = urlsplit(self.path)
             if u.path == "/" or u.path == "/index.html":
                 return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
-            if u.path == "/icon.svg":
-                return self._send(200, (WEB / "icon.svg").read_bytes(), "image/svg+xml")
-            if u.path in ("/app-icon.svg", "/favicon.ico"):  # the window icon: the body alone, as on the desktop launcher
+            if u.path in ("/app-icon.svg", "/favicon.ico", "/icon.svg"):  # the buddy (window icon, in-page art); /icon.svg: older builds' probe
                 return self._send(200, (WEB / "app-icon.svg").read_bytes(), "image/svg+xml")
             if u.path == "/auth/callback":  # ChatGPT sign-in, in the system browser: no session token there
                 msg = app.auth_callback(dict(parse_qsl(u.query)))
@@ -1076,6 +1134,18 @@ def browser() -> list[str] | None:
 
 def _discovery(mode: str) -> Path:
     return config.state_dir() / f"app-{mode}.json"
+
+
+def _kept_reflection(text: str, head: str) -> list[str]:
+    start, stop = obsidian.block_marks("shutdown")
+    L = text.splitlines()
+    if start not in L or stop not in L:
+        return []
+    blk = L[L.index(start) + 1:L.index(stop)]
+    if head not in blk:
+        return []
+    i = blk.index(head)
+    return [head] + [x for x in blk[i + 1:] if x.startswith("\t- ")]
 
 
 # Chrome names an --app window after the URL's host (WM_CLASS "127.0.0.1") and ignores --class, so GNOME

@@ -33,7 +33,8 @@ plain Markdown, and stays out of the way until you press sync.
 - 🌱 **Points that never go down**: each wrap-up earns XP by the kind of day (a rest day counts too),
   a buddy grows with your level, and Today shows what it takes to reach the next one.
 - 📝 **Plain Markdown you own**: tasks use [Obsidian Tasks](https://publish.obsidian.md/tasks/) syntax;
-  two PCs can share one git-synced vault (Dopa resolves its own merge conflicts).
+  two PCs can share one git-synced vault (Dopa resolves its own merge conflicts), and settings set on
+  one device (theme, colour, menu, work hours, plan size, language) follow on the others.
 - ✨ **Break it down**: AI splits a task into 3–8 small steps (the first one tiny), asking up to three
   questions first when the task is vague; you edit, reorder and add them as sub-tasks. Connect ChatGPT
   (Plus/Pro, preview), a free Gemini key, or the `claude` CLI on your PC (the phone relays through the vault).
@@ -169,7 +170,9 @@ Nothing goes to a Dopa server; there is none.
 the free local sources once when it opens (Settings).
 
 **Two computers?** Sync the vault with git. The first sync adds a merge driver to the vault, so Dopa's own files merge
-without conflicts.
+without conflicts. Your theme, colour, menu, timer lengths, work hours, breaks, plan size, default estimate,
+holiday country and language travel with the vault too: change them on one device and the others take the newer
+value at their next sync (language applies after a restart).
 
 ## Development
 
