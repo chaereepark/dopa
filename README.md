@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/chaereepark/dopa/releases/tag/dev"><img src="https://img.shields.io/badge/build-dev-f2b632" alt="dev build"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-5cc98a" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-4a5468" alt="Linux | Windows">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20Android-4a5468" alt="Linux | Windows | Android">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-4a5468" alt="Apache-2.0"></a>
   <img src="https://img.shields.io/badge/data-your%20Obsidian%20vault-ff8fab" alt="data in your Obsidian vault">
 </p>
@@ -29,7 +29,9 @@ plain Markdown, and stays out of the way until you press sync.
   schedule into today's daily note.
 - ⚡ **Quick add from anywhere**: `tomorrow 3pm report #Work !high ~45m every mon` on a global hotkey.
 - 🌙 **Evening wrap-up and weekly review**: what got done, what slipped, where the time went, written
-  to your notes.
+  to your notes. Pick tomorrow's first task at the wrap-up; it opens the next working day.
+- 🌱 **Points that never go down**: each wrap-up earns XP by the kind of day (a rest day counts too),
+  a buddy grows with your level, and Today shows what it takes to reach the next one.
 - 📝 **Plain Markdown you own**: tasks use [Obsidian Tasks](https://publish.obsidian.md/tasks/) syntax;
   two PCs can share one git-synced vault (Dopa resolves its own merge conflicts).
 - ✨ **Break it down**: AI splits a task into 3–8 small steps (the first one tiny), asking up to three
@@ -45,12 +47,12 @@ plain Markdown, and stays out of the way until you press sync.
 | One ranked list across them | ✅ | ❌ | partly | ❌ |
 | Data as Markdown in your vault | ✅ | ❌ | ❌ | ✅ |
 | Works offline / local only | ✅ (sync needs network) | ❌ | ❌ | ✅ |
-| Mobile app | ❌ | ✅ | ✅ | via Obsidian |
+| Mobile app | Android (no sources) | ✅ | ✅ | via Obsidian |
 | Team sharing | ❌ | ✅ | ✅ | ❌ |
 | Setup effort | medium (CLI + Claude login) | low | low | low |
 | Price | free | free / paid | paid | free |
 
-Dopa is a personal tool: one person, one or two desktops. If you need mobile, sharing or no setup,
+Dopa is a personal tool: one person, one or two desktops and a phone. If you need iOS, sharing or no setup,
 the others fit better.
 
 ## Install
@@ -93,18 +95,18 @@ Then press **Sync** in the app. Optional flags for `setup`: `--slack-user-id U12
 
 | Page | What it is for |
 |---|---|
-| Today | Urgency top 5, today's tasks, events, replies, suggestions |
-| Plan · Wrap-up · Weekly review | Morning plan into free time; evening wrap-up with parked thoughts, a short reflection and a kind word; weekly review into your notes |
+| Today | Urgency top 5 (yesterday's pick for today first), today's tasks, events, replies, suggestions, how far the next level is |
+| Plan · Wrap-up · Weekly review | Morning plan into free time; evening wrap-up with parked thoughts, a short reflection, tomorrow's first task and the kind of day (XP); weekly review into your notes |
 | Focus | ▶ Start on the top task (or `f`): a countdown, one notice at the end, then done / +10 min / split into a first step; sessions go to the daily note |
 | Tasks · Kanban | Today / upcoming / someday / parked / deferred tabs; drag between todo, doing, done. Alt+Enter parks a thought without a date |
-| Projects | TickTick-style lists: inbox / today / next 7 days / all / done, then your projects (TODO.md `###` headings) with `####` sections, inline add, move between projects, colour and emoji |
+| Projects | TickTick-style lists: unsorted / due today / next 7 days / all / done, then your projects (TODO.md `###` headings) with `####` sections, inline add, move between projects, colour and emoji |
 | Calendar | Week and month; drag a task to another day to move its due date |
 | Inbox | Replies (mail, Slack), Waiting (questions you asked with no answer, your PRs waiting for review, tasks marked waiting), PRs, Jira, suggestions |
 | Running · Project notes | Running jobs and Claude Code sessions; open items from project STATUS notes |
 | Stats · OKR | Done per week, overdue trend, reply wait, time per project, OKR progress |
 
 Keyboard: `j`/`k` select, `x` done, `e` defer, `r` rename, `t` make a task, `u` undo, `/` search,
-`1`–`6` pages, `?` help.
+digits open the pages in menu order, `?` help.
 
 | Command | What it does |
 |---|---|
@@ -173,7 +175,7 @@ without conflicts.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). `uv sync --extra dev && uv run pytest -q`; screenshots come from
 `tools/demo_data.py` (fictional data). Builds: `.github/workflows/build.yml` tests on Ubuntu and Windows,
-then publishes the AppImage and the Windows executables to the `dev` pre-release.
+then publishes the AppImage, the Windows executables and the Android APK to the `dev` pre-release.
 
 ## License
 

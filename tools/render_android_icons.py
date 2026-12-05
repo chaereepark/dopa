@@ -1,4 +1,5 @@
-"""Android launcher icons and the Play icon from packaging/app-icon.svg.
+"""Android launcher icons and the Play icon from packaging/app-icon.svg; the desktop icon.png / icon.ico from
+packaging/desktop-icon.svg.
 
     uv run --with playwright==1.44.0 --with pillow python tools/render_android_icons.py
 """
@@ -14,8 +15,8 @@ BG = (255, 207, 85, 255)  # the face yellow (app-icon.svg covers the tile anyway
 DENS = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
 
-def render(px: int, tmp: Path) -> Image.Image:
-    (tmp / "i.svg").write_bytes((REPO / "packaging/app-icon.svg").read_bytes())
+def render(px: int, tmp: Path, src: str = "packaging/app-icon.svg") -> Image.Image:
+    (tmp / "i.svg").write_bytes((REPO / src).read_bytes())
     (tmp / "i.html").write_text(f'<html><body style="margin:0"><img src="i.svg" width="{px}" height="{px}"></body></html>')
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -31,6 +32,9 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         big = render(1024, tmp)
+        desk = render(1024, tmp, "packaging/desktop-icon.svg")
+    desk.resize((256, 256), Image.LANCZOS).save(REPO / "packaging/icon.png", optimize=True)
+    desk.resize((256, 256), Image.LANCZOS).save(REPO / "packaging/icon.ico", sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
     for d, k in DENS.items():
         out = RES / f"mipmap-{d}"
         out.mkdir(parents=True, exist_ok=True)
