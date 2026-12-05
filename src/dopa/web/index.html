@@ -1126,7 +1126,7 @@ en: {
   ai_gpt_sub: "Uses your ChatGPT Plus or Pro plan. Preview: may not be open to every account yet.", ai_gpt_noplan: "plan use not granted",
   ai_gpt_in: "Sign in with ChatGPT", ai_gpt_wait: "Finish signing in in your browser", ai_gpt_ok: "ChatGPT connected",
   ai_gem_sub: "Free, no billing needed. On the free tier Google may use what you send to improve its products.",
-  ai_gem_ph: "Paste a Gemini API key", ai_gem_get: "Get a key", ai_gem_ok: "Gemini connected",
+  ai_gem_ph: "Paste a Gemini API key", ai_gem_get: "Get a key from Google", ai_gem_paste: "Paste one myself", ai_gem_wait: "Tap Copy on the key page and come back: Dopa connects it", ai_gem_none: "No Gemini key on the clipboard yet", ai_gem_ok: "Gemini connected",
   ai_claude: "Claude on your PC (Pro or higher)", ai_ok: "Using the claude CLI on this PC", ai_nologin: "claude CLI found, not logged in.",
   ai_none: "claude CLI not found.", ai_how: "Install Claude Code, run claude in a terminal, then type /login.", ai_phone: "Uses the claude login on your PC",
   ai_pc_last: "last handled by {0}, {1}", ai_pc_never: "no PC has handled one yet",
@@ -1335,7 +1335,7 @@ ko: {
   ai_gpt_sub: "ChatGPT Plus 이상 요금제로 써요. 미리보기라 아직 모든 계정에 열려 있지 않을 수 있어요.", ai_gpt_noplan: "요금제 사용 권한 없음",
   ai_gpt_in: "ChatGPT로 로그인", ai_gpt_wait: "브라우저에서 로그인을 마치세요", ai_gpt_ok: "ChatGPT 연결됨",
   ai_gem_sub: "무료, 결제 정보 필요 없음. 무료 등급에서는 Google이 보낸 내용을 제품 개선에 쓸 수 있어요.",
-  ai_gem_ph: "Gemini API 키 붙여넣기", ai_gem_get: "키 만들기", ai_gem_ok: "Gemini 연결됨",
+  ai_gem_ph: "Gemini API 키 붙여넣기", ai_gem_get: "Google에서 키 받기", ai_gem_paste: "직접 붙여넣기", ai_gem_wait: "키 화면에서 복사를 누르고 돌아오면 자동으로 연결돼요", ai_gem_none: "아직 복사된 Gemini 키가 없어요", ai_gem_ok: "Gemini 연결됨",
   ai_claude: "PC의 Claude (Pro 이상)", ai_ok: "이 PC의 claude CLI 사용 중", ai_nologin: "claude CLI는 있지만 로그인 안 됨.",
   ai_none: "claude CLI를 찾지 못했어요.", ai_how: "Claude Code를 설치하고 터미널에서 claude 실행 후 /login 하세요.", ai_phone: "PC의 claude 로그인을 사용해요",
   ai_pc_last: "마지막 처리 {0}, {1}", ai_pc_never: "아직 PC가 처리한 적 없어요",
@@ -2511,7 +2511,17 @@ async function refresh(force) {
 let loopT;
 // phone in the background: no polling (on the desktop the polls are the window's heartbeat)
 const asleep = () => document.hidden && V && V.mobile;
-let aiPullAt = 0, aiSignin = 0;
+let aiPullAt = 0, aiSignin = 0, gemWait = 0;
+const GEM_KEYS = "https://aistudio.google.com/apikey", GEM_RE = /^AIza[0-9A-Za-z_-]{35}$/;
+// back from the key page: the phone hands over a copied key (only text shaped like one), the desktop asks its server
+window.dopaClip = text => {
+  if (!gemWait || Date.now() - gemWait > 15 * 60e3 || !GEM_RE.test(text || "")) return false;
+  gemWait = 0; aiSet({provider: "gemini", key: text}, tx("ai_gem_ok")); return true;
+};
+window.addEventListener("focus", () => {
+  if (!gemWait || V.mobile) return;
+  api("/api/ai/clipkey").then(r => { if (!(r.key && dopaClip(r.key))) toast(tx("ai_gem_none")); }).catch(() => {});
+});
 function aiPoll() {
   const M = V && V.mobile;  // phone, a breakdown waiting on the PC: pull every 20 s while the app is visible
   if (M && M.ready && !document.hidden && !(V.job && V.job.running) && (V.ai || []).some(j => j.status === "pending") && Date.now() - aiPullAt > 20e3) {
@@ -2645,6 +2655,7 @@ $("#view").onclick = async e => {
   const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],[data-aiuse],[data-aigpt],[data-aigem],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.aiuse) return aiSet({use: d.aiuse});
+  if (d.aigem === "get") { gemWait = Date.now(); openOut(GEM_KEYS); toast(tx("ai_gem_wait")); return; }
   if (d.aigem) return aiSet({provider: "gemini", key: d.aigem === "in" ? ($("#ai-gkey") || {}).value || "" : ""}, d.aigem === "in" ? tx("ai_gem_ok") : tx("off"));
   if (d.aigpt === "out") return aiSet({provider: "chatgpt", logout: true}, tx("off"));
   if (d.aigpt === "in") { try { const r = await api("/api/ai/connect", {provider: "chatgpt"}); if (V.mobile) openOut(r.url); aiSignin = Date.now(); toast(tx("ai_gpt_wait")); }
@@ -2761,8 +2772,8 @@ function aiRows() {
     `<div class="row"><span class="t"><b>ChatGPT</b> <span class="tag">${tx("ai_preview")}</span><br><span class="note">${G.connected ? esc(G.email || "") + (G.plan ? "" : " · " + tx("ai_gpt_noplan")) : tx("ai_gpt_sub")}</span></span>
       <span class="aiact">${use("chatgpt")}${G.connected ? `<button class="btn sm ghost" data-aigpt="out">${tx("ai_disconnect")}</button>` : `<button class="btn sm" data-aigpt="in">${tx("ai_gpt_in")}</button>`}</span></div>`,
     `<div class="row"><span class="t"><b>Gemini</b><br><span class="note">${M.connected ? esc(M.key || "") + (M.model ? " · " + esc(M.model) : "") : tx("ai_gem_sub")}</span>` +
-      (M.connected ? "" : `<span class="aikey"><input type="password" id="ai-gkey" placeholder="${esc(tx("ai_gem_ph"))}" aria-label="${esc(tx("ai_gem_ph"))}" autocomplete="off" spellcheck="false"><button class="btn sm" data-aigem="in">${tx("ai_connect")}</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${tx("ai_gem_get")} ↗</a></span>`) +
-      `</span><span class="aiact">${use("gemini")}${M.connected ? `<button class="btn sm ghost" data-aigem="out">${tx("ai_disconnect")}</button>` : ""}</span></div>`,
+      (M.connected ? "" : `<details class="aipaste"><summary class="note">${tx("ai_gem_paste")}</summary><span class="aikey"><input type="password" id="ai-gkey" placeholder="${esc(tx("ai_gem_ph"))}" aria-label="${esc(tx("ai_gem_ph"))}" autocomplete="off" spellcheck="false"><button class="btn sm" data-aigem="in">${tx("ai_connect")}</button></span></details>`) +
+      `</span><span class="aiact">${use("gemini")}${M.connected ? `<button class="btn sm ghost" data-aigem="out">${tx("ai_disconnect")}</button>` : `<button class="btn sm" data-aigem="get">${tx("ai_gem_get")}</button>`}</span></div>`,
     `<div class="row"><span class="t"><b>${tx("ai_claude")}</b><br><span class="note">${A.phone ? tx("ai_phone") + " · " + pc
       : (C.logged_in ? tx("ai_ok") : (C.found ? tx("ai_nologin") : tx("ai_none")) + " " + tx("ai_how")) + (A.pc && A.pc.at ? " · " + pc : "")}</span></span><span class="aiact">${use("claude")}</span></div>`,
     `<div class="row"><span class="t"><span class="note">${tx("ai_privacy")}</span></span></div>`];

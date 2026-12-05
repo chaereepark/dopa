@@ -3,6 +3,8 @@ package io.github.chaereepark.dopa
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -88,6 +90,19 @@ class MainActivity : Activity() {
                 }
             }
         }.start()
+    }
+
+    /** Back from Google's key page: hand a copied Gemini key to the page (only text shaped like a key; Android 10+
+     *  lets an app read the clipboard only while it has focus). The page takes it only right after "Get a key". */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus || !::web.isInitialized) return
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val text = runCatching { cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim() }.getOrNull() ?: return
+        if (!Regex("AIza[0-9A-Za-z_-]{35}").matches(text)) return
+        web.evaluateJavascript("typeof dopaClip == 'function' && dopaClip('$text')") { took ->
+            if (took == "true" && Build.VERSION.SDK_INT >= 28) runCatching { cm.clearPrimaryClip() }
+        }
     }
 
     /** Slack, GitHub, Jira, Gmail...: their app when one handles the link, else the browser. */

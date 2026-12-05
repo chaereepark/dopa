@@ -529,3 +529,15 @@ def test_host_id_is_urn_uuid_and_replaces_old_hex(tmp_path, monkeypatch):
     ai.update(host_id="0123456789abcdef0123456789abcdef")  # what older builds stored
     h = ai.host_id()
     assert h.startswith("urn:uuid:") and len(h) == len("urn:uuid:") + 36 and ai.host_id() == h
+
+
+def test_clipkey_returns_only_key_shaped_text(monkeypatch):
+    import subprocess
+    from dopa import app as app_mod
+    key = "AIza" + "B" * 35
+    out = {"v": "some private note"}
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=out["v"], stderr=""))
+    a = app_mod.App.__new__(app_mod.App)
+    assert a.ai_clipkey()["key"] is None  # never hands other clipboard text to the page
+    out["v"] = key + "\n"
+    assert a.ai_clipkey()["key"] == key

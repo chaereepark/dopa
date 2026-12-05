@@ -466,6 +466,22 @@ class App:
     def ai_status(self, q: dict | None = None) -> dict:
         return {"ok": True, "ai": breakdown.status(self.cfg(), store.load(cfg=self.cfg()))}
 
+    def ai_clipkey(self, q: dict | None = None) -> dict:
+        """Desktop: a Gemini key the user just copied on the key page. Returns only text shaped like a key."""
+        import re  # noqa: PLC0415
+        import subprocess  # noqa: PLC0415
+        cmds = ([["powershell", "-NoProfile", "-Command", "Get-Clipboard"]] if os.name == "nt" else
+                [["pbpaste"]] if sys.platform == "darwin" else
+                [["wl-paste", "-n"], ["xclip", "-selection", "clipboard", "-o"], ["xsel", "-b", "-o"]])
+        for c in cmds:
+            try:
+                t = subprocess.run(c, capture_output=True, text=True, timeout=3).stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if re.fullmatch(r"AIza[0-9A-Za-z_-]{35}", t):
+                return {"ok": True, "key": t}
+        return {"ok": True, "key": None}
+
     def ai_connect(self, b: dict) -> dict:
         from . import ai  # noqa: PLC0415
         try:
@@ -844,7 +860,7 @@ def handler(app: App):
                 "/api/todo/children": "u_steps"}
     gets = {"/api/view": app.view, "/api/shutdown": app.shutdown_view, "/api/review": app.review_view,
             "/api/stats": app.stats_view, "/api/ping": lambda q: {"ok": True, "mode": app.mode},
-            "/api/settings": app.settings_view, "/api/ai": app.ai_status}
+            "/api/settings": app.settings_view, "/api/ai": app.ai_status, "/api/ai/clipkey": app.ai_clipkey}
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
