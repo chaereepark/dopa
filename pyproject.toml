@@ -7,6 +7,8 @@ name = "dopa"
 version = "0.0.0.dev0"
 description = "Dopa: an ADHD-friendly work board. Collects work from GitHub, Jira, Gmail, Calendar, Slack and local projects into an Obsidian vault"
 requires-python = ">=3.10"
+license = "LicenseRef-PolyForm-Shield-1.0.0"
+license-files = ["LICENSE"]
 dependencies = [
     "holidays>=0.107",
 ]

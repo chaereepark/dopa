@@ -6,7 +6,7 @@
   <a href="https://github.com/chaereepark/dopa/releases/tag/dev"><img src="https://img.shields.io/badge/build-dev-f2b632" alt="dev build"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-5cc98a" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20Android-4a5468" alt="Linux | Windows | Android">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-4a5468" alt="Apache-2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Shield-4a5468" alt="PolyForm Shield 1.0.0"></a>
   <img src="https://img.shields.io/badge/data-your%20Obsidian%20vault-ff8fab" alt="data in your Obsidian vault">
 </p>
 
@@ -239,7 +239,10 @@ then publishes the AppImage, the Windows executables and the Android APK to the 
 
 ## License
 
-[Apache-2.0](LICENSE). The mascot shares a family with [serverclaim](https://github.com/chaereepark/serverclaim).
+[PolyForm Shield 1.0.0](LICENSE): free to use, change and share, at home or at work, for anything except
+building a product that competes with Dopa. The source is open to read; it is not an OSI open-source license.
+The Dopa name and logo are not licensed. Versions up to commit `13caf53` (2026-12-06) stay available under
+Apache-2.0. The mascot shares a family with [serverclaim](https://github.com/chaereepark/serverclaim).
 Titles use the [Jua](https://fonts.google.com/specimen/Jua) font (SIL Open Font License, `src/dopa/web/Jua-OFL.txt`).
 
 If Dopa helps you keep track, a ⭐ helps others find it.

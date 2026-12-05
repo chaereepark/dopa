@@ -23,6 +23,9 @@ the `en` / `ko` string tables; add both when you add one.
 
 ## Pull requests
 
+- Dopa is under the [PolyForm Shield 1.0.0](LICENSE) license. By sending a pull request you agree that your
+  change is licensed under the same terms and that the maintainer may also license it under other terms later.
+
 - One topic per pull request, with a line under "Unreleased" in `CHANGELOG.md`.
 - No real names, mail addresses, company names or screenshots of real data in tests, docs or images.
   `tools/demo_data.py` builds a fictional vault for screenshots.

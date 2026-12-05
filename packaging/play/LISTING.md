@@ -32,7 +32,7 @@ Dopa는 할 일이 여러 곳에서 쏟아지는 사람을 위한 조용한 할 
 하나를 고르면 됩니다. 연결하기 전에도 폰 안에서 바로 쓸 수 있습니다. GitHub, Jira, 메일, Slack에서 일을
 가져오는 동기화는 데스크톱 앱이 하고, 폰에서는 그 결과를 봅니다.
 
-오픈소스(MIT): https://github.com/chaereepark/dopa
+소스 공개(PolyForm Shield): https://github.com/chaereepark/dopa
 
 ## English (en-US)
 
@@ -59,7 +59,7 @@ The phone app shares the vault with Dopa on the desktop (Linux, Windows) through
 and pick your vault repository. It also works on its own before you connect. Fetching work from GitHub, Jira,
 mail and Slack happens in the desktop app; the phone shows the result.
 
-Open source (MIT): https://github.com/chaereepark/dopa
+Source available (PolyForm Shield): https://github.com/chaereepark/dopa
 
 ## Play Console answers (draft, check before submitting)
 

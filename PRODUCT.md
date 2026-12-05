@@ -13,7 +13,7 @@ review requests, Jira tickets, mail, Slack threads, meetings, long-running jobs,
 on two desktops (Linux and Windows) that share one git-synced Obsidian vault, and reads the board
 many times a day to answer "what now?".
 
-Secondary: open-source users. Individual developers with the same scattered inflow who are willing
+Secondary: users who find the public repository. Individual developers with the same scattered inflow who are willing
 to do a CLI setup (gh login, Claude Code login with connectors). One person, one or two desktops; not
 teams.
 
