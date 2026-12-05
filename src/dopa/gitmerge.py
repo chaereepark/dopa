@@ -102,6 +102,14 @@ def merge_state(base: dict, a: dict, b: dict) -> dict:
     out["focus"] = {d: (fa.get(d) or []) + [e for e in fb.get(d) or [] if e not in (fa.get(d) or [])] for d in set(fa) | set(fb)}
     ra, rb = a.get("reviews") or {}, b.get("reviews") or {}
     out["reviews"] = {d: _newer_at(ra.get(d), rb.get(d)) for d in set(ra) | set(rb)}
+    # project colour / emoji / order / archive: newer edit per project; a removal on one side is kept
+    pa, pb, po = a.get("projects") or {}, b.get("projects") or {}, base.get("projects") or {}
+    out["projects"] = {}
+    for k in set(pa) | set(pb):
+        x, y = pa.get(k), pb.get(k)
+        if (x is None or y is None) and po.get(k) is not None and (x or y) == po.get(k):
+            continue
+        out["projects"][k] = _newer_at(x, y)
     out["sync"] = {**newer, "sources": srcs,
                    "last_full": max(sa.get("last_full") or "", sb.get("last_full") or "") or None}
     return out
