@@ -26,7 +26,7 @@ WEB = Path(__file__).with_name("web")
 
 
 # state outside items / suggestions that undoable actions change (the day plan, weekly review marks)
-UNDO_KEYS = ("plan", "reviews")
+UNDO_KEYS = ("plan", "reviews", "projects")
 
 def _handled_recently(it: dict, now: dt.datetime, days: int = 14) -> bool:
     """A message marked Handled in the last two weeks: the Mail and Slack pages list it, with Undo."""
@@ -164,6 +164,7 @@ class App:
                 "weekly_dir": cfg.get("weekly_dir") or "Weekly",
                 "holidays": self._holidays(cfg, today, q or {}),
                 "areas": sync.todo_areas(paths["todo"]) if paths else [],
+                "projects": self._projects(paths, st, tasks_all), "inbox": cfg["todo_inbox_heading"].lstrip("#").strip(),
                 "focus_today": (st.get("focus") or {}).get(today.isoformat(), []),
                 "focus_week": [{"day": (d := today - dt.timedelta(days=n)).isoformat(),
                                 "min": sum(x.get("min", 0) for x in (st.get("focus") or {}).get(d.isoformat(), []))}
@@ -171,6 +172,103 @@ class App:
                 "mobile": {**mobile.public(mode=self.mode), "todo_note": cfg["todo_note"], "daily_dir": cfg.get("daily_dir"),
                            "weekly_dir": cfg.get("weekly_dir"), "version": __version__} if self.pusher else None,
                 "suggestions": [s for s in st["suggestions"].values() if s["status"] == "new"]}
+
+    @staticmethod
+    def _projects(paths, st: dict, tasks_all: list[dict]) -> list[dict]:
+        """TODO.md's ### headings with sections and counts, plus their look and order from state.json."""
+        if not paths:
+            return []
+        meta = st.get("projects") or {}
+        out = []
+        for k, p in enumerate(todo.projects(paths["todo"])):
+            m = meta.get(p["name"]) or {}
+            done = sorted((t for t in tasks_all if t["done"] and t["area"] == p["name"]),
+                          key=lambda t: t.get("done_at") or "", reverse=True)[:30]
+            out.append({**p, "color": m.get("color"), "emoji": m.get("emoji"), "archived": bool(m.get("archived")),
+                        "order": m.get("order") if isinstance(m.get("order"), int) else 1000 + k,
+                        "done_items": [{k2: t[k2] for k2 in ("id", "title", "section", "done_at", "status")} for t in done]})
+        return sorted(out, key=lambda p: p["order"])
+
+    def _project_meta(self, cfg, name: str, new: str | None = None, drop: bool = False, **kw):
+        """Change one project's entry in state.json (rename moves it, drop removes it)."""
+        with store.edit_lock():
+            st = store.load(cfg=cfg)
+            pm = st.setdefault("projects", {})
+            cur = pm.pop(name, None) if (new or drop) else pm.get(name)
+            if not drop:
+                cur = {**(cur or {}), **kw, "at": util.iso()}
+                pm[new or name] = cur
+            store.save(st, cfg=cfg)
+
+    def project_op(self, b: dict) -> dict:
+        """op: add | rename | delete | meta (color, emoji, archived) | reorder (names, top first)."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        p, op, name = paths["todo"], b.get("op"), str(b.get("name") or "")
+        out = {"ok": True}
+        if op == "add":
+            with store.edit_lock():
+                out["name"] = todo.project_add(p, name)
+            if b.get("color") or b.get("emoji"):
+                self._project_meta(cfg, out["name"], color=b.get("color") or None, emoji=b.get("emoji") or None)
+        elif op == "rename":
+            with store.edit_lock():
+                out["name"] = todo.project_rename(p, name, b.get("new"))
+            if out["name"] != name:
+                self._project_meta(cfg, name, new=out["name"])
+        elif op == "delete":
+            with store.edit_lock():
+                out["moved"] = todo.project_delete(p, name, bool(b.get("move")), cfg["todo_inbox_heading"])
+            self._project_meta(cfg, name, drop=True)
+        elif op == "meta":
+            kw = {k: (b[k] or None) for k in ("color", "emoji") if k in b}
+            if "archived" in b:
+                kw["archived"] = bool(b["archived"])
+            if not any(x["name"] == name for x in todo.projects(p)):
+                raise ValueError(_t("proj_missing", t=name))
+            self._project_meta(cfg, name, **kw)
+        elif op == "reorder":
+            names = [str(n) for n in b.get("names") or []]
+            with store.edit_lock():
+                st = store.load(cfg=cfg)
+                pm = st.setdefault("projects", {})
+                for k, n in enumerate(names):
+                    if (pm.get(n) or {}).get("order") != k:
+                        pm[n] = {**(pm.get(n) or {}), "order": k, "at": util.iso()}
+                store.save(st, cfg=cfg)
+        else:
+            raise ValueError(f"unknown op {op!r}")
+        self._rewrite(cfg)
+        return out
+
+    def section_op(self, b: dict) -> dict:
+        """op: add | rename | delete (its tasks move up into the project)."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        p, op, proj, name = paths["todo"], b.get("op"), str(b.get("project") or ""), str(b.get("name") or "")
+        with store.edit_lock():
+            if op == "add":
+                out = {"ok": True, "name": todo.section_add(p, proj, name)}
+            elif op == "rename":
+                out = {"ok": True, "name": todo.section_rename(p, proj, name, b.get("new"))}
+            elif op == "delete":
+                out = {"ok": True, "moved": todo.section_delete(p, proj, name)}
+            else:
+                raise ValueError(f"unknown op {op!r}")
+        self._rewrite(cfg)
+        return out
+
+    def todo_move(self, b: dict) -> dict:
+        """A task (with its subtasks) to another project / section; no project = the inbox."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        with store.edit_lock():
+            where = todo.move(paths["todo"], b["id"], b.get("project") or None, b.get("section") or None,
+                              cfg["todo_inbox_heading"])
+        if where is None:
+            raise ValueError(_t("no_task"))
+        self._rewrite(cfg)
+        return {"ok": True, "where": where}
 
     def _holidays(self, cfg, today: dt.date, q: dict) -> dict:
         """7 days before last month's 1st .. end of next month; ?hol_from=&hol_to= (ISO) widen it, up to ~2 years."""
@@ -276,7 +374,7 @@ class App:
                              b.get("url") or None, b.get("priority") or q["priority"], inbox=cfg["todo_inbox_heading"],
                              tag=cfg.get("todo_tag"), recur=recur, start=start,
                              est=int(b["est"]) if b.get("est") else q["est"], time=q["time"], someday=q["someday"],
-                             park=bool(b.get("park")))
+                             park=bool(b.get("park")), section=b.get("section") or None)
         self._rewrite(cfg)
         return {"ok": True, "where": where, "due": due, "text": q["text"], "recur": recur}
 
@@ -600,13 +698,15 @@ def handler(app: App):
               "/api/nonce": lambda b: {"ok": True, "nonce": app.new_nonce()}, "/api/mobile/setup": app.mobile_setup,
               "/api/mobile/login": lambda b: {"ok": True, "login": mobile.login_start()},
               "/api/mobile/repos": lambda b: {"ok": True, "mobile": mobile.login_status(app.mode)},
-              "/api/mobile/logout": app.mobile_logout}
+              "/api/mobile/logout": app.mobile_logout, "/api/lists/project": app.project_op,
+              "/api/lists/section": app.section_op, "/api/todo/move": app.todo_move}
     # phone: these change the vault, so a push follows a few seconds later
     no_push = {"/api/sync", "/api/nonce", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
-                "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child"}
+                "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child",
+                "/api/lists/project": "u_proj", "/api/lists/section": "u_proj", "/api/todo/move": "u_move"}
     gets = {"/api/view": app.view, "/api/shutdown": app.shutdown_view, "/api/review": app.review_view,
             "/api/stats": app.stats_view, "/api/ping": lambda q: {"ok": True, "mode": app.mode},
             "/api/settings": app.settings_view}

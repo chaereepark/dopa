@@ -4,7 +4,7 @@ from pathlib import Path
 from . import config, util
 
 EMPTY = {"version": 1, "items": {}, "suggestions": {}, "sync": {"last_run": None, "sources": {}},
-         "notified": {}, "seen_text": {}, "plan": {}, "stats": {}, "timelog": {}, "reviews": {}}
+         "notified": {}, "seen_text": {}, "plan": {}, "stats": {}, "timelog": {}, "reviews": {}, "projects": {}}
 
 
 def path(cfg: dict | None = None) -> Path:
@@ -49,7 +49,7 @@ def edit_lock(timeout: float = 20):
     return util.file_lock(config.state_dir() / "state.lock", timeout)
 
 
-SHARED = ("items", "suggestions", "plan", "reviews", "notified", "seen_text")
+SHARED = ("items", "suggestions", "plan", "reviews", "notified", "seen_text", "projects")
 
 
 def merge3(base: dict, mine: dict, disk: dict) -> dict:

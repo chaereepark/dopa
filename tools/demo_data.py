@@ -45,6 +45,12 @@ TEXT = {
         "running": [("Nightly index rebuild (staging)", "build-1", "62%")],
         "sugg": [("Send Priya the metrics deck before Friday", 3), ("Add the rate-limit FAQ to the API docs", None)],
         "project": "Importer-v2",
+        # extra projects for the Projects page: (name, colour, emoji, [(section, [(text, due days or None, done)])])
+        "lists": [("Website relaunch", "sky", None, [(None, [("Collect feedback from the beta group", 2, False)]),
+                                                     ("Design", [("Pick the new type scale", 1, False), ("Draft the pricing page", 5, False),
+                                                                 ("Moodboard for the hero", None, True)]),
+                                                     ("Build", [("Set up preview deploys", 3, False)])]),
+                  ("Home", None, "🏠", [("Errands", [("Renew the parking permit", 4, False), ("Return the library books", 0, False)])])],
     },
     "ko": {
         "areas": ["업무", "프로젝트", "행정", "기타"],
@@ -74,6 +80,11 @@ TEXT = {
         "running": [("야간 인덱스 재구축 (staging)", "build-1", "62%")],
         "sugg": [("금요일 전에 수민님께 지표 자료 보내기", 3), ("API 문서에 호출 제한 FAQ 추가", None)],
         "project": "Importer-v2",
+        "lists": [("웹사이트 개편", "sky", None, [(None, [("베타 그룹 피드백 모으기", 2, False)]),
+                                              ("디자인", [("새 글자 크기 체계 정하기", 1, False), ("가격 페이지 초안", 5, False),
+                                                        ("히어로 무드보드", None, True)]),
+                                              ("개발", [("미리보기 배포 설정", 3, False)])]),
+                  ("집", None, "🏠", [("심부름", [("주차 허가 갱신", 4, False), ("도서관 책 반납", 0, False)])])],
     },
 }
 
@@ -96,6 +107,15 @@ def build(out: Path, lang: str):
                              + f" ➕ {d(-3)}")
         if area == T["areas"][0]:
             lines.append(f"- [x] {T['todo'][0][1].replace(' ⏫', '')} (v0) ✅ {d(-1)}")
+        lines.append("")
+    for name, _, _, secs in T["lists"]:
+        lines.append(f"### {name}")
+        for sec, items in secs:
+            if sec:
+                lines.append(f"#### {sec}")
+            for text, due, done in items:
+                lines.append(f"- [{'x' if done else ' '}] {text}" + (f" 📅 {d(due)}" if due is not None else "") + f" ➕ {d(-3)}"
+                             + (f" ✅ {d(-1)}" if done else ""))
         lines.append("")
     (vault / "TODO.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (vault / "OKR.md").write_text("\n".join(T["okr"]) + "\n", encoding="utf-8")
@@ -151,6 +171,7 @@ def build(out: Path, lang: str):
                                         "reply_hours": [2 + w % 3, 5, 1.5]}}
     st["timelog"]["demo-pc"] = {"at": util.iso(now), "jobs": {}, "sessions": {
         d(-i): {T["project"]: 95 - 10 * i, "docs-site": 30 + 5 * i, "api-gateway": 20} for i in range(5)}}
+    st["projects"] = {name: {"color": color, "emoji": emoji, "at": util.iso(now)} for name, color, emoji, _ in T["lists"]}
     store.save(st, vault / ".workboard" / "state.json")
 
     cfg = {"vault": str(vault), "lang": lang, "my_emails": ["you@example.com"],

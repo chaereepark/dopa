@@ -71,7 +71,7 @@ def tasks(path: Path) -> list[dict]:
     """Every task line in the note, with its area (### heading), due and indent."""
     if not path.exists():
         return []
-    out, area, in_code, stack = [], None, False, []  # stack: (indent, id) of open ancestors
+    out, area, section, in_code, stack = [], None, None, False, []  # stack: (indent, id) of open ancestors
     for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
         if line.lstrip().startswith("```"):
             in_code = not in_code
@@ -79,9 +79,11 @@ def tasks(path: Path) -> list[dict]:
         if in_code:
             continue
         if line.startswith("### "):
-            area = line[4:].strip()
+            area, section = line[4:].strip(), None
         elif line.startswith("## "):
-            area = None
+            area = section = None
+        elif line.startswith("#### ") and area:
+            section = line[5:].strip()
         if (m := TASK.match(line)):
             body = m.group(3)
             g = lambda rx: (x.group(1).strip() if (x := rx.search(body)) else None)  # noqa: E731
@@ -95,6 +97,7 @@ def tasks(path: Path) -> list[dict]:
             tid = task_id(body)
             out.append({"id": tid, "line": i, "indent": ind, "parent": stack[-1][1] if stack else None,
                         "done": status in ("done", "cancelled"), "status": status, "text": body, "area": area,
+                        "section": section,
                         "due": g(DUE), "start": g(START), "done_at": g(DONE_AT), "created": g(CREATED),
                         "recur": g(RECUR), "time": tm.group(1) if tm else None,
                         "est": int(e) if (e := g(EST)) else None,
@@ -122,7 +125,7 @@ def clean(body: str) -> str:
 def add(path: Path, text: str, due: str | None = None, area: str | None = None, url: str | None = None,
         priority: str | None = None, inbox: str | None = None, todoist: str | bool | None = None, *,
         tag: str | None = None, recur: str | None = None, start: str | None = None, est: int | None = None, time: str | None = None,
-        someday: bool = False, park: bool = False, today: dt.date | None = None) -> str:
+        someday: bool = False, park: bool = False, today: dt.date | None = None, section: str | None = None) -> str:
     text = " ".join(text.split())
     if not text:
         raise ValueError(_t("empty_task"))
@@ -138,6 +141,8 @@ def add(path: Path, text: str, due: str | None = None, area: str | None = None, 
     line = "- [ ] " + " ".join(b for b in bits if b)
     if not path.exists():
         util.write_atomic(path, _t("todo_template"))
+    if section and area:
+        return place(path, [line], area, section, inbox)
     return obsidian.add_todo(path, line, area, inbox=inbox)
 
 
@@ -429,3 +434,244 @@ def open_tasks(path: Path) -> list[dict]:
 def hidden(t: dict, today: dt.date) -> bool:
     """Deferred (🛫 start date in the future): kept out of today's lists until then."""
     return bool(t.get("start")) and t["start"] > today.isoformat()
+
+
+# ---------- projects (### headings) and their sections (#### headings) ----------
+# Colour, emoji, order and archive live in state.json ("projects"), never in the heading text.
+
+def is_inbox(heading: str) -> bool:
+    """The collected-items heading ('### 📥 Inbox' / '### 📥 자동 수집'): not a project."""
+    return "📥" in heading or "자동 수집" in heading
+
+
+def _name(name: str | None) -> str:
+    n = " ".join(str(name or "").split())
+    if not n or n.startswith("#"):
+        raise ValueError(_t("bad_name"))
+    return n
+
+
+def _read(path: Path) -> tuple[str, list[str]]:
+    text = path.read_text(encoding="utf-8") if path.exists() else _t("todo_template")
+    return text, text.splitlines()
+
+
+def _write(path: Path, text: str, lines: list[str]):
+    util.write_atomic(path, "\n".join(lines) + ("\n" if text.endswith("\n") or not text else ""))
+
+
+def _parent(lines: list[str]) -> tuple[int, int]:
+    """[start, end) of the tasks section ('## 할 일'); added at the end when the note has none."""
+    head = obsidian.todo_parent(lines)
+    sec = obsidian._section(lines, head)  # noqa: SLF001
+    if sec is None:
+        lines += ["", head, ""]
+        sec = (len(lines) - 2, len(lines))
+    return sec
+
+
+def _heads(lines: list[str]) -> list[tuple[str, int, int]]:
+    """(name, start, end) of every ### heading in the tasks section; end = the next ### / ## heading."""
+    s, e = _parent(lines)
+    idx = [i for i in range(s + 1, e) if lines[i].startswith("### ")]
+    return [(lines[i][4:].strip(), i, idx[k + 1] if k + 1 < len(idx) else e) for k, i in enumerate(idx)]
+
+
+def _block(lines: list[str], name: str) -> tuple[int, int] | None:
+    key = obsidian.area_key(name)
+    return next(((s, e) for n, s, e in _heads(lines) if n == name or (key and obsidian.area_key(n) == key)), None)
+
+
+def _subs(lines: list[str], s: int, e: int) -> list[tuple[str, int, int]]:
+    idx = [i for i in range(s + 1, e) if lines[i].startswith("#### ")]
+    return [(lines[i][5:].strip(), i, idx[k + 1] if k + 1 < len(idx) else e) for k, i in enumerate(idx)]
+
+
+def _end(lines: list[str], s: int, e: int) -> int:
+    """Where a line appended to the block [s, e) goes: after its last non-blank line."""
+    k = e
+    while k > s + 1 and lines[k - 1].strip() in ("", "---"):
+        k -= 1
+    return k
+
+
+def _heading_at(lines: list[str], k: int, heading: str) -> int:
+    """A heading at k with a blank line before it (Obsidian style). Returns its index."""
+    add = ([""] if k > 0 and lines[k - 1].strip() else []) + [heading]
+    lines[k:k] = add
+    return k + len(add) - 1
+
+
+def _target(lines: list[str], project: str | None, section: str | None, inbox: str | None) -> int:
+    """Index for new task lines: end of the section, of the project's lines before its first section,
+    or of the inbox heading (made when missing)."""
+    if not project:
+        inbox = (inbox or _t("inbox")).strip()
+        b = next(((s, e) for _, s, e in _heads(lines) if lines[s].strip() == inbox), None)
+        if b is None:
+            ps, pe = _parent(lines)
+            return _heading_at(lines, _end(lines, ps, pe), inbox) + 1
+        return _end(lines, *b)
+    b = _block(lines, project)
+    if b is None:
+        raise ValueError(_t("proj_missing", t=project))
+    s, e = b
+    subs = _subs(lines, s, e)
+    if section:
+        sb = next(((i, j) for n, i, j in subs if n == section), None)
+        if sb is None:
+            raise ValueError(_t("sec_missing", t=project, s=section))
+        return _end(lines, *sb)
+    return _end(lines, s, subs[0][1] if subs else e)
+
+
+def _where(project: str | None, section: str | None, inbox: str | None) -> str:
+    return (f"### {project}" + (f" / {section}" if section else "")) if project else (inbox or _t("inbox"))
+
+
+def place(path: Path, block: list[str], project: str | None, section: str | None = None,
+          inbox: str | None = None) -> str:
+    """Put task lines into a project / section (or the inbox). Returns where they went."""
+    text, lines = _read(path)
+    k = _target(lines, project, section, inbox)
+    lines[k:k] = block
+    _write(path, text, lines)
+    return _where(project, section, inbox)
+
+
+def projects(path: Path) -> list[dict]:
+    """The ### headings of the tasks section (inbox left out), in file order, with sections and counts."""
+    if not path.exists():
+        return []
+    _, lines = _read(path)
+    ts = tasks(path)
+    out = []
+    for n, s, e in _heads(lines):
+        if is_inbox(n):
+            continue
+        mine = [t for t in ts if s < t["line"] < e]
+        secs = [{"name": sn, "open": sum(1 for t in mine if t["section"] == sn and not t["done"]),
+                 "done": sum(1 for t in mine if t["section"] == sn and t["done"])} for sn, _, _ in _subs(lines, s, e)]
+        out.append({"name": n, "sections": secs, "open": sum(1 for t in mine if not t["done"]),
+                    "done": sum(1 for t in mine if t["done"])})
+    return out
+
+
+def project_add(path: Path, name: str) -> str:
+    name = _name(name)
+    text, lines = _read(path)
+    if _block(lines, name):
+        raise ValueError(_t("proj_exists", t=name))
+    ps, pe = _parent(lines)
+    _heading_at(lines, _end(lines, ps, pe), f"### {name}")
+    _write(path, text, lines)
+    return name
+
+
+def project_rename(path: Path, old: str, new: str) -> str:
+    new = _name(new)
+    text, lines = _read(path)
+    b = _block(lines, old)
+    if b is None:
+        raise ValueError(_t("proj_missing", t=old))
+    other = _block(lines, new)
+    if other and other != b:
+        raise ValueError(_t("proj_exists", t=new))
+    lines[b[0]] = f"### {new}"
+    _write(path, text, lines)
+    return new
+
+
+def project_delete(path: Path, name: str, move: bool = False, inbox: str | None = None) -> int:
+    """Remove the heading and its lines. With task lines it needs move=True: they go to the inbox
+    (subtasks, notes and ✅ dates kept). Returns how many task lines moved."""
+    text, lines = _read(path)
+    b = _block(lines, name)
+    if b is None:
+        raise ValueError(_t("proj_missing", t=name))
+    s, e = b
+    body = [x for x in lines[s + 1:e] if x.strip() and not x.startswith("#### ") and x.strip() != "---"]
+    n = sum(1 for x in body if TASK.match(x))
+    if n and not move:
+        raise ValueError(_t("proj_not_empty", t=name, n=n))
+    k = s
+    while k > 0 and not lines[k - 1].strip():
+        k -= 1  # the blank line before the heading goes with it
+    del lines[k:e]
+    if body:
+        t = _target(lines, None, None, inbox)
+        lines[t:t] = body
+    _write(path, text, lines)
+    return n
+
+
+def section_add(path: Path, project: str, name: str) -> str:
+    name = _name(name)
+    text, lines = _read(path)
+    b = _block(lines, project)
+    if b is None:
+        raise ValueError(_t("proj_missing", t=project))
+    if any(n == name for n, _, _ in _subs(lines, *b)):
+        raise ValueError(_t("sec_exists", t=project, s=name))
+    _heading_at(lines, _end(lines, *b), f"#### {name}")
+    _write(path, text, lines)
+    return name
+
+
+def section_rename(path: Path, project: str, old: str, new: str) -> str:
+    new = _name(new)
+    text, lines = _read(path)
+    b = _block(lines, project)
+    if b is None:
+        raise ValueError(_t("proj_missing", t=project))
+    subs = _subs(lines, *b)
+    i = next((i for n, i, _ in subs if n == old), None)
+    if i is None:
+        raise ValueError(_t("sec_missing", t=project, s=old))
+    if any(n == new and j != i for n, j, _ in subs):
+        raise ValueError(_t("sec_exists", t=project, s=new))
+    lines[i] = f"#### {new}"
+    _write(path, text, lines)
+    return new
+
+
+def section_delete(path: Path, project: str, name: str) -> int:
+    """Drop the #### heading; its lines move up into the project (before its first section)."""
+    text, lines = _read(path)
+    b = _block(lines, project)
+    if b is None:
+        raise ValueError(_t("proj_missing", t=project))
+    sb = next(((i, j) for n, i, j in _subs(lines, *b) if n == name), None)
+    if sb is None:
+        raise ValueError(_t("sec_missing", t=project, s=name))
+    body = [x for x in lines[sb[0] + 1:sb[1]] if x.strip()]
+    k = sb[0]
+    while k > b[0] + 1 and not lines[k - 1].strip():
+        k -= 1
+    del lines[k:sb[1]]
+    if body:
+        t = _target(lines, project, None, None)
+        lines[t:t] = body
+    _write(path, text, lines)
+    return sum(1 for x in body if TASK.match(x))
+
+
+def move(path: Path, tid: str, project: str | None, section: str | None = None, inbox: str | None = None) -> str | None:
+    """Move a task with its subtasks and indented notes to another project / section (None = inbox).
+    The lines stay as written (🔁, dates, so the id too), only re-indented to top level. Returns where."""
+    t = next((x for x in tasks(path) if x["id"] == tid), None)
+    if not t:
+        return None
+    text, lines = _read(path)
+    i = t["line"]
+    lead = re.match(r"\s*", lines[i]).group(0)
+    width = len(lead.expandtabs(4))
+    j = i + 1
+    while j < len(lines) and lines[j].strip() and len(re.match(r"\s*", lines[j]).group(0).expandtabs(4)) > width:
+        j += 1
+    block = [x[len(lead):] if x.startswith(lead) else x.lstrip() for x in lines[i:j]]
+    del lines[i:j]
+    k = _target(lines, project, section, inbox)  # raises before anything is written
+    lines[k:k] = block
+    _write(path, text, lines)
+    return _where(project, section, inbox)
