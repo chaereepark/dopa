@@ -957,7 +957,9 @@ class App:
         cd = Path(home["claude_config_dir"]) if home.get("claude_config_dir") else None
         return {"ok": True, "ai": breakdown.status(self.cfg(), store.load(cfg=self.cfg())),
                 "autostart": autostart.enabled(), "hotkey": self.cfg()["hotkey"], "lang": self.lang,
-                "git": gitinfo.info(self.cfg().get("vault")),
+                "git": gitinfo.info(work.get("vault")),
+                "home_git": gitinfo.info(hv, gh=False) if hv else None,
+                "codex": self._codex_status(work, home), "claude_work": breakdown.cli_status(work),
                 "lang_saved": config.lang(config.load_raw()),
                 "home": {"ready": bool(hv and Path(hv).is_dir() and hv != work.get("vault")), "vault": hv,
                          "claude_dir": str(cd) if cd else None,
@@ -966,6 +968,15 @@ class App:
                          "login_cmd": f"CLAUDE_CONFIG_DIR={cd} claude auth login" if cd else None,
                          "git_sync": bool(home.get("git_sync")), "github": ghlogin.status(),
                          "codex_cmd": f"CODEX_HOME={home['codex_home']} codex login" if home.get("codex_home") else None}}
+
+    @staticmethod
+    def _codex_status(work: dict, home: dict) -> dict:
+        """Codex on this PC and which of its two homes holds a login (auth.json), without running it."""
+        import shutil  # noqa: PLC0415
+        from . import zones  # noqa: PLC0415
+        t = {x["key"]: x["file"].parent for x in zones.targets(work, home)}
+        return {"found": bool(shutil.which("codex")), "work": (t["codex-work"] / "auth.json").exists(),
+                "home": (t["codex-home"] / "auth.json").exists(), "work_cmd": "codex login"}
 
     def settings_save(self, b: dict) -> dict:
         from . import autostart, hotkey, private  # noqa: PLC0415
@@ -982,6 +993,14 @@ class App:
                               kind=h.get("kind") or "new", repo=h.get("repo") or None,
                               codex_home=Path(h["codex_home"]).expanduser() if h.get("codex_home") else None)
             out["home"] = {"folder": str(r["folder"]), "kind": r["kind"], "zones": r["zones"], "suggest": r["suggest"]}
+        if "home_emails" in b:  # home setup, step 2 (or changed later)
+            em = [e.strip() for e in str(b["home_emails"] or "").split(",") if e.strip()]
+            if any("@" not in e for e in em):
+                raise ValueError("not an email address")
+            raw = config.load_raw()
+            raw.setdefault("profiles", {}).setdefault("home", {})["my_emails"] = em
+            util.write_atomic(config.config_path(), json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
+            out["home_emails"] = em
         if "auto_local" in b:
             self.ui({"auto_local": bool(b["auto_local"])})
         if isinstance(b.get("source"), dict):  # Settings > Sources switch

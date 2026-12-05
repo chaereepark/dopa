@@ -172,3 +172,13 @@ def test_startup_never_applies_first(tmp_path, hv, cfg):
     assert not (Path.home() / ".claude" / "settings.json").exists() and not zones.applied_before()
     zones.apply(work, home)
     assert zones.applied_before()
+
+
+def test_zones_api_keeps_applied_list(tmp_path, hv, cfg):
+    from dopa import app as appmod
+    config.save(cfg)
+    config.save_profile("home", {"vault": str(hv)})
+    a = appmod.App.__new__(appmod.App)
+    a.lang = "ko"
+    r = a.zones_save({"folders": {"Secret": "secret"}})
+    assert isinstance(r["applied"], list) and len(r["applied"]) == 4 and r["applied_once"] is True

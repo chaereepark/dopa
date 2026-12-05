@@ -270,5 +270,5 @@ def view(work: dict, home: dict) -> dict:
             "targets": [{"key": t["key"], "tool": t["tool"], "mode": t["mode"], "file": str(t["file"]),
                          "deny": [str(x) for x in p[t["key"]]["deny"]], "read": [str(x) for x in p[t["key"]]["read"]]}
                         for t in targets(work, home)],
-            "applied": applied_before(),
+            "applied_once": applied_before(),
             "codex_home_cmd": f"CODEX_HOME={_dir(home.get('codex_home'), config.HOME_PROFILE['codex_home'])} codex"}

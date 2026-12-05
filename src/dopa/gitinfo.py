@@ -36,7 +36,7 @@ def gh_login(text: str) -> str | None:
     return m.group(1) if m else None
 
 
-def info(vault: str | None) -> dict:
+def info(vault: str | None, gh: bool = True) -> dict:
     v = Path(vault).expanduser() if vault else None
     out = {"vault": str(v) if v else None, "git": False}
     if v and v.is_dir() and _run(["git", "rev-parse", "--is-inside-work-tree"], v) == "true":
@@ -46,6 +46,8 @@ def info(vault: str | None) -> dict:
                    name=_run(["git", "config", "user.name"], v) or None,
                    email=_run(["git", "config", "user.email"], v) or None,
                    last=_run(["git", "log", "-1", "--format=%cI"], v) or None)
+    if not gh:
+        return out
     p = None
     try:
         p = subprocess.run(["gh", "auth", "status", "--hostname", "github.com"], capture_output=True, text=True,
