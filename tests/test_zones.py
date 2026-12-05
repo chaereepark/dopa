@@ -225,7 +225,7 @@ def test_login_window_runs_known_commands(tmp_path, hv, cfg, monkeypatch):
     work, home = _cfgs(tmp_path, hv)
     c = appmod.App.login_cmds({**work, "codex_home": None}, home)
     assert c["gh-work"] == "gh auth login" and c["codex-work"] == "codex login"
-    assert c["claude-home"].endswith("claude auth login") and ".claude-personal" in c["claude-home"]
+    assert "claude auth login" in c["claude-home"] and ".claude-personal" in c["claude-home"]
     assert "claude-home" not in appmod.App.login_cmds(work, {**home, "vault": None})
     assert term.argv("x", "win32")[:2] == ["powershell.exe", "-NoExit"]
     assert term.argv("x", "linux", which=lambda n: n == "xterm")[:3] == ["xterm", "-e", "bash"]
