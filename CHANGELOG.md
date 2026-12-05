@@ -8,6 +8,7 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 - Phone: the running timer is a honey card with large time and a filled 끝냈어요; inbox rows show 처리함 + 내일로 with the rest under ⋯; "to task" icon is a plus-list and Today rows show their source icon; one word for snoozing (미루기 / 미룬 것) and the toast says where it went; menus and plain toasts close on page change.
 - Phone: tap the urgency hexagon to see how its score adds up; the add sheet has a short placeholder, a tappable syntax hint, "메모" instead of "주차" and a scrolling row of due chips; the 회사/집 switch in the header is lighter.
 
+- Phone: the page area fills the screen height; the Plan confirm bar is pinned to the bottom (opaque, safe-area padding) and each plan row shows its duration and ↑/↓ only when tapped (selected); List filters are one scrolling row and hide empty ones; the month calendar has a colour legend; the Focus title box uses the app's input style; Kanban drops the column heading the switch already names; Waiting rows put their chips under the title.
 - Header logo: the buddy (no antenna) holding up a checklist note, larger on the phone (52 px).
 
 - Settings: colour choice next to the theme: honey yellow + charcoal (default), green + charcoal, mono; the focus-timer choices are now kept between launches.

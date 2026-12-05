@@ -93,6 +93,7 @@ section h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px
 .score{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute);min-width:34px;text-align:right}
 .row.doing{background:var(--mint2)}
 .row.done .t{text-decoration:line-through;opacity:.6}
+.estv{display:none}
 .slot{font-variant-numeric:tabular-nums;font-size:12.5px;background:var(--sky);border-radius:8px;padding:0 7px;white-space:nowrap}
 select.est{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 4px;font-size:12.5px}
 .kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
@@ -402,6 +403,13 @@ body.quick #moreopt{display:none}
 }
 /* plan: confirm bar stays in view */
 .planbar{position:sticky;bottom:-40px;background:var(--bg);padding:10px 0 12px;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+/* phone plan: bar pinned flush to the screen bottom (sticky ignores main's padding, so drop it here) */
+@media(max-width:860px){
+  main:has(.planbar.pin){padding-bottom:0;display:flex;flex-direction:column}
+  main:has(.planbar.pin) #view,main:has(.planbar.pin) #view>section:last-child{flex:1 0 auto;display:flex;flex-direction:column;margin-bottom:0}
+  [data-pmore]{align-self:flex-start}
+  .planbar.pin{bottom:0;z-index:12;margin:auto -12px 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 14px -8px rgb(0 0 0/.2)}
+}
 .srcwarn{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin:-2px 2px 12px}
 .srcwarn b{color:var(--alert);font-weight:600}
 .srcwarn button{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600}
@@ -420,7 +428,7 @@ main{container-type:inline-size}
 .help>div{min-width:min(360px,90vw)}
 /* narrow windows (F1) */
 @media(max-width:860px){
-  .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}  /* nav is a fixed drawer here, so main gets the full height */
   /* the page list is a drawer: the logo opens it */
   nav{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(280px,82vw);background:var(--bg);border-right:1px solid var(--line);
     padding:calc(14px + env(safe-area-inset-top)) 10px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .18s ease;box-shadow:none}
@@ -505,7 +513,14 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
   .calpg .month .cell .ev.jira{background:light-dark(#c3b3f0,#8a74d0)}
   .calpg .month .cell .ev.late{background:var(--alert);outline:0}
   .calpg .month .cell .ev.done{background:color-mix(in srgb,var(--mute) 45%,transparent)}
+  /* legend for the colour bars above */
+  .calpg .mleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 2px 0;font-size:12.5px;color:var(--mute)}
+  .calpg .mleg span{display:inline-flex;align-items:center;gap:5px}
+  .calpg .mleg .sw{display:inline-block;width:14px;height:5px;border-radius:3px;background:light-dark(#9cc8f2,#4f86c4)}
+  .calpg .mleg .todo{background:light-dark(#f3cf6e,#b8913a)}.calpg .mleg .jira{background:light-dark(#c3b3f0,#8a74d0)}
+  .calpg .mleg .late{background:var(--alert)}.calpg .mleg .done{background:color-mix(in srgb,var(--mute) 45%,transparent)}
 }
+.mleg{display:none}
 /* Pomodoro page: a ring that fills as the round goes */
 .pomo{display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .pomo .ring{--p:0;width:210px;height:210px;border-radius:50%;display:grid;place-items:center;flex:none;
@@ -513,7 +528,7 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 .pomo .ring>div{width:176px;height:176px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;gap:2px}
 .pomo .big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pomo .pst{font-size:13px;color:var(--mute);font-weight:600}
-.pomo .pctl{flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pomo .pctl input{width:100%}
+.pomo .pctl{flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pomo .pctl input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:16px}
 @media(max-width:520px){.pomo{justify-content:center}.pomo .pctl{align-items:stretch}}
 /* focus timer, cheers, praise, reflection, parked thoughts */
 .focusbar{position:sticky;top:0;z-index:15;display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;border-radius:16px;
@@ -525,6 +540,8 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
   .trow>.t~*:not(.acts){margin-top:2px}
   .trow>.t+*{margin-left:68px}
   .trow>.acts{margin-left:auto;opacity:1}
+  .wrow{flex-wrap:wrap;row-gap:4px}.wrow>.t{flex:1 1 calc(100% - 48px);white-space:normal}
+  .wrow>input+.t+*{margin-left:35px}.wrow>.btn{margin-left:auto}
 }
 .focusbar.up{background:color-mix(in srgb,#ffd36b 20%,var(--card));border-color:color-mix(in srgb,#e0b84a 55%,var(--line))}
 .focusbar .grow{flex:1;min-width:0}.fb-buddy{width:34px;height:34px;flex:none}
@@ -609,11 +626,17 @@ body.quick #parkbtn{padding-inline:10px}
   /* kanban: one column at a time, picked by the switch */
   .kseg{display:flex;width:100%;margin-bottom:10px}.kseg button{flex:1 1 0;min-height:44px;padding:0 6px;white-space:nowrap}
   .kanban{grid-template-columns:minmax(0,1fr)}.kanban .col:not(.show){display:none}.kanban .col{min-height:0}
+  .kanban .col h3{display:none}  /* the switch above already names the column */
   /* plan rows: title on line 1, duration and ↑/↓ on line 2 */
   .row[data-pidx]{flex-wrap:wrap;row-gap:4px}
   .row[data-pidx] .t{flex:1 1 calc(100% - 100px);white-space:normal;overflow-wrap:anywhere}
   .row[data-pidx] select.est{margin-left:auto;min-height:44px;padding:0 8px;font-size:14px}
   .row[data-pidx] .ib{min-width:44px;min-height:44px}
+  /* tap a row to select it: duration and ↑/↓ show on that row only */
+  .row[data-pidx]:not(.sel):not(:focus-within)>:is(select.est,.ib){display:none}
+  .row[data-pidx] .estv{display:inline;margin-left:auto;font-size:12.5px;color:var(--mute);white-space:nowrap}
+  .row[data-pidx]:is(.sel,:focus-within) .estv{display:none}
+  .row[data-pidx]:not(.sel):not(:focus-within) .t{flex-basis:0}
   .toast{bottom:calc(88px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none;width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;display:flex;align-items:center;gap:4px}
   .focusbar .fb-b .btn{min-height:44px;padding-inline:16px}
   .toast:has(>button:not(.x)){padding:4px 4px 4px 16px}
@@ -625,6 +648,9 @@ body.quick #parkbtn{padding-inline:10px}
   body.loading #subnav{visibility:hidden}
   #subnav .sseg{display:flex;gap:2px;padding:2px 4px;border-radius:14px;background:var(--mint2);overflow-x:auto;scrollbar-width:none}
   #subnav .sseg::-webkit-scrollbar{display:none}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.tabs::-webkit-scrollbar{display:none}
+  .tabs .chip{flex:none;min-height:44px;padding:0 14px;white-space:nowrap}.tabs .chip.zero{display:none}
+  .tabs.ovf{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
   #subnav.ovf .sseg{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
   #subnav button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
   #subnav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
@@ -847,7 +873,7 @@ en: {
   someday_empty: "Someday list is empty (send tasks from a task's ⋯ menu)", tasks: "Tasks", none: "None", collected: "Collected items",
   until: "until {0}", show_again: "Show again", g_over: "Overdue", g_today: "Today", g_7: "Within 7 days", g_later: "After that",
   g_nodue: "No due date", no_tasks: "No tasks",
-  kseg_done: "Done",
+  kseg_done: "Done", leg_ev: "Events", leg_task: "Tasks", leg_late: "Overdue", leg_done: "Done",
   kanban_note: "Dragging a card changes its checkbox in TODO.md: [ ] to do · [/] in progress · [x] done",
   todo: "To do", doing: "In progress", done14: "Done (14 days)", shown_n: " (showing {0} by due date)", empty: "Empty",
   week: "Week", month: "Month", this_week: "This week", this_month: "This month",
@@ -1032,7 +1058,7 @@ ko: {
   someday_empty: "언젠가 목록이 비어 있음 (할 일의 ⋯ 메뉴에서 보냄)", tasks: "할 일", none: "없음", collected: "수집 항목",
   until: "{0}까지", show_again: "다시 보기", g_over: "지남", g_today: "오늘", g_7: "7일 안", g_later: "그 뒤",
   g_nodue: "마감 없음", no_tasks: "할 일이 없습니다",
-  kseg_done: "완료",
+  kseg_done: "완료", leg_ev: "일정", leg_task: "할 일", leg_late: "지남", leg_done: "완료",
   kanban_note: "카드를 끌어 옮기면 TODO.md의 체크박스가 바뀝니다: [ ] 할 일 · [/] 진행 중 · [x] 완료",
   todo: "할 일", doing: "진행 중", done14: "완료 (14일)", shown_n: " (마감순 {0}개 표시)", empty: "비어 있음",
   week: "주간", month: "월간", this_week: "이번 주", this_month: "이번 달",
@@ -1741,14 +1767,14 @@ const PAGES = {
     const rows = (planMore ? planDraft : planDraft.slice(0, lim)).map((c, k) => `<div class="row" data-pidx="${k}"><button class="pick" data-pon="${k}" aria-pressed="${!!c.on}" title="${tx(c.on ? "pick_on" : "pick_off")}">✓</button>
       <span class="score">${c.score ? Math.round(c.score) : ""}</span>
       <span class="t">${c.time ? `<span class="slot">${c.time}</span> ` : ""}${link(c.title, c.url)} <span class="m">${esc((c.why || []).join(" · "))}</span></span>
-      <select class="est" data-pest="${k}">${ests.map(m => `<option value="${m}" ${+c.est === m ? "selected" : ""}>${tx("min", m)}</option>`).join("")}</select>
+      <span class="estv">${tx("min", c.est)}</span><select class="est" data-pest="${k}" aria-label="${esc(c.title)}">${ests.map(m => `<option value="${m}" ${+c.est === m ? "selected" : ""}>${tx("min", m)}</option>`).join("")}</select>
       <button class="ib" data-pup="${k}" title="${tx("up")}">↑</button><button class="ib" data-pdn="${k}" title="${tx("down")}">↓</button></div>`);
     const n = planDraft.filter(c => c.on).length, mins = planDraft.filter(c => c.on).reduce((a, c) => a + +c.est, 0);
     return (V.plan.length ? sec(`${ico("i-spark")}${tx("cur_plan")} <span class="note">${tx("cur_plan_sub")}</span>`, listOf(planRows(V.plan), "")) : "") +
       sec(`${ico("i-flag")}${tx("make_plan")} <span class="note">${esc(tx("plan_sub", S.work_hours.join("–"), S.breaks.map(b => b.join("–")).join(", ")))}</span>`,
         listOf(rows, tx("no_cands")) +
         (planDraft.length > lim ? `<button class="btn ghost sm" style="margin-top:8px" data-pmore="1">${planMore ? tx("fewer_cands") : tx("more_cands", planDraft.length - lim)}</button>` : "") +
-        `<div class="planbar"><button class="btn primary" data-plansave="1">${tx("plan_confirm", n, hrs(mins))}</button>
+        `<div class="planbar pin"><button class="btn primary" data-plansave="1">${tx("plan_confirm", n, hrs(mins))}</button>
          <button class="btn ghost sm" data-plansave="0">${tx("save_no_time")}</button><button class="btn ghost sm" data-preset="1">${tx("recalc")}</button>
          <span class="note">${esc(tx("plan_target", `${dailyDir()}/${V.today}.md`))}${KEYS ? " · " + tx("plan_keys") : ""}</span></div>`);
   },
@@ -1781,7 +1807,8 @@ const PAGES = {
       body = groups.map(([name, f]) => { const ts = vis.filter(t => !t.someday && f(t)).sort((a, b) => (a.due || "").localeCompare(b.due || ""));
         return ts.length ? sec(`${name} <span class="note">${ts.length}</span>`, listOf(todoTree(ts), "")) : ""; }).join("") || listOf([], tx("no_tasks"));
     }
-    return `<div class="tabs">${tabs.map(([key, l]) => `<button class="chip ${todoTab === key ? "on" : ""}" data-ttab="${key}">${l}</button>`).join("")}</div>` + body;
+    const zero = l => / 0$/.test(l);  // phone hides empty filters, except the one in use
+    return `<div class="tabs">${tabs.map(([key, l]) => `<button class="chip ${todoTab === key ? "on" : zero(l) ? "zero" : ""}" data-ttab="${key}">${l}</button>`).join("")}</div>` + body;
   },
   kanban() {
     const vis = visibleTodos().filter(t => !t.someday);
@@ -1828,7 +1855,9 @@ const PAGES = {
         const h = hol(d);
         return `<div class="cell ${d.getMonth() !== first.getMonth() ? "out" : ""} ${dayCls(d)}" data-date="${iso(d)}"><div class="n"><span>${d.getDate()}</span>${h ? `<span class="hol">${esc(h)}</span>` : ""}</div>` +
           es.slice(0, 4).map(e => `<div class="ev ${e.cls}" title="${esc(e.text)}"${e.tid ? ` draggable="true" data-tid="${esc(e.tid)}"` : ""}>${link(e.text, e.url)}</div>`).join("") +
-          (es.length > 4 ? `<div class="note">+${es.length - 4}</div>` : "") + "</div>"; }).join("")}</div>`;
+          (es.length > 4 ? `<div class="note">+${es.length - 4}</div>` : "") + "</div>"; }).join("")}</div>
+      <div class="mleg">${[["", "leg_ev"], ["todo", "leg_task"], ...(on("jira") ? [["jira", ""]] : []), ["late", "leg_late"], ["done", "leg_done"]]
+        .map(([c, k]) => `<span><i class="sw ${c}"></i>${k ? tx(k) : "Jira"}</span>`).join("")}</div>`;
   },
   inbox() { return ibPage(); },
   focus() {
@@ -1900,12 +1929,12 @@ const PAGES = {
     const w = waitingAll(), age = ts => ts ? `<span class="tag ${oldTs(ts) ? "sun" : ""}">${esc(tx("w_for", durOf(ts)))}</span>` : "";
     if (!w.n) return sec(`${ico("i-wait")}${tx("nav_waiting")}`, `<div class="list"><div class="empty">${tx("w_empty")}<br><span class="note">${tx("w_none_t")}</span></div></div>`);
     return sec(`${ico("i-wait")}${tx("nav_waiting")} <span class="note">${tx("w_sub")}</span>`,
-      (w.tasks.length ? sec(tx("w_tasks"), listOf(w.tasks.map(t => `<div class="row" data-todo="${esc(t.id)}"><input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
+      (w.tasks.length ? sec(tx("w_tasks"), listOf(w.tasks.map(t => `<div class="row wrow" data-todo="${esc(t.id)}"><input type="checkbox" data-done="${esc(t.id)}" title="${tx("done_x")}">
         <span class="t">${esc(wl(t.title))}</span>${t.area ? `<span class="tag lav">${esc(t.area)}</span>` : ""}${ddTag(t.due)}
         <button class="btn sm ghost" data-unwait="${esc(t.id)}">${tx("w_back")}</button></div>`), "")) : "") +
-      (w.prs.length ? sec(tx("w_prs"), listOf(w.prs.map(i => `<div class="row" data-item="${esc(i.id)}"><span class="t">${link(`#${i.meta.number} ${i.title}`, i.url)}</span>
+      (w.prs.length ? sec(tx("w_prs"), listOf(w.prs.map(i => `<div class="row wrow" data-item="${esc(i.id)}"><span class="t">${link(`#${i.meta.number} ${i.title}`, i.url)}</span>
         <span class="m">${esc(tx("w_reviewers", i.meta.pending.join(", ")))}</span>${age(i.meta.created || i.when)}</div>`), "")) : "") +
-      (w.msgs.length ? sec(tx("w_msgs"), listOf(w.msgs.map(i => `<div class="row" data-item="${esc(i.id)}"><span class="t">${link(i.title, i.url)}</span>
+      (w.msgs.length ? sec(tx("w_msgs"), listOf(w.msgs.map(i => `<div class="row wrow" data-item="${esc(i.id)}"><span class="t">${link(i.title, i.url)}</span>
         <span class="m">${esc(i.meta.from || "")} · ${esc(SRC()[i.source] || i.source)}</span>${age(i.when)}
         <button class="btn sm ghost" data-dismiss="${esc(i.id)}">${tx("hide")}</button></div>`), "")) : ""));
   },
@@ -2059,7 +2088,8 @@ function render() {
   const bad = Object.entries(s.sources || {}).filter(([k, r]) => r && r.ok === false && V.sources[k] !== false).map(([k]) => SRC()[k] || k);
   const sw = $("#srcwarn"); sw.hidden = !bad.length || page === "settings" || QUICK;
   sw.innerHTML = bad.length ? `<span><b>${esc(bad.join(" · "))}</b> ${tx("src_warn")}</span><button data-gosrc="1">${tx("details")}</button>` : "";
-  if (!QUICK) { $("#view").innerHTML = PAGES[page](); const rows = selectable(); if (selIdx >= 0 && rows[selIdx]) markSel(rows[selIdx], false); }
+  if (!QUICK) { $("#view").innerHTML = PAGES[page](); const rows = selectable(); if (selIdx >= 0 && rows[selIdx]) markSel(rows[selIdx], false);
+    const tb = $("#view .tabs"); if (tb) tb.classList.toggle("ovf", tb.scrollWidth > tb.clientWidth + 1); }
   document.querySelectorAll("#view button[title]:not([aria-label]), #view input[title]:not([aria-label])").forEach(b => b.setAttribute("aria-label", b.title));
   if (page === "shutdown") sdSummary();
 }
@@ -2265,7 +2295,8 @@ $("#view").onclick = async e => {
   if (d.pon !== undefined) { planDraft[+d.pon].on = !planDraft[+d.pon].on; return render(); }
   if (d.pmore) { planMore = !planMore; return render(); }
   if (d.pup !== undefined || d.pdn !== undefined) { const k = +(d.pup ?? d.pdn), j = d.pup !== undefined ? k - 1 : k + 1;
-    if (j >= 0 && j < planDraft.length) [planDraft[k], planDraft[j]] = [planDraft[j], planDraft[k]]; return render(); }
+    if (j >= 0 && j < planDraft.length) { [planDraft[k], planDraft[j]] = [planDraft[j], planDraft[k]];
+      if (selRow() && selRow().dataset.pidx === String(k)) selIdx += j - k; } return render(); }
   if (d.preset) { planDraft = null; return render(); }
   if (d.plansave !== undefined) { const entries = planDraft.filter(c => c.on);
     try { const r = await api("/api/plan", {entries, timebox: d.plansave === "1"}); planDraft = null;
@@ -2364,6 +2395,8 @@ $("#drawer").addEventListener("keydown", e => {  // keep Tab inside the open pan
   if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
 });
 $("#view").addEventListener("click", e => {
+  const pr = e.target.closest(".row[data-pidx]");  // plan: tapping a row selects it and reveals its controls
+  if (pr && !e.target.closest("a,button,input,select")) { selIdx = selectable().indexOf(pr); return markSel(pr, false); }
   const row = e.target.closest(".row[data-item],.now[data-item],.row[data-todo],.now[data-todo],.ev[data-tid]");
   if (!row || e.target.closest("a,button,input,select")) return;
   if (row.dataset.item) openDrawer(row.dataset.item); else openTask(row.dataset.todo || row.dataset.tid);
