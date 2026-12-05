@@ -128,6 +128,8 @@ nav .grp .car{display:inline-block;transition:transform .15s;font-size:10px}
 nav .grp.folded .car{transform:rotate(-90deg)}
 nav .kids{margin-left:10px;border-left:1px solid var(--line);padding-left:4px}
 nav .kids button{padding:5px 9px}
+.tmore{margin-top:14px}.tmore>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--mute);font-weight:600;font-size:14px}
+.tmore>summary::-webkit-details-marker{display:none}.tmore>summary::before{content:"▸";font-size:11px;transition:transform .15s}.tmore[open]>summary::before{transform:rotate(90deg)}
 nav .grp b{margin-left:auto}
 .iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:16px}
 
@@ -691,6 +693,7 @@ body.quick #parkbtn{padding-inline:10px}
 /* projects page (lists): rows reuse .list/.row; colours only from the theme tokens */
 .lrow{width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .list>.lrow:first-child{border-top:0}
+.lrow .t{min-width:0}.lrow .t .lnext{display:block;margin-top:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lrow .lnone{color:var(--warn,#c2410c)}
 button.lrow:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .lcnt{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
 .ldot{flex:none;width:12px;height:12px;margin:0 5px;border-radius:50%;background:var(--c,var(--line))}
@@ -851,6 +854,9 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
 }
 @media(max-width:520px){.trow>.t{flex-basis:calc(100% - 72px)}}
 /* AI breakdown sheet */
+.captext{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;resize:vertical;min-height:120px;margin-top:10px}
+.bdstep.capt{grid-template-columns:auto 1fr}.capt .capmeta{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.capt .capmeta select,.capt .capmeta input[type=date]{max-width:48%;font-size:13px}
 .bdsheet{width:min(520px,94vw)}.bdsheet h2{font-size:18px;margin:2px 0 12px}
 .bdt{margin:0 44px 6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bdwait{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0 10px;text-align:center}
@@ -930,6 +936,7 @@ div.ib{opacity:1}  /* the inbox wrapper shares the icon-button class name; keep 
         <div class="addtop"><div class="preview" id="preview" aria-live="polite"></div>
           <button type="button" class="addhint" id="addhint" data-i18n="add_hint" data-i18n-title="help_add"></button>
           <button type="button" class="chip" id="a-proj" aria-haspopup="menu"></button>
+          <button type="button" class="chip" id="a-dump" data-i18n="cap_act"></button>
           <button type="button" class="chip" id="a-bd" data-i18n="bd_act" hidden></button>
           <button type="button" class="chip" id="moreopt" data-i18n="more_opts" aria-expanded="false"></button></div>
         <div class="addmore">
@@ -1117,6 +1124,11 @@ en: {
   f_start: "▶ Start", f_start_t: "Start a focus timer (f)", f_left: "{0} left", f_done: "Done", f_stop: "Stop", f_more: "+10 min",
   f_split: "Split", f_split_ph: "The next small step…", f_split_add: "Add step", f_up: "Time's up. How did it go?",
   f_logged: "{0} min of focus logged", f_split_ok: "First step added under the task", f_busy: "A focus timer is already running",
+  cap_act: "Brain dump", cap_ph: "Write it as it comes. Several things at once is fine", cap_go: "Sort it out", cap_loading: "Sorting it out…",
+  cap_sub: "Dopa splits it into tasks and picks the project and due date. You check before anything is added.",
+  cap_title: "Add these?", cap_local: "Split by lines and commas (no AI connected)", cap_local_err: "AI did not answer, so it split by lines and commas: {0}",
+  cap_add: "Add {0}", cap_back: "Edit note", cap_added: "Added {0}", cap_due: "Due", cap_keep: "Add this one",
+  today_more: "{0} more", l_next: "Next", l_no_next: "No next step: add one", nav_more: "More", g_more: "More",
   bd_act: "Break it down", bd_loading: "Breaking it down…", bd_wait: "Breaking it down on your PC…", bd_wait_sub: "Dopa has to be open on your PC",
   bd_wait_close: "You can close this. You'll get a note when it's ready.", bd_q: "A few questions first", bd_own: "Or type it",
   bd_skip: "Skip, just assume", bd_next: "Next", bd_steps: "Here's a split", bd_add: "Add {0}", bd_added: "Added {0} steps",
@@ -1326,6 +1338,11 @@ ko: {
   f_start: "▶ 시작", f_start_t: "집중 타이머 시작 (f)", f_left: "{0} 남음", f_done: "끝냈어요", f_stop: "그만", f_more: "+10분",
   f_split: "쪼개기", f_split_ph: "다음 작은 한 걸음…", f_split_add: "넣기", f_up: "시간 됐어요. 어땠어요?",
   f_logged: "집중 {0}분 기록했어요", f_split_ok: "첫 단계를 하위 할 일로 넣었어요", f_busy: "이미 집중 타이머가 돌고 있어요",
+  cap_act: "대충 적기", cap_ph: "생각나는 대로 적어요. 여러 개를 한꺼번에 적어도 돼요", cap_go: "정리하기", cap_loading: "정리하는 중…",
+  cap_sub: "할 일로 나누고 프로젝트·마감도 알아서 골라요. 넣기 전에 확인할 수 있어요.",
+  cap_title: "이렇게 넣을까요?", cap_local: "AI 연결이 없어서 줄·쉼표 기준으로 나눴어요", cap_local_err: "AI가 답하지 않아 줄·쉼표 기준으로 나눴어요: {0}",
+  cap_add: "{0}개 넣기", cap_back: "다시 적기", cap_added: "{0}개 넣었어요", cap_due: "마감", cap_keep: "이것 넣기",
+  today_more: "나머지 {0}개", l_next: "다음", l_no_next: "다음 할 일 없음 · 추가하기", nav_more: "더보기", g_more: "더보기",
   bd_act: "잘게 쪼개기", bd_loading: "쪼개는 중…", bd_wait: "PC에서 쪼개는 중…", bd_wait_sub: "PC의 Dopa가 켜져 있어야 해요",
   bd_wait_close: "닫아도 돼요. 결과가 오면 알려 드릴게요.", bd_q: "먼저 몇 가지만 물어볼게요", bd_own: "직접 적기",
   bd_skip: "건너뛰기", bd_next: "다음", bd_steps: "이렇게 쪼개 봤어요", bd_add: "{0}개 추가", bd_added: "단계 {0}개 추가했어요",
@@ -1526,14 +1543,14 @@ const dayCls = d => [iso(d) === V.today ? "today" : "", hol(d) ? "red" : LANG !=
   : d.getDay() === 0 ? "red" : d.getDay() === 6 ? "sat" : ""].join(" ");
 const NAV = [  // [key, label key, icon, shown?] or [group key, children]
   ["today", "nav_today", "i-sun"],
-  ["g_plan", [["plan", "nav_plan", "i-flag"], ["shutdown", "nav_shutdown", "i-moon"], ["review", "nav_review", "i-note"]]],
-  ["g_todo", [["todo", "nav_todo", "i-check"], ["lists", "nav_lists", "i-folder"], ["kanban", "nav_kanban", "i-week"]]],
+  ["g_todo", [["todo", "nav_todo", "i-check"], ["lists", "nav_lists", "i-folder"]]],
   ["cal", "nav_cal", "i-cal", null, "g_todo"],  // 5th field: shown with that group in the phone's sibling row
-  ["focus", "nav_focus", "i-run", null, "g_todo"],
   ["g_inbox", [["inbox", "nav_inbox", "i-mail", () => has("gmail") || has("slack")], ["waiting", "nav_waiting", "i-wait"], ["pr", "PR", "i-pr", () => on("github")],
              ["jira", "Jira", "i-ticket", () => on("jira")], ["sugg", "nav_sugg", "i-spark"]]],
-  ["g_work", [["running", "nav_running", "i-run", () => on("running")], ["projects", "nav_projects", "i-folder", () => on("projects")]]],
-  ["stats", "nav_stats", "i-chart"],
+  // used less often: folded in the drawer until opened (or one of them is the current page)
+  ["g_more", [["plan", "nav_plan", "i-flag"], ["shutdown", "nav_shutdown", "i-moon"], ["review", "nav_review", "i-note"], ["kanban", "nav_kanban", "i-week"],
+             ["focus", "nav_focus", "i-run"], ["running", "nav_running", "i-run", () => on("running")], ["projects", "nav_projects", "i-folder", () => on("projects")],
+             ["stats", "nav_stats", "i-chart"]]],
   ["settings", "nav_settings", "i-key"],
 ];
 // a source counts when it is on, or (the phone, whose sources are off) when the desktop's sync brought its rows
@@ -1548,7 +1565,7 @@ function counts() {
           review: V.review_due ? "!" : ""};
 }
 const overdueN = () => visibleTodos().filter(t => t.due && d0(t.due) < today()).length;
-const UI = {theme: "", cal: "week", folded: []};
+const UI = {theme: "", cal: "week", folded: [], tmore: false, navmore: false};
 function renderNav() {
   const c = counts();
   const od = overdueN();
@@ -1558,6 +1575,9 @@ function renderNav() {
     if (!Array.isArray(n[1])) return (!n[3] || n[3]()) ? leaf(n) : "";
     const kids = n[1].filter(k => !k[3] || k[3]());
     if (!kids.length) return "";
+    if (n[0] === "g_more") { const open = UI.navmore || kids.some(k => k[0] === page);
+      return `<button class="grp${open ? "" : " folded"}" data-navmore="1" aria-expanded="${!!open}"><span class="car" aria-hidden="true">▾</span>${tx("g_more")}</button>` +
+        (open ? `<div class="kids" role="group" aria-label="${esc(tx("g_more"))}">${kids.map(k => leaf(k, true)).join("")}</div>` : ""); }
     // group names are quiet section labels, not buttons: every clickable entry carries an icon
     return `<div class="grp" role="presentation">${tx(n[0])}</div><div class="kids" role="group" aria-label="${esc(tx(n[0]))}">${kids.map(k => leaf(k, true)).join("")}</div>`;
   }).join("");
@@ -1979,16 +1999,20 @@ const PAGES = {
       (hol(t0) ? `<span class="hol">${esc(hol(t0))}</span>` : "") + `<span class="sum">${sum.map(([, l, p]) => `<button data-go="${p}">${esc(l)}</button>`).join("<i></i>")}</span></div>`;
     // phone, not connected yet: it already works on its own (tasks stay on the phone until connected)
     const connect = V.mobile && !V.mobile.ready ? `<div class="banner"><span class="grow"><b>${tx("m_setup_card")}</b><br><span class="note">${tx("m_setup_card_sub")}</span></span><button class="btn primary sm" data-go="settings">${tx("m_connect")}</button></div>` : "";
-    return connect + hero + (top.length && !timing ? nowCard(top[0]) : "") + banner + `<div class="grid2"><div>` +
-      (V.plan.length ? sec(`${tx("todays_plan")} <span class="note">${V.plan.filter(e => e.done).length}/${V.plan.length}</span>`, listOf(planRows(V.plan), "")) : "") +
-      (top.length > 1 ? sec(`${tx("then")} <span class="note">${tx("do_now_sub", top.length)}</span>`, listOf(top.slice(1).map(topRow), "")) : top.length ? "" : sec(tx("do_now"), listOf([], tx("nothing_urgent")))) +
+    // the first screen is the next 1–3 things; everything else waits behind one fold
+    const next = top.slice(1, 3), rest = top.slice(3);
+    const more = (V.plan.length ? sec(`${tx("todays_plan")} <span class="note">${V.plan.filter(e => e.done).length}/${V.plan.length}</span>`, listOf(planRows(V.plan), "")) : "") +
+      (rest.length ? sec(tx("do_now"), listOf(rest.map(topRow), "")) : "") +
       (dueRest.length ? sec(tx("due_soon"), listOf(todoTree(dueRest), "")) : "") +
-      `</div><div>` +
-      (on("calendar") ? sec(tx("today_events"), `<div class="tl">${ev.map(e => {
+      ((on("gmail") || on("slack")) && replies.length ? sec(tx("replies5"), listOf(replies.map(i => itemRow(i, {dismiss: true})), "")) : "");
+    const nMore = (V.plan.length ? 1 : 0) + rest.length + dueRest.length + replies.length;
+    const fold = more ? `<details class="tmore"${UI.tmore ? " open" : ""}><summary>${tx("today_more", nMore)}</summary>${V.review_due ? "" : banner}${more}</details>` : "";
+    return connect + hero + (top.length && !timing ? nowCard(top[0]) : "") + (V.review_due ? banner : "") +
+      (next.length ? sec(tx("then"), listOf(next.map(topRow), "")) : top.length ? "" : sec(tx("do_now"), listOf([], tx("nothing_urgent")))) +
+      (on("calendar") && ev.length ? sec(tx("today_events"), `<div class="tl">${ev.map(e => {
         const nowOn = !e.all_day && new Date(e.start) <= new Date() && new Date() < new Date(e.end);
-        return `<div class="te ${e.status === "done" ? "past" : ""} ${nowOn ? "on" : ""}"><span class="tm">${e.all_day ? tx("all_day") : hm(e.start) + "–" + hm(e.end)}</span><span class="dot"></span><span class="t">${link(e.title, e.url)}${nowOn ? ` <span class="tag sun">${tx("now_on")}</span>` : ""}</span></div>`; }).join("") || `<div class="empty">${tx("no_events")}</div>`}</div>`) : "") +
-      ((on("gmail") || on("slack")) ? sec(tx("replies5"), listOf(replies.map(i => itemRow(i, {dismiss: true})), tx("no_replies"))) : "") +
-      `</div></div>`;
+        return `<div class="te ${e.status === "done" ? "past" : ""} ${nowOn ? "on" : ""}"><span class="tm">${e.all_day ? tx("all_day") : hm(e.start) + "–" + hm(e.end)}</span><span class="dot"></span><span class="t">${link(e.title, e.url)}${nowOn ? ` <span class="tag sun">${tx("now_on")}</span>` : ""}</span></div>`; }).join("")}</div>`) : "") +
+      fold;
   },
   plan() {
     const S = V.settings;
@@ -2222,10 +2246,17 @@ function SMART() {
 const lDoneRow = t => `<div class="row done ldone"><span class="lchk" aria-hidden="true">✓</span><span class="t">${esc(wl(t.title))}</span><span class="m">${t.done_at ? md(t.done_at) : ""}</span></div>`;
 const lHead = (title, sub, more) => `<div class="lhead"><button class="ib lback" data-lsel="" aria-label="${esc(tx("l_back"))}" title="${esc(tx("l_back"))}">‹</button><h1 class="ltitle">${title}</h1>${more || ""}</div>${sub ? `<div class="lsub note">${sub}</div>` : ""}`;
 const lInput = (attr, ph, val = "") => `<input class="lin" ${attr} value="${esc(val)}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" enterkeyhint="done" autocomplete="off">`;
+// a project's next step: in progress first, then the nearest due date, then file order
+function lNext(p) {
+  const ts = visibleTodos().filter(t => t.area === p.name && !t.parent && !t.someday);
+  return ts.find(t => t.status === "doing") || ts.filter(t => t.due).sort((a, b) => a.due.localeCompare(b.due))[0] || ts[0] || null;
+}
 function listsHome() {
   const rows = SMART().map(([k, l, ic, ts]) => `<button class="row lrow" data-lsel="s:${k}">${ico(ic)}<span class="t">${tx(l)}</span><span class="lcnt">${ts.length || ""}</span></button>`);
   const ps = V.projects || [], live = ps.filter(p => !p.archived), arch = ps.filter(p => p.archived);
-  const prow = p => `<button class="row lrow" data-lsel="p:${esc(p.name)}">${lMark(p)}<span class="t">${esc(p.name)}</span>${lBar(p.done, p.open + p.done)}<span class="lcnt">${p.open || ""}</span></button>`;
+  const prow = p => { const n = p.archived ? null : lNext(p);
+    const sub = p.archived ? "" : n ? `<span class="lnext note">${tx("l_next")} · ${esc(wl(n.title))}</span>` : `<span class="lnext note lnone">${tx("l_no_next")}</span>`;
+    return `<button class="row lrow" data-lsel="p:${esc(p.name)}">${lMark(p)}<span class="t">${esc(p.name)}${sub}</span>${lBar(p.done, p.open + p.done)}<span class="lcnt">${p.open || ""}</span></button>`; };
   const add = lNew ? `<div class="row lrow"><span class="lplus" aria-hidden="true">+</span>${lInput(`data-lnewin="1"`, tx("l_new_ph"))}</div>`
     : `<button class="row lrow ladd" data-lnew="1"><span class="lplus" aria-hidden="true">+</span><span class="t">${tx("l_new")}</span></button>`;
   return `<div class="lists"><section>` + listOf(rows, "") + `</section>` + sec(tx("nav_lists"), listOf([...live.map(prow), add], "")) +
@@ -2562,6 +2593,8 @@ $("#addhint").addEventListener("mousedown", e => e.preventDefault());
 $("#addhint").onclick = showHelp;
 $("#moreopt").onclick = () => { const on = document.body.classList.toggle("addopts"); $("#moreopt").setAttribute("aria-expanded", on); };
 $("#a-text").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(preview, 200); $("#a-bd").hidden = QUICK || !$("#a-text").value.trim(); };
+$("#a-dump").addEventListener("mousedown", e => e.preventDefault());
+$("#a-dump").onclick = () => { const v = $("#a-text").value; $("#a-text").blur(); capOpen(v); };
 let bdNext = false;  // the add sheet's 잘게 쪼개기: add the task first, then break it down
 $("#a-bd").addEventListener("mousedown", e => e.preventDefault());
 $("#a-bd").onclick = () => { if (!$("#a-text").value.trim()) return $("#a-text").focus(); bdNext = true; $("#add").requestSubmit(); };
@@ -2602,9 +2635,11 @@ document.addEventListener("visibilitychange", () => {
 $("#modes").onclick = async e => { const m = e.target.dataset.m; if (!m || m === V.mode) return;
   await api("/api/mode", {mode: m, default: true}); page = "today"; hist.length = 0; planDraft = null; refresh(true); toast(tx(m === "home" ? "home_toast" : "work_toast")); };
 $("#nav").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.navmore) { saveUI({navmore: !(UI.navmore || b.getAttribute("aria-expanded") === "true")}); return renderNav(); }
   document.body.classList.remove("navopen");
   page = b.dataset.p; selIdx = -1; if (page === "settings") SET = null;
   if (QUERY) { QUERY = ""; $("#q").value = ""; } saveUI({page}); render(); };
+document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("tmore")) saveUI({tmore: e.target.open}); }, true);
 const narrow = () => matchMedia("(max-width:860px)").matches;
 // narrow screens: the logo opens the page list (a drawer); wide ones show it already, so the logo opens Settings
 $("#brand").onclick = $("#brand").onkeydown = e => { if (e.type === "keydown" && e.key !== "Enter") return;
@@ -2868,6 +2903,65 @@ function aiWatch() {  // phone: a PC answered a job since the last look
     if (BD && BD.job === j.id && BD.view === "wait") { BD.history = j.answers || BD.history; bdResult(j.status === "error" ? {ok: false, ...(j.result || {})} : j.result); bdDraw(); }
     else toast(tx("bd_ready", wl(j.title)), [tx("bd_see"), () => bdOpen(j.task_id)]);
   }
+}
+// ---- 대충 적기: a rough note -> tasks, reviewed before they are added ----
+let CAP = null;
+function capOpen(text) { CAP = {view: "write", text: text || "", tasks: []}; capDraw(); }
+function capClose() { CAP = null; capDraw(); }
+const capN = () => CAP.tasks.filter(t => t.keep && t.title.trim()).length;
+function capDraw() {
+  let h = $("#cap");
+  if (!CAP) { if (h) h.remove(); return; }
+  if (!h) { h = document.createElement("div"); h.className = "help"; h.id = "cap"; h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true"); h.tabIndex = -1;
+    h.onclick = capClick; h.oninput = capInput; h.onchange = capInput; document.body.appendChild(h); }
+  h.setAttribute("aria-label", tx("cap_act"));
+  const C = CAP, x = `<button class="ib" style="float:right" data-capx="1" aria-label="${tx("close")}" title="${tx("close")}">✕</button>`;
+  let body;
+  if (C.view === "write") body = `<h2>${tx("cap_act")}</h2><p class="note">${tx("cap_sub")}</p>
+    <textarea class="captext" data-captext="1" rows="5" placeholder="${esc(tx("cap_ph"))}" aria-label="${esc(tx("cap_act"))}">${esc(C.text)}</textarea>
+    <div class="btns"><button class="btn primary" data-capgo="1" ${C.text.trim() ? "" : "disabled"}>${tx("cap_go")}</button></div>`;
+  else if (C.view === "loading") body = `<div class="bdwait" aria-live="polite"><img src="/icon.svg" alt="" class="bdbuddy"><b>${tx("cap_loading")}</b></div>`;
+  else { const areas = V.areas || [];
+    const note = C.by ? C.note : C.error ? tx("cap_local_err", C.error) : tx("cap_local");
+    body = `<h2>${tx("cap_title")}</h2>${note ? `<p class="note bdby">${esc(note)}</p>` : ""}<div class="bdsteps capl">` + C.tasks.map((t, i) =>
+      `<div class="bdstep capt${t.keep ? "" : " off"}"><input type="checkbox" data-capkeep="${i}" ${t.keep ? "checked" : ""} aria-label="${esc(tx("cap_keep"))}">` +
+      `<input class="bdtitle" data-captitle="${i}" value="${esc(t.title)}" aria-label="${esc(t.title)}">` +
+      `<span class="capmeta"><select class="chip" data-caparea="${i}" aria-label="${esc(tx("nav_lists"))}"><option value="">${esc(tx("l_inbox"))}</option>` +
+        areas.map(a => `<option value="${esc(a)}" ${a === t.area ? "selected" : ""}>${esc(a)}</option>`).join("") + `</select>` +
+      `<input type="date" class="chip" data-capdue="${i}" value="${esc(t.due || "")}" aria-label="${esc(tx("cap_due"))}">` +
+      (t.time ? `<span class="tag sky">🕒 ${esc(t.time)}</span>` : "") + (t.priority === "high" ? `<span class="tag">${tx("p_high")}</span>` : "") + `</span></div>`).join("") +
+      `</div><div class="btns"><button class="btn" data-capback="1">${tx("cap_back")}</button><button class="btn primary" data-capadd="1" ${capN() ? "" : "disabled"}>${tx("cap_add", capN())}</button></div>`; }
+  const wasIn = h.contains(document.activeElement);
+  h.innerHTML = `<div class="helpbox bdsheet capsheet">${x}${body}</div>`;
+  if (!wasIn) (h.querySelector(".captext,.btn.primary") || h.querySelector("[data-capx]")).focus({preventScroll: true});
+}
+function capInput(e) {
+  const d = e.target.dataset, C = CAP; if (!C) return;
+  if (d.captext) { C.text = e.target.value; const b = $("#cap [data-capgo]"); if (b) b.disabled = !C.text.trim(); return; }
+  const i = +(d.captitle ?? d.capkeep ?? d.caparea ?? d.capdue); if (Number.isNaN(i) || !C.tasks[i]) return;
+  if (d.captitle !== undefined) C.tasks[i].title = e.target.value;
+  if (d.caparea !== undefined) C.tasks[i].area = e.target.value || null;
+  if (d.capdue !== undefined) C.tasks[i].due = e.target.value || null;
+  if (d.capkeep !== undefined && e.type === "change") { C.tasks[i].keep = e.target.checked; return capDraw(); }
+  const b = $("#cap [data-capadd]"); if (b) { b.textContent = tx("cap_add", capN()); b.disabled = !capN(); }
+}
+async function capClick(e) {
+  const h = $("#cap"); if (e.target === h) return capClose();
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset, me = CAP;
+  if (d.capx) return capClose();
+  if (d.capback) { CAP.view = "write"; return capDraw(); }
+  if (d.capgo) { CAP.view = "loading"; capDraw();
+    try { const r = await api("/api/capture", {text: me.text}); if (CAP !== me) return;
+      Object.assign(CAP, {view: "list", by: r.by, note: r.note || "", error: r.error || "", tasks: (r.tasks || []).map(t => ({...t, keep: true}))}); }
+    catch (err) { if (CAP !== me) return; CAP.view = "write"; toastErr(err.message); }
+    return capDraw(); }
+  if (d.capadd) { const tasks = CAP.tasks.filter(t => t.keep && t.title.trim()).map(({keep, ...t}) => ({...t, title: t.title.trim()}));
+    b.disabled = true;
+    try { const r = await api("/api/todo/addmany", {tasks}); capClose(); $("#a-text").value = ""; $("#preview").innerHTML = "";
+      toast(tx("cap_added", r.n), [tx("undo"), doUndo]); }
+    catch (err) { b.disabled = false; toastErr(err.message); }
+    return refresh(true); }
 }
 // ---- detail drawer (5, 6) ----
 const SRC = () => tx("src");

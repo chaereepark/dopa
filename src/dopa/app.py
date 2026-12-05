@@ -10,6 +10,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -20,7 +21,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, breakdown, config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
+from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, review, store, sync, todo, util
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -436,6 +437,36 @@ class App:
         self._rewrite(cfg)
         return {"ok": True, "n": len(steps)}
 
+    def capture(self, b: dict) -> dict:
+        """A rough note -> tasks to review (nothing is written). The phone's claude goes through a PC, too slow
+        for this: split locally there."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        use = breakdown.provider(cfg)
+        if self.pusher and use == "claude":
+            use = None
+        return {"ok": True, **capture.run(cfg, str(b.get("text") or ""), sync.todo_areas(paths["todo"]), use)}
+
+    def todo_addmany(self, b: dict) -> dict:
+        """The reviewed tasks from a capture, all at once; one undo."""
+        cfg = self.cfg()
+        paths = self._need_vault(cfg)
+        areas = sync.todo_areas(paths["todo"])
+        ts = [t for t in b.get("tasks") or [] if isinstance(t, dict) and str(t.get("title") or "").strip()][:capture.MAX_TASKS]
+        if not ts:
+            raise ValueError(_t("empty_task"))
+        with store.edit_lock():
+            for t in ts:
+                due = todo.parse_due(t["due"]) if t.get("due") else None
+                tm = t.get("time") if isinstance(t.get("time"), str) and re.fullmatch(r"\d{2}:\d{2}", t["time"]) else None
+                est = t.get("est")
+                todo.add(paths["todo"], str(t["title"])[:200], due, t.get("area") if t.get("area") in areas else None,
+                         priority=t.get("priority") if t.get("priority") in ("high", "mid", "low") else None,
+                         inbox=cfg["todo_inbox_heading"], tag=cfg.get("todo_tag"), time=tm,
+                         est=est if isinstance(est, int) and not isinstance(est, bool) and 0 < est <= 600 else None)
+        self._rewrite(cfg)
+        return {"ok": True, "n": len(ts)}
+
     # ---- AI breakdown: the claude CLI on this PC, or (phone) a job a PC answers ----
     def _task_for_ai(self, cfg, tid: str) -> dict:
         paths = self._need_vault(cfg)
@@ -468,7 +499,6 @@ class App:
 
     def ai_clipkey(self, q: dict | None = None) -> dict:
         """Desktop: a Gemini key the user just copied on the key page. Returns only text shaped like a key."""
-        import re  # noqa: PLC0415
         import subprocess  # noqa: PLC0415
         cmds = ([["powershell", "-NoProfile", "-Command", "Get-Clipboard"]] if os.name == "nt" else
                 [["pbpaste"]] if sys.platform == "darwin" else
@@ -712,7 +742,7 @@ class App:
         """Window preferences (theme, calendar view, folded nav groups), kept on this PC."""
         with self.ui_lock:  # handler threads run in parallel
             cur = util.read_json(self._ui_path(), {})
-            cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local")})
+            cur.update({k: v for k, v in b.items() if k in ("theme", "accent", "pomo", "cal", "folded", "page", "tfold", "auto_local", "tmore", "navmore")})
             util.write_json(self._ui_path(), cur)
         return {"ok": True, "ui": cur}
 
@@ -849,15 +879,16 @@ def handler(app: App):
               "/api/mobile/logout": app.mobile_logout, "/api/lists/project": app.project_op,
               "/api/lists/section": app.section_op, "/api/todo/move": app.todo_move,
               "/api/todo/children": app.todo_children, "/api/ai/breakdown": app.ai_breakdown, "/api/ai/done": app.ai_done,
-              "/api/ai/connect": app.ai_connect}
+              "/api/ai/connect": app.ai_connect, "/api/capture": app.capture,
+              "/api/todo/addmany": app.todo_addmany}
     # phone: these change the vault, so a push follows a few seconds later
-    no_push = {"/api/sync", "/api/nonce", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
+    no_push = {"/api/sync", "/api/nonce", "/api/capture", "/api/due", "/api/quick", "/api/ui", "/api/mode", "/api/mobile/setup",
                "/api/focus/end", "/api/mobile/login", "/api/mobile/repos", "/api/mobile/logout"}
     undoable = {"/api/todo/add": "u_add", "/api/todo/done": "u_done", "/api/todo/update": "u_edit", "/api/item": "u_hide",
                 "/api/item/snooze": "u_snooze", "/api/suggestion": "u_sugg", "/api/item/todo": "u_totodo",
                 "/api/shutdown": "u_moves", "/api/plan": "u_plan", "/api/review": "u_review", "/api/todo/child": "u_child",
                 "/api/lists/project": "u_proj", "/api/lists/section": "u_proj", "/api/todo/move": "u_move",
-                "/api/todo/children": "u_steps"}
+                "/api/todo/children": "u_steps", "/api/todo/addmany": "u_add"}
     gets = {"/api/view": app.view, "/api/shutdown": app.shutdown_view, "/api/review": app.review_view,
             "/api/stats": app.stats_view, "/api/ping": lambda q: {"ok": True, "mode": app.mode},
             "/api/settings": app.settings_view, "/api/ai": app.ai_status, "/api/ai/clipkey": app.ai_clipkey}
