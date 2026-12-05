@@ -21,7 +21,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import __version__, breakdown, capture, config, holidays, merge, mobile, notify, obsidian, planner, prefs, projchat, review, store, sync, todo, util, wiki, xp
+from . import __version__, breakdown, capture, config, gitinfo, holidays, merge, mobile, notify, obsidian, planner, prefs, projchat, review, store, sync, todo, util, wiki, xp
 from .i18n import t as _t
 
 WEB = Path(__file__).with_name("web")
@@ -908,6 +908,7 @@ class App:
         cd = Path(home["claude_config_dir"]) if home.get("claude_config_dir") else None
         return {"ok": True, "ai": breakdown.status(self.cfg(), store.load(cfg=self.cfg())),
                 "autostart": autostart.enabled(), "hotkey": self.cfg()["hotkey"], "lang": self.lang,
+                "git": gitinfo.info(self.cfg().get("vault")),
                 "lang_saved": config.lang(config.load_raw()),
                 "home": {"ready": bool(hv and Path(hv).is_dir() and hv != work.get("vault")), "vault": hv,
                          "claude_dir": str(cd) if cd else None,

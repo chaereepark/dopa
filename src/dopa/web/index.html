@@ -41,6 +41,7 @@ main{overflow:auto;padding:16px 20px 40px}
 .tabrow{display:flex;gap:8px;align-items:flex-start}.tabrow .tabs{flex:1;min-width:0}.bulkbtn{flex:none}
 .bulkbar{position:sticky;bottom:12px;z-index:25;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--ink);box-shadow:0 6px 20px rgb(0 0 0/.14)}
 .skip{position:fixed;left:8px;top:-60px;z-index:99;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}.skip:focus{top:8px}#view:focus{outline:0}
+.set .kv{margin-top:3px;font-size:13px}.set .kv .note{display:inline-block;min-width:140px}.mono{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all}
 .stepn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--sun);color:var(--ink);font-size:12px;font-weight:700;vertical-align:1px}
 .row .m .ico,.row .t>.ico{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 .tag .ico,.chip .ico{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
@@ -1227,7 +1228,9 @@ en: {
   goal_wrap: "{1} XP to go to Lv {0} · tonight's wrap-up gets you there", goal_tasks: "{1} XP to go to Lv {0} · {2} more done + wrap-up", goal_far: "{1} XP to go to Lv {0} · each wrap-up +10–40",
   sd_sum_pr: "first tomorrow: {0}", xp_work: "done +{0}", xp_streak_b: "streak +{0}", do_later: "More, by urgency", plan_in: "✓ In", plan_add: "+ Add",
   nav_pin_show: "Always shown (you set this)", nav_pin_hide: "Always hidden (you set this)", nav_to_auto: "Back to auto",
-  day_closed_note: "Written to {0}", bulk_sel: "Select", bulk_n: "{0} selected", bulk_tmr: "Tomorrow", bulk_some: "Someday", bulk_pick: "Select {0}", bulk_done: "Changed {0}", help_row: "How to use Dopa", help_row_sub: "Typing shortcuts when adding, and how urgency is scored", skip: "Skip to content",
+  day_closed_note: "Written to {0}", g_sec: "Notes and sync", g_vault: "Vault folder", g_none: "not set: dopa setup --vault <folder>",
+  g_repo: "Synced with", g_noremote: "no remote (this PC only)", g_branch: "Branch", g_author: "Commits as", g_last: "Last commit",
+  g_nogit: "Not a git folder: other devices only see it if you sync the folder another way", g_gh: "GitHub login (gh)", g_ghno: "not logged in: gh auth login", g_other: "Not the repository owner ({0}). Fine for an organisation's repository or one shared with you", bulk_sel: "Select", bulk_n: "{0} selected", bulk_tmr: "Tomorrow", bulk_some: "Someday", bulk_pick: "Select {0}", bulk_done: "Changed {0}", help_row: "How to use Dopa", help_row_sub: "Typing shortcuts when adding, and how urgency is scored", skip: "Skip to content",
   e_net: "Can't reach the network. It will retry when you're back online", e_auth: "The GitHub sign-in expired. Sign in again in Settings",
   e_rate: "GitHub is limiting requests for a while. Try again in a few minutes", e_timeout: "That took too long. Try again",
   e_conflict: "It changed on another device at the same time. Sync and try again", e_disk: "The disk is full. Free some space and try again", sd_banner: "The workday is nearly over. Wrap up in two minutes", undo_u: "u to undo", sd_redo: "Edit and write again", sd_moved: "{0} moved", sdq_day: "Today was: {0}",
@@ -1457,7 +1460,9 @@ ko: {
   goal_wrap: "Lv {0}까지 {1} XP 남음 · 오늘 마무리만 하면 돼요", goal_tasks: "Lv {0}까지 {1} XP 남음 · 할 일 {2}개 + 마무리면 돼요", goal_far: "Lv {0}까지 {1} XP 남음 · 마무리마다 +10~40",
   sd_sum_pr: "내일 첫 일: {0}", xp_work: "끝낸 일 +{0}", xp_streak_b: "연속 +{0}", do_later: "그 밖에, 급한 순", plan_in: "✓ 넣음", plan_add: "+ 넣기",
   nav_pin_show: "항상 보이기로 정함", nav_pin_hide: "항상 숨기기로 정함", nav_to_auto: "자동으로",
-  day_closed_note: "{0}에 기록했어요", bulk_sel: "여러 개 선택", bulk_n: "{0}개 선택", bulk_tmr: "내일로", bulk_some: "언젠가", bulk_pick: "{0} 선택", bulk_done: "{0}개 바꿨어요", help_row: "사용법", help_row_sub: "추가할 때 쓰는 줄임말, 긴급도 계산 방식", skip: "본문으로",
+  day_closed_note: "{0}에 기록했어요", g_sec: "노트와 동기화", g_vault: "노트 폴더(vault)", g_none: "설정 안 됨: dopa setup --vault <폴더>",
+  g_repo: "연동 저장소", g_noremote: "원격 저장소 없음 (이 PC에만 있음)", g_branch: "브랜치", g_author: "커밋 이름", g_last: "마지막 커밋",
+  g_nogit: "git 폴더가 아니에요: 다른 기기와 맞추려면 이 폴더를 따로 동기화해야 해요", g_gh: "GitHub 로그인 (gh)", g_ghno: "로그인 안 됨: gh auth login", g_other: "저장소 주인({0})과 다른 계정이에요. 조직 저장소나 공유받은 저장소면 괜찮아요", bulk_sel: "여러 개 선택", bulk_n: "{0}개 선택", bulk_tmr: "내일로", bulk_some: "언젠가", bulk_pick: "{0} 선택", bulk_done: "{0}개 바꿨어요", help_row: "사용법", help_row_sub: "추가할 때 쓰는 줄임말, 긴급도 계산 방식", skip: "본문으로",
   e_net: "네트워크에 연결할 수 없어요. 다시 연결되면 자동으로 다시 시도해요", e_auth: "GitHub 로그인이 만료됐어요. 설정에서 다시 로그인해 주세요",
   e_rate: "GitHub 요청 한도에 걸렸어요. 몇 분 뒤 다시 해 주세요", e_timeout: "응답이 너무 늦어요. 다시 해 주세요",
   e_conflict: "다른 기기에서 동시에 바뀌었어요. 동기화한 뒤 다시 해 주세요", e_disk: "디스크가 가득 찼어요. 공간을 비우고 다시 해 주세요", sd_banner: "곧 퇴근 시간이에요. 2분이면 하루를 마무리할 수 있어요", undo_u: "u로 되돌리기", sd_redo: "고쳐서 다시 쓰기", sd_moved: "{0}개 옮김", sdq_day: "오늘은 {0}",
@@ -2229,7 +2234,13 @@ const PAGES = {
     const helpRow = `<button class="row ms-nav" data-help="1"><span class="t"><b>${tx("help_row")}</b><span class="note">${tx("help_row_sub")}</span></span><i class="ms-ext">›</i></button>`;
     const navS = `<div id="navset">` + msGroup(tx("nav_sec"), `<div class="list">${navRow}${helpRow}</div>`) + `</div>`;
     if (V.mobile) return `<div class="set ms">` + mobileSec() + msGroup(tx("ai_sec"), `<div class="list" id="ai">${aiRows().join("")}</div>`) + navS + msPrefs(saved) + `</div>`;
-    return `<div class="set">` + sec(ico("i-key") + tx("this_pc"), listOf([
+    const G = SET.git || {}, gv = (k, v) => v ? `<div class="kv"><span class="note">${tx(k)}</span> <b>${esc(v)}</b></div>` : "";
+    const gitRows = [`<div class="row"><span class="t"><b>${tx("g_vault")}</b><br><span class="note mono">${esc(G.vault || tx("g_none"))}</span>` +
+      (G.git ? gv("g_repo", G.repo || G.remote || tx("g_noremote")) + gv("g_branch", G.branch) +
+        gv("g_author", [G.name, G.email && `<${G.email}>`].filter(Boolean).join(" ")) + gv("g_last", G.last && ago(G.last))
+        : `<div class="note">${tx("g_nogit")}</div>`) + gv("g_gh", G.gh || tx("g_ghno")) +
+      (G.repo && G.gh && G.repo.split("/")[0].toLowerCase() !== G.gh.toLowerCase() ? `<div class="note">${esc(tx("g_other", G.repo.split("/")[0]))}</div>` : "") + `</span></div>`];
+    return `<div class="set">` + sec(ico("i-folder") + tx("g_sec"), listOf(gitRows, "")) + sec(ico("i-key") + tx("this_pc"), listOf([
       `<div class="row"><span class="t"><b>${tx("language")}</b><br><span class="note">${tx("language_sub")}${saved !== LANG ? ` · <b>${esc(I18N[saved].restart)}</b>` : ""}</span></span>
         <select class="est" data-setlang="1">${[["en", "English"], ["ko", "한국어"]].map(([k, l]) => `<option value="${k}" ${saved === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`,
       tog("autostart", SET.autostart, tx("autostart"), tx("autostart_sub")),
