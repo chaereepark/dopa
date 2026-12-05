@@ -5,6 +5,8 @@ Dopa has no version numbers yet: every push to `main` replaces the rolling
 
 ## Unreleased
 
+- Phone: the running timer is a honey card with large time and a filled 끝냈어요; inbox rows show 처리함 + 내일로 with the rest under ⋯; "to task" icon is a plus-list and Today rows show their source icon; one word for snoozing (미루기 / 미룬 것) and the toast says where it went; menus and plain toasts close on page change.
+
 - Header logo: the buddy (no antenna) holding up a checklist note, larger on the phone (52 px).
 
 - Settings: colour choice next to the theme: honey yellow + charcoal (default), green + charcoal, mono; the focus-timer choices are now kept between launches.

@@ -374,7 +374,7 @@ nav b.hot{background:var(--alert);color:var(--on-alert)}
 .row input.sw::after,input.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--card);transition:transform .15s}
 .row input.sw:checked,input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:translateX(14px)}
 .row .hidebtn{flex:none}
-.cbsp{flex:none;width:18px;margin:0 3px 0 4px}
+.cbsp{flex:none;width:18px;margin:0 3px 0 4px}.cbsp .ico{display:block;width:20px;height:20px;margin-left:-1px}
 .row .t.note{white-space:normal}
 /* add bar: options open as a panel over the page, the bar itself never changes height */
 .addwrap{position:relative;z-index:15;margin-bottom:10px}
@@ -500,8 +500,8 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 .pomo .pctl{flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pomo .pctl input{width:100%}
 @media(max-width:520px){.pomo{justify-content:center}.pomo .pctl{align-items:stretch}}
 /* focus timer, cheers, praise, reflection, parked thoughts */
-.focusbar{position:sticky;top:0;z-index:15;display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0 0 14px;border-radius:14px;
-  background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
+.focusbar{position:sticky;top:0;z-index:15;display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;border-radius:16px;
+  background:var(--mint);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--mint));box-shadow:0 2px 10px rgb(0 0 0/.08)}
 .focusbar[hidden],#modes[hidden]{display:none}
 @media(max-width:520px){  /* phone: the title gets its own line; date, tags and buttons wrap under it */
   .trow{flex-wrap:wrap;row-gap:2px}
@@ -514,7 +514,9 @@ body:not(.noadd) #addbtn,body.quick #addbtn{display:none}
 .focusbar .grow{flex:1;min-width:0}.fb-buddy{width:34px;height:34px;flex:none}
 .fb-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb-t .fl{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;margin-right:8px}.focusbar.up .fb-t .fl{color:var(--ink)}
-.fb-prog{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.focusbar:not(.up) .fb-t .fl{display:block;font-size:28px;line-height:1.15;color:var(--ink);margin:0}  /* the remaining time, large */
+.focusbar .btn.ghost{background:var(--card);border-color:transparent}
+.fb-prog{height:5px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:6px;overflow:hidden}
 .fb-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width 1s linear}
 .fb-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .fb-b input{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card);color:var(--ink);font:inherit;width:min(260px,40vw)}
@@ -538,6 +540,7 @@ body.quick #parkbtn{padding-inline:10px}
 .wm-do{color:light-dark(#c4870e,#e0a21c)}.wm-pa{color:light-dark(#2e9a60,#5cc98a)}
 /* Inbox page: segment bar, source marks; phone rows go two-line (title, then sender · time) */
 .ib-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px}
+.ib-bar,.ib{--mute:light-dark(#5c5c70,#a3a3b8)}
 .ib-seg{display:inline-flex;background:var(--mint2);border-radius:999px;padding:3px;gap:2px}
 .ib-seg button{border:0;background:none;color:inherit;font:inherit;font-size:13.5px;padding:6px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .ib-seg button.on{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.12);font-weight:700}
@@ -668,7 +671,7 @@ body.quick #parkbtn{padding-inline:10px}
 <symbol id="l-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 3h5"/></symbol>
 <symbol id="l-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a3.8 3.8 0 0 0 .4-7.6A5.5 5.5 0 0 0 7.3 9.4 4.6 4.6 0 0 0 7 18.5z"/></symbol>
 <symbol id="l-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
-<symbol id="l-task" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="l-task" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h12M4 11.5h12M4 16.5h7M18 14v6M15 17h6"/></symbol>
 <symbol id="l-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
 </defs></svg>
 
@@ -820,7 +823,7 @@ en: {
   tab_today: "Today {0}", tab_upcoming: "Upcoming", tab_someday: "Someday {0}", tab_snoozed: "Snoozed {0}", tab_all: "All",
   none_today: "Nothing for today. Tasks without a due date are under 'All'", no_upcoming: "No upcoming due dates",
   someday_empty: "Someday list is empty (send tasks from a task's ⋯ menu)", tasks: "Tasks", none: "None", collected: "Collected items",
-  until: "until {0}", show_again: "Show again", g_over: "Overdue", g_today: "Today", g_7: "Within 7 days", g_later: "Later",
+  until: "until {0}", show_again: "Show again", g_over: "Overdue", g_today: "Today", g_7: "Within 7 days", g_later: "After that",
   g_nodue: "No due date", no_tasks: "No tasks",
   kseg_done: "Done",
   kanban_note: "Dragging a card changes its checkbox in TODO.md: [ ] to do · [/] in progress · [x] done",
@@ -856,8 +859,8 @@ en: {
   plan_saved: "Plan saved · added to the daily note's schedule", week_written: "Written to the weekly note: ",
   daily_written: "Written to the daily note: ", moved_no_daily: "Moved (no daily note folder)",
   m_due_tom: "Due → tomorrow", m_due_mon: "Due → next Mon", m_due_7: "Due → in 1 week", m_due_clear: "Clear due date",
-  m_hide_tom: "Hide until tomorrow", m_hide_mon: "Hide until next Mon", snoozed_hidden: "Snoozed (hidden until then)",
-  due_changed: "Due date changed", snoozed_back: "Snoozed (back on that day)", shown: "Shown again", to_someday: "Sent to someday",
+  m_hide_tom: "Snooze to tomorrow", m_hide_mon: "Snooze to next Mon", snoozed_to: "Snoozed · back {0}", snoozed_until: "Snoozed until {0}",
+  due_changed: "Due date changed", shown: "Shown again", to_someday: "Moved to someday",
   from_someday: "Back from someday", done_toast: "Done ✓ (TODO.md)", hidden: "Handled", adopted: "Adopted → TODO.md", ignored: "Ignored",
   src: {gmail: "Mail", slack: "Slack", github: "GitHub", jira: "Jira", projects: "Projects", calendar: "Calendar", running: "Running", suggest: "Suggestions"},
   st: {open: "Open", done: "Done", dismissed: "Handled"}, dd_today: "today", dd_in: "in {0}d", dd_late: "{0}d late",
@@ -899,9 +902,9 @@ en: {
   p_work: "Focus length", p_break: "Break", p_long: "Every {1} rounds: {0} min", p_today: "Today: {0} min · {1} sessions",
   p_none: "No focus logged today", p_week: "Last 7 days: {0} min", p_set: "Timer", p_note: "Focus rounds with breaks; every session goes to the daily note",
   weekdays_s: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], nav_mail: "Mail", nav_inbox: "Inbox", ib_all: "All", ib_need: "To reply", ib_open: "Open", in_reply: "Needs a reply", in_unread: "Unread", in_dm: "Direct messages",
-  in_mention: "Mentions and threads", in_later: "Later", in_handled: "Handled (last 2 weeks)", in_undo: "Undo", in_restored: "Back in the list",
+  in_mention: "Mentions and threads", in_later: "Snoozed", in_handled: "Handled (last 2 weeks)", in_undo: "Undo", in_restored: "Back in the list",
   in_note: "Dopa only reads: nothing is marked read or sent", brand_t: "Settings", plan_target: "→ the schedule block in {0}", week_target: "→ the 'Review' block in {0}",
-  m_due_g: "Change the due date", m_hide_g: "Hide until", badge_over: "{0} overdue",
+  m_due_g: "Change the due date", m_hide_g: "Snooze (hidden until then)", badge_over: "{0} overdue",
   no_results_sub: "Searched tasks, mail, Slack, PRs, Jira, events and suggestions. Try fewer words.", add_as_task: "Add \"{0}\" as a task",
   day_closed: "Day closed", day_closed_sub: "Written to {0}. Press u to undo.", back_today: "Back to Today",
   help_add: "Quick-add words", help_score: "Urgency (the hexagon)", help_kanban: "Kanban columns are the checkbox in TODO.md: [ ] to do · [/] in progress · [x] done",
@@ -912,7 +915,7 @@ en: {
     "Reply waiting: 5, +1 a day up to +4, DM +1 · your PR's CI failing 7 · Jira: due date × 0.8, in progress +3"],
   k_source: "Source", k_status: "Status", k_snoozed: " · snoozed until {0}", k_from: "From", k_channel: "Channel", k_author: "Author",
   k_status_src: "Status (source)", k_review: "Review", k_comments: "Comments", k_due: "Due", k_time: "Time", k_project: "Project",
-  open_src: "Open original ↗", make_task: "Make it a task", snooze: "Snooze", hide: "Handled", later: "Later", later_t: "Out of today, back tomorrow", back_tomorrow: "Back tomorrow", snoozed: "Snoozed",
+  open_src: "Open original ↗", make_task: "Make it a task", snooze: "Snooze", hide: "Handled", later: "Tomorrow", later_t: "Out of today, back tomorrow", snoozed: "Snoozed",
   renamed: "Renamed", due_to: "Due → {0}", done_ok: "Done ✓", to_todo: "Back to to-do", shortcuts: "⌨️ Shortcuts",
   keys: [["j / k", "Select next / previous row"], ["x", "Done · hide"], ["e", "Snooze menu"], ["r", "Rename task"],
     ["t", "Make the selected mail · PR · ticket a task"], ["Enter", "Detail panel / open link"], ["/", "Search"], ["Ctrl+K", "Add a task"],
@@ -1003,7 +1006,7 @@ ko: {
   tab_today: "오늘 {0}", tab_upcoming: "다가오는", tab_someday: "언젠가 {0}", tab_snoozed: "미룬 것 {0}", tab_all: "전체",
   none_today: "오늘 할 일 없음. 마감 없는 일은 '전체'에 있습니다", no_upcoming: "다가오는 마감 없음",
   someday_empty: "언젠가 목록이 비어 있음 (할 일의 ⋯ 메뉴에서 보냄)", tasks: "할 일", none: "없음", collected: "수집 항목",
-  until: "{0}까지", show_again: "다시 보기", g_over: "지남", g_today: "오늘", g_7: "7일 안", g_later: "나중",
+  until: "{0}까지", show_again: "다시 보기", g_over: "지남", g_today: "오늘", g_7: "7일 안", g_later: "그 뒤",
   g_nodue: "마감 없음", no_tasks: "할 일이 없습니다",
   kseg_done: "완료",
   kanban_note: "카드를 끌어 옮기면 TODO.md의 체크박스가 바뀝니다: [ ] 할 일 · [/] 진행 중 · [x] 완료",
@@ -1019,7 +1022,7 @@ ko: {
   none_done: "오늘 끝낸 것 없음", plan_n: "오늘 계획 {0}", left_n: "남은 것 {0}", left_sub: "어디로 옮길지 고르세요",
   none_left: "남은 것 없음 🎉", shutdown_btn: "옮기고 데일리 노트에 기록", shutdown_where: "{0} 의 '하루 마무리'",
   time_tip: "{0}: 세션 {1}", job_tip: " · 서버 job {0}", write_week: "주간 노트에 쓰기", written: "✓ {0} 씀 · {1}",
-  rv_done: "끝낸 것 · 할 일 {0} · PR·티켓·메시지 {1}", rv_slipped: "밀린 것 {0}", rv_snoozed: "미뤄 둔 것 {0}",
+  rv_done: "끝낸 것 · 할 일 {0} · PR·티켓·메시지 {1}", rv_slipped: "밀린 것 {0}", rv_snoozed: "미룬 것 {0}",
   rv_new: "새로 생김 · 할 일 {0} · 수집 항목 {1}", rv_meet: "회의 {0}건 · {1}시간", time_proj: "프로젝트별 시간",
   time_sub: "Claude 세션 활동 + 서버 job, 추정",
   okr_tip: "{0}: {1}/{2} 완료", okr_left: "\n남은 것: {0}", as_table: "표로 보기",
@@ -1039,9 +1042,9 @@ ko: {
   plan_saved: "계획 저장 · 데일리 노트 일정에 넣음", week_written: "주간 노트에 씀: ",
   daily_written: "데일리 노트에 기록: ", moved_no_daily: "옮김 (데일리 노트 폴더 없음)",
   m_due_tom: "마감 → 내일", m_due_mon: "마감 → 다음주 월", m_due_7: "마감 → 1주 뒤", m_due_clear: "마감 지우기",
-  m_hide_tom: "내일까지 숨기기", m_hide_mon: "다음주 월까지 숨기기", snoozed_hidden: "미룸 (그날까지 숨김)",
-  due_changed: "마감 바꿈", snoozed_back: "미룸 (그날 다시 표시)", shown: "다시 표시", to_someday: "언젠가로 보냄",
-  from_someday: "언젠가 해제", done_toast: "완료 ✓ (TODO.md)", hidden: "처리함", adopted: "채택 → TODO.md", ignored: "무시",
+  m_hide_tom: "내일로 미루기", m_hide_mon: "다음주 월로 미루기", snoozed_to: "{0}로 미뤘어요", snoozed_until: "{0}까지 미뤘어요",
+  due_changed: "마감 바꿈", shown: "다시 표시", to_someday: "언젠가로 옮겼어요",
+  from_someday: "언젠가에서 꺼냈어요", done_toast: "완료 ✓ (TODO.md)", hidden: "처리함", adopted: "채택 → TODO.md", ignored: "무시",
   src: {gmail: "메일", slack: "Slack", github: "GitHub", jira: "Jira", projects: "프로젝트", calendar: "캘린더", running: "진행 중", suggest: "제안"},
   st: {open: "열림", done: "완료", dismissed: "처리함"},
   older_items: "+{0}건은 그 전에 처리 (상세는 1주만 보관, 건수는 일일 기록 기준)", review_empty: "이번 주 기록이 없습니다",
@@ -1082,9 +1085,9 @@ ko: {
   p_work: "집중 시간", p_break: "쉬는 시간", p_long: "{1}회마다 {0}분 길게", p_today: "오늘 {0}분 · {1}번",
   p_none: "오늘 집중 기록 없음", p_week: "최근 7일 {0}분", p_set: "타이머", p_note: "집중과 휴식을 번갈아, 기록은 데일리 노트에",
   weekdays_s: ["일", "월", "화", "수", "목", "금", "토"], nav_mail: "메일", nav_inbox: "받은 일", ib_all: "전체", ib_need: "답장 필요", ib_open: "확인할 것", in_reply: "답장 필요", in_unread: "안 읽음", in_dm: "DM",
-  in_mention: "멘션·스레드", in_later: "나중에", in_handled: "처리함 (최근 2주)", in_undo: "되돌리기", in_restored: "목록에 다시 넣었어요",
+  in_mention: "멘션·스레드", in_later: "미룬 것", in_handled: "처리함 (최근 2주)", in_undo: "되돌리기", in_restored: "목록에 다시 넣었어요",
   in_note: "Dopa는 읽기만 해요: 읽음 처리나 전송은 안 해요", brand_t: "설정", plan_target: "→ {0} 의 일정 블록", week_target: "→ {0} 의 '주간 리뷰' 블록",
-  m_due_g: "마감 바꾸기", m_hide_g: "그날까지 숨기기", badge_over: "{0}개 밀림",
+  m_due_g: "마감 바꾸기", m_hide_g: "미루기 (그날까지 숨김)", badge_over: "{0}개 밀림",
   no_results_sub: "할 일·메일·Slack·PR·Jira·일정·제안에서 찾았습니다. 단어를 줄여 보세요.", add_as_task: "\"{0}\" 할 일로 추가",
   day_closed: "하루를 닫았습니다", day_closed_sub: "{0} 에 기록했습니다. u로 되돌릴 수 있어요.", back_today: "오늘로",
   help_add: "빠른 추가 단어", help_score: "긴급도 (육각형)", help_kanban: "칸반의 칸은 TODO.md의 체크박스입니다: [ ] 할 일 · [/] 진행 중 · [x] 완료",
@@ -1095,7 +1098,7 @@ ko: {
     "답장 대기 5, 하루에 +1 (최대 +4), DM +1 · 내 PR CI 실패 7 · Jira: 마감 점수 × 0.8, 진행 중 +3"],
   k_source: "출처", k_status: "상태", k_snoozed: " · {0}까지 미룸", k_from: "보낸 사람", k_channel: "채널", k_author: "작성자",
   k_status_src: "상태(원본)", k_review: "리뷰", k_comments: "코멘트", k_due: "마감", k_time: "시각", k_project: "프로젝트",
-  open_src: "원본 열기 ↗", make_task: "할 일로 만들기", snooze: "미루기", hide: "처리함", later: "나중에", later_t: "오늘은 빼고 내일 다시 보여요", back_tomorrow: "내일 다시 보여요", snoozed: "미룸",
+  open_src: "원본 열기 ↗", make_task: "할 일로 만들기", snooze: "미루기", hide: "처리함", later: "내일로", later_t: "오늘은 빼고 내일 다시 보여요", snoozed: "미룸",
   renamed: "제목 바꿈", due_to: "마감 → {0}", done_ok: "완료 ✓", to_todo: "할 일로", shortcuts: "⌨️ 단축키",
   keys: [["j / k", "아래 / 위 줄 선택"], ["x", "완료 · 숨기기"], ["e", "미루기 메뉴"], ["r", "할 일 제목 고치기"],
     ["t", "선택한 메일·PR·티켓을 할 일로"], ["Enter", "상세 패널 / 링크 열기"], ["/", "검색"], ["Ctrl+K", "할 일 추가"],
@@ -1152,6 +1155,8 @@ function toast(m, action, buddy) {  // buddy: the mascot hops in, for a finished
   if (action) { const b = document.createElement("button"); b.textContent = action[0]; b.onclick = () => { t.classList.remove("on"); action[1](); }; t.appendChild(b); }
   t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), action ? 6000 : 2600);
 }
+// page change: plain notes go; undo and errors stay
+function toastAway() { const t = $("#toast"); if (!t.classList.contains("err") && !t.querySelector("button")) { t.classList.remove("on"); clearTimeout(t._h); } }
 // errors stay until closed; the server's own text sits under Details when it is long
 function toastErr(m) {
   const t = $("#toast"), msg = String(m || tx("failed")), first = msg.split("\n")[0], cut = first.length > 140;
@@ -1326,7 +1331,11 @@ const laterBtn = id => `<button class="btn sm ghost hidebtn" data-later="${esc(i
 // row action: line icon + aria-label; lbl = short text shown on the phone; "sec" sits behind ⋯ on the phone
 const ib = (icon, tip, attrs, cls = "", lbl = "") => { const l = tx(tip).replace(/\s*\([a-z]\)$/, "");
   return `<button class="ib ${cls}" ${attrs} title="${esc(tx(tip))}" aria-label="${esc(l)}"><svg class="li" aria-hidden="true"><use href="#l-${icon}"/></svg>${lbl ? `<span class="lb">${tx(lbl)}</span>` : ""}</button>`; };
-function snoozeBtn(i, ic = false) { return `<span class="acts${ic ? " ic" : ""}">${ib("task", "to_todo_t", `data-totodo="${esc(i.id)}"`, "", "act_task")}${ib("clock", "snooze_e", `data-imenu="${esc(i.id)}"`, "", "act_snooze")}</span>`; }
+// more: the row already shows 처리함 + 내일로, so on the phone these two go behind ⋯
+function snoozeBtn(i, ic = false, more = false) { const c = more ? "sec" : "";
+  return `<span class="acts${ic ? " ic" : ""}">${ib("task", "to_todo_t", `data-totodo="${esc(i.id)}"`, c, "act_task")}${ib("clock", "snooze_e", `data-imenu="${esc(i.id)}"`, c, "act_snooze")}${more ? ib("more", "act_more", `data-imore="${esc(i.id)}" aria-haspopup="menu"`, "more") : ""}</span>`; }
+// toast names where it went: "내일로 미뤘어요"
+const snoozeMsg = v => { const p = SNOOZE().find(x => x[0] === v); return p ? tx("snoozed_to", p[1].toLowerCase()) : tx("snoozed_until", md(v)); };
 function itemRow(i, {dismiss = false, mark = false, short = false} = {}) {  // short: the inbox already says it is mail
   const m = i.meta || {};
   let meta = "";
@@ -1334,7 +1343,7 @@ function itemRow(i, {dismiss = false, mark = false, short = false} = {}) {  // s
   else if (i.source === "slack") { meta = `${esc(m.from)} · ${m.dm ? "DM" : esc(m.channel)} · ${ago(i.when)}`; }
   else if (i.source === "projects") { meta = esc(m.project); }
   return `<div class="row" data-item="${esc(i.id)}"><span class="t" title="${esc(i.title)}">${mark ? ibMark(i) : ""}${link(i.title, i.url)}</span><span class="m">${meta}</span>
-    ${dismiss ? `<button class="btn sm ghost hidebtn" data-dismiss="${esc(i.id)}" title="${tx("hide_tip")}">${tx("hide")}</button>${laterBtn(i.id)}` : ""}${snoozeBtn(i)}</div>`;
+    ${dismiss ? `<button class="btn sm ghost hidebtn" data-dismiss="${esc(i.id)}" title="${tx("hide_tip")}">${tx("hide")}</button>${laterBtn(i.id)}` : ""}${snoozeBtn(i, false, dismiss)}</div>`;
 }
 // Inbox page: one page for mail and Slack, split by a segment bar (All · To reply · Mail · Slack)
 const IB_SRC = {gmail: ["i-mail", "nav_mail"], slack: ["i-chat", "Slack"], github: ["i-pr", "GitHub"]};
@@ -1408,10 +1417,12 @@ function nowCard(c) {  // the one thing: the top of the urgency list, shown larg
   return `<div class="now"${td ? ` data-todo="${id}"` : it ? ` data-item="${id}"` : ""}>${hexScore(c)}<div class="nt"><div class="lbl">${tx("start_here")}</div><div class="tt">${esc(wl(c.title))}</div>
     <div class="why">${esc(c.why.join(" · "))}</div></div><div class="na">${b.join("")}</div></div>`;
 }
+const SRC_ICO = {gmail: "i-mail", slack: "i-chat", github: "i-pr", jira: "i-ticket", projects: "i-folder", calendar: "i-cal", running: "i-run"};
 function topRow(c) {
   const td = c.kind === "todo" && V.todos.find(t => t.id === c.ref), it = c.kind === "item" && V.items.find(i => i.id === c.ref);
   const attr = td ? ` data-todo="${esc(c.ref)}"` : it ? ` data-item="${esc(c.ref)}"` : "";
-  const box = td ? `<input type="checkbox" data-done="${esc(c.ref)}" title="${tx("done_x")}">` : `<span class="cbsp"></span>`;
+  const si = it && SRC_ICO[it.source], box = td ? `<input type="checkbox" data-done="${esc(c.ref)}" title="${tx("done_x")}">`
+    : si ? `<span class="cbsp" role="img" aria-label="${esc(SRC()[it.source] || it.source)}">${ico(si)}</span>` : `<span class="cbsp"></span>`;
   const acts = it ? snoozeBtn(it, true) : td ? `<span class="acts ic">${ib("clock", "snooze_due_e", `data-tmenu="${esc(c.ref)}"`, "", "act_snooze")}</span>` : "";
   return `<div class="row"${attr}>${box}${hexScore(c)}
     <span class="t">${link(c.title, c.url)}</span>
@@ -1500,7 +1511,7 @@ function focusDraw(split) {
     : split ? `<input id="fsplit" placeholder="${esc(tx("f_split_ph"))}" aria-label="${esc(tx("f_split_ph"))}"><button class="btn sm primary" data-fsplitgo="1">${tx("f_split_add")}</button><button class="btn sm ghost" data-fback="1">✕</button>`
     : FOC.up ? `<button class="btn sm primary" data-fend="done">${tx("f_done")}</button><button class="btn sm ghost" data-fmore="1">${tx("f_more")}</button>` +
       (FOC.kind === "todo" ? `<button class="btn sm ghost" data-fsplit="1">${tx("f_split")}</button>` : "") + `<button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`
-    : `<button class="btn sm ghost" data-fend="done">${tx("f_done")}</button><button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`;
+    : `<button class="btn sm primary" data-fend="done">${tx("f_done")}</button><button class="btn sm ghost" data-fend="stop">${tx("f_stop")}</button>`;
   bar.innerHTML = `<img src="/icon.svg" alt="" class="fb-buddy"><div class="grow"><div class="fb-t">${FOC.up ? `<span class="fl">${esc(tx(FOC.brk ? "p_brk_up" : "f_up"))}</span>` : `<span class="fl"></span>`}${esc(FOC.brk ? tx("p_brk") : wl(FOC.title))}</div>
     <div class="fb-prog"><i></i></div></div><div class="fb-b">${btns}</div>`;
   if (split) { const inp = $("#fsplit"); inp.focus(); inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("[data-fsplitgo]").click(); } }; }
@@ -1963,6 +1974,7 @@ function msPrefs(saved) {
       ext("https://github.com/chaereepark/dopa/blob/main/docs/PRIVACY.md", tx("m_privacy")) + `</div>`);
 }
 
+let shownPage = null;
 function render() {
   if (!V) return;
   if (!FOC) document.title = baseTitle(); $("#title").textContent = V.title;
@@ -1986,6 +1998,7 @@ function render() {
   renderNav();
   if (!leaves().some(n => n[0] === page) && page !== "search") page = "today";
   if (page !== "today") heroPin = null;
+  if (page !== shownPage) { shownPage = page; closeMenu(); toastAway(); }  // a new page: no menu or note left from the last one
   renderSub();
   if (!document.body.classList.contains("adding")) document.body.classList.toggle("noadd", addShut());
   document.body.classList.toggle("nofab", NOFAB.has(page));
@@ -2073,6 +2086,7 @@ function menu(anchor, items, onPick) {
   m.onclick = e => { const v = e.target.dataset.v; if (v !== undefined) { closeMenu(); onPick(v); } };
   m.querySelectorAll("input").forEach(inp => { inp.onchange = e => { closeMenu(); onPick(e.target.dataset.pre + e.target.value); }; });
   document.body.appendChild(m);
+  if (r.bottom + 4 + m.offsetHeight > innerHeight - 8) m.style.top = `${Math.max(8, r.top - 4 - m.offsetHeight)}px`;  // no room below: open upward
   const b = m.querySelector("button"); if (b) b.focus();
 }
 const taskMenu = (anchor, id) => menu(anchor, [["#", tx("m_due_g")], ["d:tomorrow", tx("m_due_tom")], ["d:next mon", tx("m_due_mon")], ["d:+7", tx("m_due_7")],
@@ -2080,8 +2094,8 @@ const taskMenu = (anchor, id) => menu(anchor, [["#", tx("m_due_g")], ["d:tomorro
   ["#", tx("nav_waiting")], ["w:", tx((V.todos.find(t => t.id === id) || {}).waiting ? "w_off" : "w_on")]], v => {
   if (v === "w:") return waitToggle(id);
   const kind = v.startsWith("s:") ? "start" : "due", val = v.slice(2);
-  act(() => api("/api/todo/update", kind === "start" ? {id, start: val} : {id, due: val}), tx(kind === "start" ? "snoozed_hidden" : "due_changed")); });
-document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.target.closest("[data-tmenu],[data-imenu],[data-tmore]")) closeMenu(); });
+  act(() => api("/api/todo/update", kind === "start" ? {id, start: val} : {id, due: val}), kind === "start" ? snoozeMsg(val) : tx("due_changed")); });
+document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.target.closest("[data-tmenu],[data-imenu],[data-tmore],[data-imore]")) closeMenu(); });
 
 // ---- events ----
 $("#sync").onclick = async () => { try { await api("/api/sync", {}); refresh(true); } catch (e) { toastErr(e.message); } };
@@ -2140,13 +2154,16 @@ async function act(fn, msg, cheer) {
   refresh(true);
 }
 $("#view").onclick = async e => {
-  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],.cell[data-date]") || e.target;
+  const t = e.target.closest("[data-done],[data-dismiss],[data-adopt],[data-ignore],[data-doing],[data-tmenu],[data-imenu],[data-someday],[data-unsnooze],[data-wk],[data-mo],[data-go],[data-ttab],[data-pup],[data-pdn],[data-plansave],[data-preset],[data-shutdown],[data-rw],[data-rwrite],[data-srange],[data-pon],[data-cal],[data-tfold],[data-edit],[data-totodo],[data-set],[data-sethotkey],[data-settheme],[data-setcolor],[data-copy],[data-gohome],[data-homesetup],[data-pmore],[data-src],[data-addq],[data-focus],[data-unwait],[data-unpark],[data-psome],[data-pdrop],[data-msetup],[data-mlogin],[data-mpick],[data-mrepos],[data-mcode],[data-mask],[data-later],[data-undismiss],[data-ibseg],[data-kseg],[data-pgo],[data-pset],[data-msync],[data-mlogout],[data-mout],[data-mlang],[data-tmore],[data-imore],.cell[data-date]") || e.target;
   const d = t.dataset;
   if (d.tfold) { const f = UI.tfold || []; saveUI({tfold: f.includes(d.tfold) ? f.filter(x => x !== d.tfold) : [...f, d.tfold]}); return render(); }
   if (d.edit) return startRename(d.edit);
   if (d.tmore) { const id = d.tmore, t0 = V.todos.find(x => x.id === id) || {}, lb = k => tx(k).replace(/\s*\([a-z]\)$/, "");
     return menu(t, [["e", lb("rename_r")], ["m", lb("snooze_due_e")], ["s", lb(t0.someday ? "someday_off" : "someday_on")]], v =>
       v === "e" ? startRename(id) : v === "m" ? taskMenu(t, id) : act(() => api("/api/todo/update", {id, someday: !t0.someday}), tx(t0.someday ? "from_someday" : "to_someday"))); }
+  if (d.imore) { const id = d.imore;
+    return menu(t, [["t", tx("to_todo_t").replace(/\s*\([a-z]\)$/, "")], ["#", tx("snooze")], ...SNOOZE(), ["@", tx("pick_date")]], v =>
+      v === "t" ? act(() => api("/api/item/todo", {id}), tx("made_task")) : act(() => api("/api/item/snooze", {id, until: v}), snoozeMsg(v))); }
   if (d.totodo) return act(() => api("/api/item/todo", {id: d.totodo}), tx("made_task"));
   if (d.set) { const on = t.checked; if (d.set === "auto_local") { saveUI({auto_local: on}); return; }
     return act(() => api("/api/settings", {[d.set]: on}), tx(on ? "on" : "off")).then(() => { SET = null; render(); }); }
@@ -2206,7 +2223,7 @@ $("#view").onclick = async e => {
       SDdone = {day, note: r.note}; Object.keys(SDM).forEach(k => delete SDM[k]); localStorage.removeItem(SDN(day));
       if (r.undo) r.undo = m; else toast(m); return r; }, null); }
   if (d.tmenu) return taskMenu(t, d.tmenu);
-  if (d.imenu) return menu(t, [...SNOOZE(), ["@", tx("pick_date")]], v => act(() => api("/api/item/snooze", {id: d.imenu, until: v}), tx("snoozed_back")));
+  if (d.imenu) return menu(t, [...SNOOZE(), ["@", tx("pick_date")]], v => act(() => api("/api/item/snooze", {id: d.imenu, until: v}), snoozeMsg(v)));
   if (d.unsnooze) return act(() => api("/api/item/snooze", {id: d.unsnooze, until: ""}), tx("shown"));
   if (d.doing) { const t0 = V.todos.find(x => x.id === d.doing); return act(() => api("/api/todo/update", {id: d.doing, status: t0 && t0.status === "doing" ? "todo" : "doing"}), null); }
   if (d.someday !== undefined) return act(() => api("/api/todo/update", {id: d.someday, someday: !!d.v}), tx(d.v ? "to_someday" : "from_someday"));
@@ -2218,7 +2235,7 @@ $("#view").onclick = async e => {
   if (d.pgo) { const v = $("#ptitle") ? $("#ptitle").value.trim() : ""; return pomoStart(v); }
   if (d.pset) { const [k, v] = d.pset.split(":"); saveUI({pomo: {...(UI.pomo || {}), [k]: +v}}); return render(); }
   if (d.undismiss) return act(() => api("/api/item", {id: d.undismiss, action: "restore"}), tx("in_restored"));
-  if (d.later) return act(() => api("/api/item/snooze", {id: d.later, until: "tomorrow"}), tx("back_tomorrow"));
+  if (d.later) return act(() => api("/api/item/snooze", {id: d.later, until: "tomorrow"}), snoozeMsg("tomorrow"));
   if (d.adopt) return act(() => api("/api/suggestion", {id: d.adopt, action: "adopt"}), tx("adopted"));
   if (d.ignore) return act(() => api("/api/suggestion", {id: d.ignore, action: "ignore"}), tx("ignored"));
 };
@@ -2277,7 +2294,7 @@ $("#drawer").onclick = e => { const d = (e.target.closest("button") || e.target)
   if (d.dclose) return closeDrawer();
   if (d.totodo) { closeDrawer(); return act(() => api("/api/item/todo", {id: d.totodo}), tx("made_task")); }
   if (d.dismiss) { closeDrawer(); return act(() => api("/api/item", {id: d.dismiss, action: "dismiss"}), tx("hidden")); }
-  if (d.imenu) return menu(e.target, [...SNOOZE(), ["@", tx("pick_date")]], v => { closeDrawer(); act(() => api("/api/item/snooze", {id: d.imenu, until: v}), tx("snoozed")); });
+  if (d.imenu) return menu(e.target, [...SNOOZE(), ["@", tx("pick_date")]], v => { closeDrawer(); act(() => api("/api/item/snooze", {id: d.imenu, until: v}), snoozeMsg(v)); });
   if (d.done) { closeDrawer(); return act(() => api("/api/todo/done", {id: d.done}), null, true); }
   if (d.tmenu) return taskMenu(e.target, d.tmenu);
   if (d.edit) { closeDrawer(); return startRename(d.edit); }
