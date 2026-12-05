@@ -155,7 +155,7 @@ def test_gemini_key_stored_locally_masked(cfg, monkeypatch, vault):
     assert st == {"connected": True, "key": "AIza…a1b2", "model": "gemini-9-flash"}  # stable before preview, no lite
     assert calls[0][2] == {"x-goog-api-key": key}
     p = ai.path()
-    assert stat.S_IMODE(os.stat(p).st_mode) == 0o600 and not p.is_relative_to(vault)
+    assert (os.name == "nt" or stat.S_IMODE(os.stat(p).st_mode) == 0o600) and not p.is_relative_to(vault)  # Windows: no POSIX modes
     assert not any(key in f.read_text(encoding="utf-8", errors="ignore") for f in vault.rglob("*") if f.is_file())
     a = app_mod.App()
     for out in (a.ai_status(), a.settings_view({})):
@@ -282,7 +282,7 @@ def test_callback_exchanges_code_and_keeps_client(monkeypatch, vault):
     rec = ai.load()["chatgpt"]
     assert rec["client_id"] == "oaiapp_123" and rec["subject"] == "user-1" and rec["refresh_token"] == "RT1"
     assert ai.gpt_status() == {"connected": True, "email": "me@example.com", "plan": True, "model": None}
-    assert stat.S_IMODE(os.stat(ai.path()).st_mode) == 0o600 and not ai.path().is_relative_to(vault)
+    assert (os.name == "nt" or stat.S_IMODE(os.stat(ai.path()).st_mode) == 0o600) and not ai.path().is_relative_to(vault)
     q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(ai.gpt_start(5001)).query))  # next sign-in: the issued client
     assert q["client_id"] == "oaiapp_123" and "agent_name_hint" not in q and q["id_token_hint"] == rec["id_token"]
 
